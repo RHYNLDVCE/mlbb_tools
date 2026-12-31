@@ -175,6 +175,7 @@ export function parseGoldStat(
   const cleaned = raw.trim().toLowerCase().replace(/,/g, "");
   if (!cleaned) return null;
 
+  // Explicit "13.5k" / "42.8K" format
   const kMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*k/);
   if (kMatch) {
     const num = Number.parseFloat(kMatch[1]);
@@ -183,14 +184,35 @@ export function parseGoldStat(
     return { gold, goldDisplay: `${num.toFixed(1)}k` };
   }
 
-  const digits = cleaned.replace(/[^0-9.]/g, "");
+  // Decimal without "k" (e.g. "13.5" -> 13.5k)
+  const decimalMatch = cleaned.match(/(\d+\.\d+)/);
+  if (decimalMatch) {
+    const num = Number.parseFloat(decimalMatch[1]);
+    if (!Number.isFinite(num) || num < 0 || num > 999) return null;
+    const gold = Math.round(num * 1000);
+    return { gold, goldDisplay: `${num.toFixed(1)}k` };
+  }
+
+  // Digits only (ScoreSight often strips "." and "k", e.g. "13.5k" -> "135", "0.5k" -> "05", "102.4k" -> "1024")
+  const digits = cleaned.replace(/[^0-9]/g, "");
   if (!digits) return null;
-  const num = Number.parseFloat(digits);
+  const num = Number.parseInt(digits, 10);
   if (!Number.isFinite(num) || num < 0 || num > 999999) return null;
-  const gold = Math.round(num);
-  const goldDisplay =
-    gold >= 1000 ? `${(gold / 1000).toFixed(1)}k` : String(gold);
-  return { gold, goldDisplay };
+
+  // Values <= 1999 represent tenths of k (0.0k .. 199.9k) from MLBB's HUD
+  if (num <= 1999) {
+    const kVal = num / 10;
+    return {
+      gold: num * 100,
+      goldDisplay: `${kVal.toFixed(1)}k`,
+    };
+  }
+
+  // Larger values (>= 2000) are treated as exact gold numbers (e.g. 42500 -> 42.5k)
+  return {
+    gold: num,
+    goldDisplay: `${(num / 1000).toFixed(1)}k`,
+  };
 }
 
 export function parseTimerStat(raw?: string): number | null {
@@ -205,9 +227,9 @@ export function parseTimerStat(raw?: string): number | null {
     }
   }
   const compact = trimmed.replace(/[^0-9]/g, "");
-  if (compact.length === 4) {
-    const mins = Number.parseInt(compact.slice(0, 2), 10);
-    const secs = Number.parseInt(compact.slice(2, 4), 10);
+  if (compact.length >= 3 && compact.length <= 5) {
+    const mins = Number.parseInt(compact.slice(0, -2), 10);
+    const secs = Number.parseInt(compact.slice(-2), 10);
     if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 180) {
       return mins * 60 + secs;
     }
