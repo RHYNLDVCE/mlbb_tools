@@ -6,7 +6,7 @@ services:
     container_name: mlbb-tools
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${HOST_PORT:-3005}:3000"
     environment:
       - NODE_ENV=production
       - HOSTNAME=0.0.0.0
