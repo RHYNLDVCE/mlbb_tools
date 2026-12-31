@@ -112,27 +112,10 @@ export function UpcomingOverlay({ data }: UpcomingOverlayProps) {
 
   return (
     <OverlayViewport>
-      <div className="relative h-[1080px] w-[1920px] overflow-hidden bg-[#000000] px-20 py-14 text-white select-none">
-        {/* Clean 60-30-10 Monochrome Architectural Broadcast Grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(135deg, #DCE0E6 0px, #DCE0E6 1px, transparent 1px, transparent 28px)",
-          }}
-        />
-
+      <div className="relative h-[1080px] w-[1920px] overflow-hidden bg-transparent px-20 py-14 text-white select-none">
         <div className="relative z-10 flex h-full flex-col gap-10">
           {/* TOP BROADCAST STRIP (92px) */}
-          <header className="flex h-[92px] items-center justify-between border border-white/25 bg-[#0A0A0A] px-10">
+          <header className="flex h-[92px] items-center justify-between border border-white/25 bg-[#0A0A0A] px-10 shadow-[0_16px_48px_rgba(0,0,0,0.85)]">
             <div className="flex items-center gap-4">
               <span className="h-8 w-[4px] bg-white" />
               <span

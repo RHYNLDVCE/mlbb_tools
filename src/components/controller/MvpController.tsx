@@ -16,6 +16,7 @@ import {
   ImageUploadInput,
   ItemPickerButton,
   LaneSelect,
+  NumberInput,
   PlayerPhotoPicker,
 } from "./AssetPicker";
 
@@ -360,15 +361,14 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Level
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 max={15}
                 value={mvp.level}
-                onChange={(e) =>
+                onValueChange={(level) =>
                   void onUpdate({
                     ...mvp,
-                    level: Math.max(1, Math.min(15, Number(e.target.value) || 1)),
+                    level,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
@@ -378,13 +378,10 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Kills
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 value={mvp.kills}
-                onChange={(e) =>
-                  updateKdaField("kills", Number(e.target.value) || 0)
-                }
+                onValueChange={(kills) => updateKdaField("kills", kills)}
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
               />
             </div>
@@ -392,13 +389,10 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Deaths
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 value={mvp.deaths}
-                onChange={(e) =>
-                  updateKdaField("deaths", Number(e.target.value) || 0)
-                }
+                onValueChange={(deaths) => updateKdaField("deaths", deaths)}
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-[#E4E4E7]"
               />
             </div>
@@ -406,13 +400,10 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Assists
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 value={mvp.assists}
-                onChange={(e) =>
-                  updateKdaField("assists", Number(e.target.value) || 0)
-                }
+                onValueChange={(assists) => updateKdaField("assists", assists)}
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-[#E4E4E7]"
               />
             </div>
@@ -423,15 +414,14 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Gold Earned
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 step={100}
                 value={mvp.gold}
-                onChange={(e) =>
+                onValueChange={(gold) =>
                   void onUpdate({
                     ...mvp,
-                    gold: Math.max(0, Number(e.target.value) || 0),
+                    gold,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
@@ -441,15 +431,14 @@ export function MvpController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Hero Damage
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 step={500}
                 value={mvp.damage}
-                onChange={(e) =>
+                onValueChange={(damage) =>
                   void onUpdate({
                     ...mvp,
-                    damage: Math.max(0, Number(e.target.value) || 0),
+                    damage,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"

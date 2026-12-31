@@ -15,6 +15,7 @@ import {
   focusFieldControl,
   HeroPickerButton,
   ItemPickerButton,
+  NumberInput,
 } from "./AssetPicker";
 import { computeLiveTimerSeconds, formatSecondsMMSS } from "./types";
 
@@ -175,14 +176,13 @@ export function PostGameController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Game #
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 value={postgame.gameNumber}
-                onChange={(e) =>
+                onValueChange={(gameNumber) =>
                   void onUpdate({
                     ...postgame,
-                    gameNumber: Math.max(1, Number(e.target.value) || 1),
+                    gameNumber,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
@@ -324,13 +324,12 @@ export function PostGameController({
                     <span className="text-sm font-semibold uppercase text-[#A1A1AA]">
                       {label}
                     </span>
-                    <input
-                      type="number"
+                    <NumberInput
                       min={0}
                       value={team[field]}
-                      onChange={(e) =>
+                      onValueChange={(val) =>
                         updateTeam({
-                          [field]: Math.max(0, Number(e.target.value) || 0),
+                          [field]: val,
                         })
                       }
                       className="min-h-[44px] w-28 rounded-lg border border-white/15 bg-black px-3 py-2 font-mono text-base font-bold text-white"
@@ -404,18 +403,12 @@ export function PostGameController({
                         <span className="text-sm font-semibold text-[#A1A1AA]">
                           LV
                         </span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={1}
                           max={15}
                           value={player.level}
-                          onChange={(e) =>
-                            updatePlayer(idx, {
-                              level: Math.max(
-                                1,
-                                Math.min(15, Number(e.target.value) || 1)
-                              ),
-                            })
+                          onValueChange={(level) =>
+                            updatePlayer(idx, { level })
                           }
                           className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-[#111111] px-2 py-2 text-center font-mono text-base text-white"
                         />
@@ -429,38 +422,29 @@ export function PostGameController({
                         <span className="text-sm font-semibold text-[#A1A1AA]">
                           KDA
                         </span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           value={player.kills}
-                          onChange={(e) =>
-                            updatePlayer(idx, {
-                              kills: Math.max(0, Number(e.target.value) || 0),
-                            })
+                          onValueChange={(kills) =>
+                            updatePlayer(idx, { kills })
                           }
                           className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-[#111111] px-2 py-2 text-center font-mono text-base text-white"
                         />
                         <span className="text-base text-[#A1A1AA]">/</span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           value={player.deaths}
-                          onChange={(e) =>
-                            updatePlayer(idx, {
-                              deaths: Math.max(0, Number(e.target.value) || 0),
-                            })
+                          onValueChange={(deaths) =>
+                            updatePlayer(idx, { deaths })
                           }
                           className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-[#111111] px-2 py-2 text-center font-mono text-base text-[#E4E4E7]"
                         />
                         <span className="text-base text-[#A1A1AA]">/</span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           value={player.assists}
-                          onChange={(e) =>
-                            updatePlayer(idx, {
-                              assists: Math.max(0, Number(e.target.value) || 0),
-                            })
+                          onValueChange={(assists) =>
+                            updatePlayer(idx, { assists })
                           }
                           className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-[#111111] px-2 py-2 text-center font-mono text-base text-[#E4E4E7]"
                         />
@@ -474,15 +458,12 @@ export function PostGameController({
                         <span className="text-sm font-semibold text-[#A1A1AA]">
                           G
                         </span>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           step={100}
                           value={player.gold}
-                          onChange={(e) =>
-                            updatePlayer(idx, {
-                              gold: Math.max(0, Number(e.target.value) || 0),
-                            })
+                          onValueChange={(gold) =>
+                            updatePlayer(idx, { gold })
                           }
                           className="min-h-[44px] w-28 rounded-lg border border-white/15 bg-[#111111] px-2.5 py-2 font-mono text-base text-white"
                         />

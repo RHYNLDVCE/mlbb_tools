@@ -5,6 +5,7 @@ import { OverlayViewport } from "@/components/overlays/OverlayViewport";
 import { useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_POSTDRAFT_STATE,
+  resolvePlayerPhotoOrTeamLogo,
   sanitizeOverlayAssetUrl,
 } from "@/lib/defaults";
 import type {
@@ -72,22 +73,22 @@ function ShowcaseCard({
   slot,
   index,
   side,
+  teamLogo,
   showLanes,
   showPlayerPhotos,
 }: {
   slot: PlayerDraftSlot;
   index: number;
   side: Side;
+  teamLogo?: string;
   showLanes: boolean;
   showPlayerPhotos: boolean;
 }) {
   const isBlue = side === "blue";
   const heroImg = getHeroImgSrc(slot.hero, slot.heroImg);
   const laneIcon = getLaneIconSrc(slot.lane);
-  const hasCustomPhoto =
-    showPlayerPhotos &&
-    Boolean(slot.photo) &&
-    !slot.photo.endsWith("transparent.png");
+  const resolvedPhoto = resolvePlayerPhotoOrTeamLogo(slot.photo, teamLogo);
+  const showPhotoLayer = showPlayerPhotos && Boolean(resolvedPhoto.src);
 
   return (
     <div className="relative w-[176px] h-[300px] shrink-0 overflow-hidden border-2 border-white/85 bg-[#09090B] shadow-[0_12px_28px_rgba(0,0,0,0.85)]">
@@ -124,13 +125,21 @@ function ShowcaseCard({
         }}
       />
 
-      {/* Layer 2: Player Cutout Photo (bottom 68%, z-20) */}
-      {hasCustomPhoto && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[68%] z-20 flex items-end justify-center overflow-hidden">
+      {/* Layer 2: Player Cutout Photo or Team Logo Fallback (bottom 68%, z-20) */}
+      {showPhotoLayer && (
+        <div
+          className={`pointer-events-none absolute inset-x-0 bottom-0 h-[68%] z-20 flex justify-center overflow-hidden ${
+            resolvedPhoto.isTeamLogo ? "items-center p-5 pb-10" : "items-end"
+          }`}
+        >
           <SafeImage
-            src={slot.photo}
+            src={resolvedPhoto.src}
             alt={slot.name}
-            className="w-full h-full object-contain object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]"
+            className={
+              resolvedPhoto.isTeamLogo
+                ? "w-full h-full object-contain object-center drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]"
+                : "w-full h-full object-contain object-bottom drop-shadow-[0_6px_14px_rgba(0,0,0,0.9)]"
+            }
           />
         </div>
       )}
@@ -198,34 +207,10 @@ export function PostDraftOverlay({ data }: PostDraftOverlayProps) {
 
   return (
     <OverlayViewport>
-      {/* Full 1920x1080 Monochrome Broadcast Stage */}
-      <div className="relative w-[1920px] h-[1080px] flex flex-col items-center justify-center overflow-hidden bg-[#000000]">
-        {/* Clean 60-30-10 Monochrome Broadcast Grid & Diagonal Hairlines */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(135deg, #DCE0E6 0px, #DCE0E6 1px, transparent 1px, transparent 28px)",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.85) 100%)",
-          }}
-        />
-
+      {/* Transparent 1920x1080 Broadcast Stage */}
+      <div className="relative w-[1920px] h-[1080px] flex flex-col items-center justify-center overflow-hidden bg-transparent">
         {/* Top Matchup Header Banner */}
-        <div className="relative z-10 w-[1920px] px-16 mb-8 flex items-center justify-between">
+        <div className="relative z-10 w-[1840px] px-10 py-5 mb-8 flex items-center justify-between bg-[#09090B]/95 border border-white/25 shadow-[0_16px_48px_rgba(0,0,0,0.85)]">
           {/* Blue Team Identity */}
           <div className="flex items-center gap-5 w-[680px]">
             <div className="relative w-24 h-24 bg-[#09090B] border border-white/35 p-2.5 flex items-center justify-center shrink-0">
@@ -317,6 +302,7 @@ export function PostDraftOverlay({ data }: PostDraftOverlayProps) {
                   slot={slot}
                   index={idx}
                   side="blue"
+                  teamLogo={blueTeam.logo}
                   showLanes={postdraft.showLanes}
                   showPlayerPhotos={postdraft.showPlayerPhotos}
                 />
@@ -356,6 +342,7 @@ export function PostDraftOverlay({ data }: PostDraftOverlayProps) {
                   slot={slot}
                   index={idx}
                   side="red"
+                  teamLogo={redTeam.logo}
                   showLanes={postdraft.showLanes}
                   showPlayerPhotos={postdraft.showPlayerPhotos}
                 />

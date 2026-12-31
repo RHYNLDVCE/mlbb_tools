@@ -27,6 +27,7 @@ import {
   HeroPickerButton,
   LaneSelect,
   LogoUploadButton,
+  NumberInput,
   PlayerPhotoPicker,
 } from "./AssetPicker";
 import { computeLiveTimerSeconds } from "./types";
@@ -103,6 +104,13 @@ export function DraftController({
   const currentPhaseDef = DRAFT_PHASES[draft.currentPhase] ?? DRAFT_PHASES[0];
   const isFinalPhase = draft.currentPhase >= DRAFT_PHASES.length - 1;
   const heroes = assets?.heroes ?? [];
+  const spells = assets?.spells ?? [];
+  const usedHeroes = [
+    ...draft.blueBans.map((b) => b.hero),
+    ...draft.redBans.map((b) => b.hero),
+    ...draft.bluePicks.map((p) => p.hero),
+    ...draft.redPicks.map((p) => p.hero),
+  ].filter((h) => Boolean(h.trim()));
 
   const handleTimerToggle = () => {
     if (draft.timerRunning) {
@@ -210,6 +218,36 @@ export function DraftController({
       matchFormat: draft.matchFormat,
       blueTeam: { ...draft.blueTeam },
       redTeam: { ...draft.redTeam },
+      blue: {
+        ...fullState.scoreboard.blue,
+        players: fullState.scoreboard.blue.players.map((p, idx) => {
+          const pick = draft.bluePicks[idx];
+          return {
+            ...p,
+            name: pick?.name || p.name,
+            lane: pick?.lane || p.lane,
+            hero: pick?.hero || p.hero,
+            heroImg: pick?.heroImg || p.heroImg,
+            photo: pick?.photo || p.photo,
+            spell: pick?.spell || p.spell,
+          };
+        }),
+      },
+      red: {
+        ...fullState.scoreboard.red,
+        players: fullState.scoreboard.red.players.map((p, idx) => {
+          const pick = draft.redPicks[idx];
+          return {
+            ...p,
+            name: pick?.name || p.name,
+            lane: pick?.lane || p.lane,
+            hero: pick?.hero || p.hero,
+            heroImg: pick?.heroImg || p.heroImg,
+            photo: pick?.photo || p.photo,
+            spell: pick?.spell || p.spell,
+          };
+        }),
+      },
     });
 
     await onUpdateOtherSection("postgame", {
@@ -230,6 +268,7 @@ export function DraftController({
             hero: pick?.hero || p.hero,
             heroImg: pick?.heroImg || p.heroImg,
             photo: pick?.photo || p.photo,
+            spell: pick?.spell || p.spell,
             banHero: ban?.hero || "",
             banHeroImg: ban?.img || "",
           };
@@ -249,6 +288,7 @@ export function DraftController({
             hero: pick?.hero || p.hero,
             heroImg: pick?.heroImg || p.heroImg,
             photo: pick?.photo || p.photo,
+            spell: pick?.spell || p.spell,
             banHero: ban?.hero || "",
             banHeroImg: ban?.img || "",
           };
@@ -296,14 +336,13 @@ export function DraftController({
               <span className="text-sm font-bold uppercase text-[#A1A1AA]">
                 G
               </span>
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 value={draft.gameNumber}
-                onChange={(e) =>
+                onValueChange={(gameNumber) =>
                   void onUpdate({
                     ...draft,
-                    gameNumber: Math.max(1, Number(e.target.value) || 1),
+                    gameNumber,
                   })
                 }
                 className="w-10 bg-transparent text-center text-base font-bold text-white focus:outline-none"
@@ -557,8 +596,9 @@ export function DraftController({
           const sideAccentColor = isBlue
             ? "border-t-[#3B82F6]"
             : "border-t-[#EF4444]";
-          const activeBanSlotClass =
-            "border-[#C24A54] bg-[#C24A54]/12 ring-1 ring-[#C24A54]/50";
+          const activeBanSlotClass = isBlue
+            ? "!border-[#60A5FA] !border-l-[#93C5FD] !bg-[#3B82F6]/30 ring-2 ring-[#60A5FA] shadow-[0_0_20px_rgba(59,130,246,0.85)]"
+            : "!border-[#F87171] !border-l-[#FCA5A5] !bg-[#EF4444]/30 ring-2 ring-[#F87171] shadow-[0_0_20px_rgba(239,68,68,0.85)]";
           const activePickRowClass =
             "border-[#C24A54] bg-[#C24A54]/10 ring-1 ring-[#C24A54]/45";
 
@@ -573,6 +613,16 @@ export function DraftController({
             );
           };
 
+          const getAutoAdvancePatch = (): Partial<DraftState> => ({
+            currentPhase: Math.min(
+              DRAFT_PHASES.length - 1,
+              draft.currentPhase + 1
+            ),
+            timer: draft.timerDuration,
+            timerRunning: true,
+            timerUpdatedAt: Date.now(),
+          });
+
           const updateBan = (
             idx: number,
             hero: { name: string; img: string }
@@ -580,11 +630,22 @@ export function DraftController({
             const nextBans = bans.map((b, i) =>
               i === idx ? { hero: hero.name, img: hero.img } : b
             );
-            void onUpdate(
-              isBlue
-                ? { ...draft, blueBans: nextBans }
-                : { ...draft, redBans: nextBans }
-            );
+            const isHeroSelected = Boolean(hero.name.trim());
+            const shouldAutoAdvance =
+              isHeroSelected &&
+              !isFinalPhase &&
+              currentPhaseDef.action === "ban" &&
+              currentPhaseDef.side === side &&
+              currentPhaseDef.slots.includes(idx) &&
+              currentPhaseDef.slots.every((slotIdx) =>
+                Boolean(nextBans[slotIdx]?.hero.trim())
+              );
+
+            void onUpdate({
+              ...draft,
+              ...(isBlue ? { blueBans: nextBans } : { redBans: nextBans }),
+              ...(shouldAutoAdvance ? getAutoAdvancePatch() : {}),
+            });
           };
 
           const updatePick = (
@@ -594,11 +655,23 @@ export function DraftController({
             const nextPicks = picks.map((p, i) =>
               i === idx ? { ...p, ...patch } : p
             );
-            void onUpdate(
-              isBlue
-                ? { ...draft, bluePicks: nextPicks }
-                : { ...draft, redPicks: nextPicks }
-            );
+            const isHeroSelected =
+              "hero" in patch && Boolean(patch.hero?.trim());
+            const shouldAutoAdvance =
+              isHeroSelected &&
+              !isFinalPhase &&
+              currentPhaseDef.action === "pick" &&
+              currentPhaseDef.side === side &&
+              currentPhaseDef.slots.includes(idx) &&
+              currentPhaseDef.slots.every((slotIdx) =>
+                Boolean(nextPicks[slotIdx]?.hero.trim())
+              );
+
+            void onUpdate({
+              ...draft,
+              ...(isBlue ? { bluePicks: nextPicks } : { redPicks: nextPicks }),
+              ...(shouldAutoAdvance ? getAutoAdvancePatch() : {}),
+            });
           };
 
           return (
@@ -684,7 +757,13 @@ export function DraftController({
                   </span>
                   {currentPhaseDef.action === "ban" &&
                     currentPhaseDef.side === side && (
-                      <span className="text-sm font-bold uppercase tracking-wider text-[#D96B74]">
+                      <span
+                        className={`rounded px-2 py-0.5 text-sm font-black uppercase tracking-wider shadow-sm ${
+                          isBlue
+                            ? "bg-[#3B82F6] text-white shadow-[0_0_12px_rgba(59,130,246,0.75)]"
+                            : "bg-[#EF4444] text-white shadow-[0_0_12px_rgba(239,68,68,0.75)]"
+                        }`}
+                      >
                         Active Ban:{" "}
                         {currentPhaseDef.slots.map((s) => `#${s + 1}`).join(", ")}
                       </span>
@@ -703,6 +782,7 @@ export function DraftController({
                         heroes={heroes}
                         selectedHero={ban.hero}
                         selectedImg={ban.img}
+                        excludedHeroes={usedHeroes}
                         onSelect={(h) => updateBan(idx, h)}
                         size="ban"
                         placeholder={`B${idx + 1}`}
@@ -738,6 +818,16 @@ export function DraftController({
                       .filter((_, i) => i !== idx)
                       .map((p) => p.lane)
                       .filter((l): l is LaneRole => Boolean(l) && l !== "none");
+                    const selectedSpell = pick.spell ?? "";
+                    const spellAsset = spells.find(
+                      (s) => s.name === selectedSpell
+                    );
+                    const spellPreviewUrl = selectedSpell
+                      ? spellAsset?.img ||
+                        `/assets/Itemandspell/${encodeURIComponent(
+                          selectedSpell
+                        )}.png`
+                      : "";
 
                     return (
                       <div
@@ -763,11 +853,12 @@ export function DraftController({
                           {idx + 1}
                         </span>
 
-                        <div className="min-w-0 flex-[1.3]">
+                        <div className="min-w-0 flex-1">
                           <HeroPickerButton
                             heroes={heroes}
                             selectedHero={pick.hero}
                             selectedImg={pick.heroImg}
+                            excludedHeroes={usedHeroes}
                             onSelect={(h) =>
                               updatePick(idx, { hero: h.name, heroImg: h.img })
                             }
@@ -785,10 +876,51 @@ export function DraftController({
                             updatePick(idx, { name: e.target.value })
                           }
                           placeholder={`Player ${idx + 1}`}
-                          className="h-10 min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111111] px-3 text-base font-medium text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                          className="h-10 min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111111] px-2.5 text-base font-medium text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
                         />
 
-                        <div className="w-28 shrink-0">
+                        <div
+                          className="flex h-10 w-36 shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-black px-1.5 focus-within:border-white/50"
+                          title={selectedSpell ? `Battle Spell: ${selectedSpell}` : "Select Battle Spell"}
+                        >
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-[#111111]">
+                            {spellPreviewUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={spellPreviewUrl}
+                                alt={selectedSpell}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <span className="text-[10px] font-bold uppercase text-neutral-500">
+                                SP
+                              </span>
+                            )}
+                          </div>
+                          <select
+                            value={selectedSpell}
+                            onChange={(e) =>
+                              updatePick(idx, { spell: e.target.value })
+                            }
+                            aria-label={`${isBlue ? "Blue" : "Red"} Player ${idx + 1} Battle Spell`}
+                            className="h-full min-w-0 flex-1 cursor-pointer bg-transparent text-sm font-medium text-white focus:outline-none"
+                          >
+                            <option value="" className="bg-black text-neutral-400">
+                              Spell
+                            </option>
+                            {spells.map((s) => (
+                              <option
+                                key={s.name}
+                                value={s.name}
+                                className="bg-black text-white"
+                              >
+                                {s.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="w-24 shrink-0">
                           <LaneSelect
                             value={pick.lane}
                             disabledLanes={takenLanes}

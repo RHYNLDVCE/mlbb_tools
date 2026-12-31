@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
             ? {
                 name: formatPlayerName(p, nameDisplay),
                 lane: p.lane,
-                photo: p.photo || "",
+                photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
           ...(resetGame ? { hero: "", heroImg: "" } : {}),
@@ -247,7 +247,7 @@ export async function POST(request: NextRequest) {
             ? {
                 name: formatPlayerName(p, nameDisplay),
                 lane: p.lane,
-                photo: p.photo || "",
+                photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
           ...(resetGame ? { hero: "", heroImg: "" } : {}),
@@ -290,7 +290,7 @@ export async function POST(request: NextRequest) {
             ? {
                 name: formatPlayerName(p, nameDisplay),
                 lane: p.lane,
-                photo: p.photo || "",
+                photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
           ...(resetGame ? { hero: "", heroImg: "" } : {}),
@@ -304,7 +304,7 @@ export async function POST(request: NextRequest) {
             ? {
                 name: formatPlayerName(p, nameDisplay),
                 lane: p.lane,
-                photo: p.photo || "",
+                photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
           ...(resetGame ? { hero: "", heroImg: "" } : {}),
@@ -359,7 +359,7 @@ export async function POST(request: NextRequest) {
               ? {
                   name: formatPlayerName(p, nameDisplay),
                   lane: p.lane,
-                  photo: p.photo || "",
+                  photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
                 }
               : {}),
             ...(resetGame
@@ -392,7 +392,7 @@ export async function POST(request: NextRequest) {
               ? {
                   name: formatPlayerName(p, nameDisplay),
                   lane: p.lane,
-                  photo: p.photo || "",
+                  photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
                 }
               : {}),
             ...(resetGame
@@ -448,7 +448,7 @@ export async function POST(request: NextRequest) {
               ? {
                   name: formatPlayerName(p, nameDisplay),
                   lane: p.lane,
-                  photo: p.photo || "",
+                  photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
                 }
               : {}),
             ...(resetGame
@@ -500,7 +500,7 @@ export async function POST(request: NextRequest) {
               ? {
                   name: formatPlayerName(p, nameDisplay),
                   lane: p.lane,
-                  photo: p.photo || "",
+                  photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
                 }
               : {}),
             ...(resetGame

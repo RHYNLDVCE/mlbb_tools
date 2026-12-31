@@ -96,7 +96,7 @@ function StatBadge({
   );
 }
 
-function LeftBannerUnderMinimap({
+function RightSideBanner({
   banner,
 }: {
   banner: ScoreboardBannerConfig;
@@ -106,13 +106,13 @@ function LeftBannerUnderMinimap({
 
   return (
     <div
-      className="absolute top-[348px] left-[12px] w-[316px] h-[94px] flex items-center gap-3.5 px-4 bg-[#09090B]/95 border border-white/25 shadow-[0_12px_32px_rgba(0,0,0,0.85)] overflow-hidden"
+      className="absolute top-0 left-[1584px] w-[336px] h-[102px] flex items-center gap-3.5 px-4 bg-[#09090B] border-b border-white/30 shadow-[0_12px_36px_rgba(0,0,0,0.85)] overflow-hidden"
       style={{
         borderLeft: `3px solid ${accent}`,
       }}
     >
       {bannerLogoSrc && (
-        <div className="relative z-10 w-[62px] h-[62px] bg-[#000000] border border-white/20 p-1.5 flex items-center justify-center shrink-0">
+        <div className="relative z-10 w-[64px] h-[64px] bg-[#000000] border border-white/20 p-1.5 flex items-center justify-center shrink-0">
           <SafeImage
             src={bannerLogoSrc}
             alt={banner.title || "Sponsor"}
@@ -351,8 +351,8 @@ export function ScoreboardOverlay({ data }: ScoreboardOverlayProps) {
         </div>
       </div>
 
-      {/* Optional Under-Minimap Left-Side Banner (top: 348px, cleanly below 337x337 minimap) */}
-      {showUnderMinimapBanner && <LeftBannerUnderMinimap banner={banner} />}
+      {/* Optional Right-Side Broadcast Banner attached directly to the Scoreboard HUD */}
+      {showUnderMinimapBanner && <RightSideBanner banner={banner} />}
     </OverlayViewport>
   );
 }

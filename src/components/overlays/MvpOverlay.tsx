@@ -5,6 +5,7 @@ import { OverlayViewport } from "@/components/overlays/OverlayViewport";
 import { useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_MVP_STATE,
+  resolvePlayerPhotoOrTeamLogo,
   sanitizeOverlayAssetUrl,
 } from "@/lib/defaults";
 import type { LaneRole, MvpState } from "@/types/tournament";
@@ -98,6 +99,10 @@ export function MvpOverlay({ data }: MvpOverlayProps) {
   const accentHex = isBlue ? "#3B82F6" : "#EF4444";
 
   const heroSrc = resolveHeroImg(mvp.hero, mvp.heroImg);
+  const resolvedPlayerImg = resolvePlayerPhotoOrTeamLogo(
+    mvp.playerPhoto,
+    mvp.teamLogo
+  );
   const spellSrc = resolveItemImg(mvp.spell);
   const laneSrc = resolveLaneImg(mvp.lane);
   const kdaDisplay =
@@ -109,49 +114,16 @@ export function MvpOverlay({ data }: MvpOverlayProps) {
   return (
     <OverlayViewport>
       <div
-        className={`relative h-[1080px] w-[1920px] overflow-hidden bg-[#000000] text-white select-none transition-opacity duration-500 ${
+        className={`relative h-[1080px] w-[1920px] overflow-hidden bg-transparent text-white select-none transition-opacity duration-500 ${
           mvp.visible ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
-        {/* Subtle monochrome blurred hero backdrop */}
-        {heroSrc && (
-          <SafeImg
-            src={heroSrc}
-            alt=""
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover grayscale opacity-12 blur-xl"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-[#000000]/85" />
-
-        {/* Subtle Architectural Grid Overlay */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
-
-        {/* Giant faint MVP watermark */}
-        <div
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
-          aria-hidden="true"
-        >
-          <span
-            className="text-[520px] leading-none font-bold italic uppercase tracking-[0.08em] text-white opacity-[0.035]"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            MVP
-          </span>
-        </div>
-
         {/* Main Split Layout: Left 55% Skewed Broadcast Panel | Right 45% Player Cutout */}
         <div className="relative z-10 flex h-full w-full items-stretch">
           {/* LEFT 55% — SKEWED MONOCHROME PANEL */}
           <div className="relative flex w-[55%] items-center justify-center pl-20 pr-8 py-14">
             <div
-              className="relative w-full overflow-hidden border border-white/25 bg-[#0A0A0A] px-14 py-12"
+              className="relative w-full overflow-hidden border border-white/25 bg-[#0A0A0A] px-14 py-12 shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
               style={{
                 transform: "skewX(-10deg)",
               }}
@@ -385,21 +357,31 @@ export function MvpOverlay({ data }: MvpOverlayProps) {
             <div className="pointer-events-none absolute bottom-24 h-[560px] w-[560px] rounded-full border border-white/15" />
             <div className="pointer-events-none absolute bottom-36 h-[460px] w-[460px] rounded-full border border-white/10" />
 
-            {/* Player Cutout Image */}
+            {/* Player Cutout Image (or Team Logo Fallback) */}
             <div
-              className="relative z-10 flex h-[960px] w-full items-end justify-center"
-              style={{
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, black 74%, transparent 100%)",
-                maskImage:
-                  "linear-gradient(to bottom, black 74%, transparent 100%)",
-              }}
+              className={`relative z-10 flex h-[960px] w-full justify-center ${
+                resolvedPlayerImg.isTeamLogo ? "items-center p-16" : "items-end"
+              }`}
+              style={
+                resolvedPlayerImg.isTeamLogo
+                  ? undefined
+                  : {
+                      WebkitMaskImage:
+                        "linear-gradient(to bottom, black 74%, transparent 100%)",
+                      maskImage:
+                        "linear-gradient(to bottom, black 74%, transparent 100%)",
+                    }
+              }
             >
               <SafeImg
-                src={mvp.playerPhoto}
+                src={resolvedPlayerImg.src || mvp.playerPhoto}
                 fallbackSrc={heroSrc ?? "/assets/player/noplayer.png"}
                 alt={mvp.playerName}
-                className="h-full max-h-[940px] w-full object-contain object-bottom drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                className={
+                  resolvedPlayerImg.isTeamLogo
+                    ? "h-[460px] w-[460px] object-contain object-center drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                    : "h-full max-h-[940px] w-full object-contain object-bottom drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                }
               />
             </div>
           </div>

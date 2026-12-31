@@ -52,6 +52,91 @@ export function focusFieldControl(e: React.MouseEvent<HTMLElement>) {
   }
 }
 
+export interface NumberInputProps
+  extends Omit<
+    React.InputHTMLAttributes<HTMLInputElement>,
+    "type" | "value" | "onChange"
+  > {
+  value: number;
+  onValueChange: (next: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  fallbackValue?: number;
+}
+
+export function NumberInput({
+  value,
+  onValueChange,
+  min,
+  max,
+  step,
+  fallbackValue,
+  onFocus,
+  onBlur,
+  ...rest
+}: NumberInputProps) {
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState<string>(String(value));
+
+  const clamp = (num: number): number => {
+    let out = num;
+    if (min !== undefined) out = Math.max(min, out);
+    if (max !== undefined) out = Math.min(max, out);
+    return out;
+  };
+
+  const resolvedFallback = clamp(fallbackValue ?? min ?? 0);
+
+  return (
+    <input
+      {...rest}
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      value={focused ? draft : String(value)}
+      onFocus={(e) => {
+        setFocused(true);
+        setDraft(String(value));
+        onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        const trimmed = draft.trim();
+        if (trimmed === "") {
+          if (value !== resolvedFallback) {
+            onValueChange(resolvedFallback);
+          }
+        } else {
+          const parsed = Number(trimmed);
+          const next = Number.isFinite(parsed)
+            ? clamp(parsed)
+            : resolvedFallback;
+          if (next !== value) {
+            onValueChange(next);
+          }
+        }
+        onBlur?.(e);
+      }}
+      onChange={(e) => {
+        const raw = e.target.value;
+        if (raw === "") {
+          setDraft("");
+          onValueChange(resolvedFallback);
+          return;
+        }
+        const normalized = raw.replace(/^(-?)0+(\d)/, "$1$2");
+        setDraft(normalized);
+        const parsed = Number(normalized);
+        if (Number.isFinite(parsed)) {
+          onValueChange(clamp(parsed));
+        }
+      }}
+    />
+  );
+}
+
 interface ImageUploadInputProps {
   label?: string;
   value: string;
@@ -216,6 +301,7 @@ interface HeroPickerButtonProps {
   heroes: HeroAsset[];
   selectedHero: string;
   selectedImg?: string;
+  excludedHeroes?: string[];
   onSelect: (hero: { name: string; img: string }) => void;
   size?: "sm" | "md" | "ban";
   compact?: boolean;
@@ -229,6 +315,7 @@ export function HeroPickerButton({
   heroes,
   selectedHero,
   selectedImg,
+  excludedHeroes,
   onSelect,
   size = "md",
   compact = false,
@@ -243,11 +330,27 @@ export function HeroPickerButton({
   const searchInputRef = useRef<HTMLInputElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const excludedSet = useMemo(() => {
+    const selectedLower = selectedHero.trim().toLowerCase();
+    const set = new Set<string>();
+    for (const heroName of excludedHeroes ?? []) {
+      const lower = heroName.trim().toLowerCase();
+      if (lower && lower !== selectedLower) {
+        set.add(lower);
+      }
+    }
+    return set;
+  }, [excludedHeroes, selectedHero]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return heroes;
-    return heroes.filter((h) => h.name.toLowerCase().includes(q));
-  }, [heroes, query]);
+    return heroes.filter((h) => {
+      const lower = h.name.toLowerCase();
+      if (excludedSet.has(lower)) return false;
+      if (!q) return true;
+      return lower.includes(q);
+    });
+  }, [heroes, query, excludedSet]);
 
   useEffect(() => {
     if (!open) return;
@@ -534,6 +637,10 @@ export function ItemPickerButton({
 }: ItemPickerButtonProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const selectedObj = useMemo(
     () => items.find((i) => i.name === selectedItem),
@@ -546,6 +653,107 @@ export function ItemPickerButton({
     return items.filter((i) => i.name.toLowerCase().includes(q));
   }, [items, query]);
 
+  useEffect(() => {
+    if (!open) return;
+    searchInputRef.current?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || filtered.length === 0) return;
+    const clampedIndex = Math.min(highlightedIndex, filtered.length - 1);
+    itemRefs.current[clampedIndex]?.scrollIntoView({ block: "nearest" });
+  }, [open, highlightedIndex, filtered.length]);
+
+  const getColumnCount = () => {
+    const gridEl = gridRef.current;
+    if (!gridEl || typeof window === "undefined") return 6;
+    const cols = window
+      .getComputedStyle(gridEl)
+      .gridTemplateColumns.split(" ")
+      .filter(Boolean).length;
+    return Math.max(1, cols);
+  };
+
+  const handleSelectItem = (itemName: string) => {
+    onSelect(itemName);
+    setOpen(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      return;
+    }
+
+    if (filtered.length === 0) return;
+
+    const current = Math.min(highlightedIndex, filtered.length - 1);
+    const cols = getColumnCount();
+    const isTypingInSearch =
+      e.target === searchInputRef.current && query.length > 0;
+
+    if (e.key === "ArrowRight" && !isTypingInSearch) {
+      e.preventDefault();
+      setHighlightedIndex((current + 1) % filtered.length);
+      return;
+    }
+
+    if (e.key === "ArrowLeft" && !isTypingInSearch) {
+      e.preventDefault();
+      setHighlightedIndex((current - 1 + filtered.length) % filtered.length);
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      const next = current + cols;
+      if (next < filtered.length) {
+        setHighlightedIndex(next);
+      } else if (filtered.length <= cols) {
+        setHighlightedIndex((current + 1) % filtered.length);
+      } else {
+        setHighlightedIndex(current % cols);
+      }
+      return;
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      const prev = current - cols;
+      if (prev >= 0) {
+        setHighlightedIndex(prev);
+      } else if (filtered.length <= cols) {
+        setHighlightedIndex((current - 1 + filtered.length) % filtered.length);
+      } else {
+        const col = current % cols;
+        const lastRowStart =
+          Math.floor((filtered.length - 1) / cols) * cols;
+        const candidate = lastRowStart + col;
+        setHighlightedIndex(
+          candidate < filtered.length ? candidate : filtered.length - 1
+        );
+      }
+      return;
+    }
+
+    if (e.key === "Enter") {
+      const target = e.target as HTMLElement | null;
+      if (target?.tagName === "BUTTON") {
+        return;
+      }
+      const item = filtered[current];
+      if (item) {
+        e.preventDefault();
+        handleSelectItem(item.name);
+      }
+    }
+  };
+
+  const activeIndex =
+    filtered.length === 0 ? -1 : Math.min(highlightedIndex, filtered.length - 1);
+
   return (
     <>
       <button
@@ -554,6 +762,7 @@ export function ItemPickerButton({
         data-picker-trigger="item"
         onClick={() => {
           setQuery("");
+          setHighlightedIndex(0);
           setOpen(true);
         }}
         title={selectedItem || `Item Slot ${(slotIndex ?? 0) + 1}`}
@@ -585,6 +794,10 @@ export function ItemPickerButton({
             }}
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Select Item"
+              onKeyDown={handleKeyDown}
               className="flex h-[580px] max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-white/20 bg-[#0A0A0A] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
@@ -598,8 +811,7 @@ export function ItemPickerButton({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelect("");
-                        setOpen(false);
+                        handleSelectItem("");
                       }}
                       className="min-h-[38px] cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3.5 py-1.5 text-base font-medium text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444]"
                     >
@@ -608,6 +820,7 @@ export function ItemPickerButton({
                   )}
                   <button
                     type="button"
+                    aria-label="Close item picker"
                     onClick={(e) => {
                       e.stopPropagation();
                       setOpen(false);
@@ -623,52 +836,95 @@ export function ItemPickerButton({
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]" />
                   <input
+                    ref={searchInputRef}
                     type="text"
                     autoFocus
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                      setQuery(e.target.value);
+                      setHighlightedIndex(0);
+                    }}
                     placeholder="Search item..."
                     className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black py-2.5 pl-10 pr-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid min-h-0 flex-1 content-start grid-cols-3 gap-2.5 overflow-y-auto p-4 sm:grid-cols-5 md:grid-cols-6">
-                {filtered.map((item) => {
-                  const isSelected = item.name === selectedItem;
-                  return (
-                    <button
-                      key={item.name}
-                      type="button"
-                      onClick={() => {
-                        onSelect(item.name);
-                        setOpen(false);
-                      }}
-                      className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition ${
-                        isSelected
-                          ? "border-white bg-white text-black"
-                          : "border-white/15 bg-black hover:border-white/40 hover:bg-[#111111]"
-                      }`}
-                    >
-                      <div className="h-12 w-12 overflow-hidden rounded bg-[#111111]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.img}
-                          alt={item.name}
-                          loading="lazy"
-                          className="h-full w-full object-contain"
-                        />
-                      </div>
-                      <span
-                        className={`mt-1.5 line-clamp-2 w-full text-center text-sm leading-snug ${
-                          isSelected ? "text-black font-bold" : "text-[#E4E4E7]"
+              <div
+                ref={gridRef}
+                role="listbox"
+                aria-label="Item list"
+                className="grid min-h-0 flex-1 content-start grid-cols-3 gap-2.5 overflow-y-auto p-4 sm:grid-cols-5 md:grid-cols-6"
+              >
+                {filtered.length === 0 ? (
+                  <div className="col-span-full py-10 text-center text-base text-[#A1A1AA]">
+                    No items found for &ldquo;{query.trim()}&rdquo;
+                  </div>
+                ) : (
+                  filtered.map((item, idx) => {
+                    const isSelected = item.name === selectedItem;
+                    const isHighlighted = idx === activeIndex;
+                    return (
+                      <button
+                        key={item.name}
+                        ref={(el) => {
+                          itemRefs.current[idx] = el;
+                        }}
+                        type="button"
+                        role="option"
+                        aria-selected={isHighlighted}
+                        onMouseEnter={() => setHighlightedIndex(idx)}
+                        onClick={() => handleSelectItem(item.name)}
+                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition ${
+                          isHighlighted
+                            ? "border-white bg-white text-black ring-2 ring-white/60"
+                            : isSelected
+                              ? "border-white/40 bg-[#141414] text-white"
+                              : "border-white/15 bg-black hover:border-white/40 hover:bg-[#111111]"
                         }`}
                       >
-                        {item.name}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <div className="h-12 w-12 overflow-hidden rounded bg-[#111111]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.img}
+                            alt={item.name}
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
+                        </div>
+                        <span
+                          className={`mt-1.5 line-clamp-2 w-full text-center text-sm leading-snug ${
+                            isHighlighted
+                              ? "text-black font-bold"
+                              : isSelected
+                                ? "text-white font-semibold"
+                                : "text-[#E4E4E7]"
+                          }`}
+                        >
+                          {item.name}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/15 bg-[#080808] px-4 py-2.5">
+                <span className="text-sm text-[#A1A1AA]">
+                  ↑↓←→ Navigate • Enter Select • Esc Close
+                </span>
+                {selectedItem && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectItem("");
+                    }}
+                    className="cursor-pointer rounded-md border border-white/15 bg-[#111111] px-2.5 py-1 text-sm font-semibold uppercase tracking-wider text-[#E4E4E7] transition hover:border-[#EF4444]/60 hover:text-[#EF4444]"
+                  >
+                    Clear
+                  </button>
+                )}
               </div>
             </div>
           </div>,

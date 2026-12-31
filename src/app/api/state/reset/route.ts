@@ -147,6 +147,7 @@ export async function POST(request: NextRequest) {
             ...p,
             hero: "",
             heroImg: "",
+            spell: "",
           }))
         : createDefaultDraftPicks("BLUE"),
       redPicks: keepTeams
@@ -154,6 +155,7 @@ export async function POST(request: NextRequest) {
             ...p,
             hero: "",
             heroImg: "",
+            spell: "",
           }))
         : createDefaultDraftPicks("RED"),
     };
@@ -179,6 +181,7 @@ export async function POST(request: NextRequest) {
             ...p,
             hero: "",
             heroImg: "",
+            spell: "",
           }))
         : createDefaultDraftPicks("BLUE"),
       redPicks: keepTeams
@@ -186,6 +189,7 @@ export async function POST(request: NextRequest) {
             ...p,
             hero: "",
             heroImg: "",
+            spell: "",
           }))
         : createDefaultDraftPicks("RED"),
     };

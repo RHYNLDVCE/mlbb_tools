@@ -3,7 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { Clock, Pause, Play, RotateCcw } from "lucide-react";
 import type { UpcomingState } from "@/types/tournament";
-import { focusFieldControl, ImageUploadInput } from "./AssetPicker";
+import {
+  focusFieldControl,
+  ImageUploadInput,
+  NumberInput,
+} from "./AssetPicker";
 import { computeLiveTimerSeconds, formatSecondsMMSS } from "./types";
 
 interface UpcomingControllerProps {
@@ -262,13 +266,10 @@ export function UpcomingController({
               <span className="text-sm font-semibold text-[#A1A1AA]">
                 Custom (s):
               </span>
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 value={upcoming.timer.duration}
-                onChange={(e) =>
-                  handleResetTimer(Math.max(0, Number(e.target.value) || 0))
-                }
+                onValueChange={(duration) => handleResetTimer(duration)}
                 className="min-h-[44px] w-24 rounded-lg border border-white/15 bg-black px-3 py-2 font-mono text-base text-white"
               />
             </div>

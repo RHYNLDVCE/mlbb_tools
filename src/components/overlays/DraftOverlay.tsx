@@ -103,6 +103,11 @@ function getLaneIconSrc(lane: LaneRole): string {
   return `/assets/lane/${lane}.png`;
 }
 
+function getSpellIconSrc(spell?: string): string {
+  if (!spell) return "";
+  return `/assets/Itemandspell/${encodeURIComponent(spell)}.png`;
+}
+
 function BanCard({
   slot,
   index,
@@ -122,16 +127,16 @@ function BanCard({
       className={`relative w-[72px] h-[72px] overflow-hidden border transition-all duration-300 bg-[#09090B] ${
         isActive
           ? isBlue
-            ? "border-white shadow-[0_0_16px_rgba(59,130,246,0.75)] scale-[1.04]"
-            : "border-white shadow-[0_0_16px_rgba(239,68,68,0.75)] scale-[1.04]"
+            ? "border-2 border-white shadow-[0_0_26px_rgba(96,165,250,1),0_0_12px_rgba(255,255,255,0.85)] scale-[1.08] z-10"
+            : "border-2 border-white shadow-[0_0_26px_rgba(248,113,113,1),0_0_12px_rgba(255,255,255,0.85)] scale-[1.08] z-10"
           : "border-white/25"
       }`}
     >
-      {/* Thin 2px precision team edge accent when active */}
+      {/* Thin precision team edge accent when active */}
       <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] z-30 transition-opacity duration-300 ${
-          isActive ? "opacity-100" : "opacity-40"
-        } ${isBlue ? "bg-[#3B82F6]" : "bg-[#EF4444]"}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-30 transition-opacity duration-300 ${
+          isActive ? "h-[3px] opacity-100" : "h-[2px] opacity-40"
+        } ${isBlue ? "bg-[#60A5FA]" : "bg-[#F87171]"}`}
       />
 
       {/* Background / Hero art */}
@@ -142,11 +147,27 @@ function BanCard({
           className="w-full h-full object-cover object-top grayscale contrast-125 brightness-75 transition-transform duration-500"
         />
       ) : (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-[#111113]">
-          <span className="text-[9px] font-bold tracking-[0.22em] text-white/40 uppercase">
+        <div
+          className={`w-full h-full flex flex-col items-center justify-center transition-colors ${
+            isActive
+              ? isBlue
+                ? "bg-[#3B82F6]/35"
+                : "bg-[#EF4444]/35"
+              : "bg-[#111113]"
+          }`}
+        >
+          <span
+            className={`text-[9px] font-bold tracking-[0.22em] uppercase ${
+              isActive ? "text-white" : "text-white/40"
+            }`}
+          >
             BAN
           </span>
-          <span className="font-display font-bold text-[22px] leading-none text-white/30">
+          <span
+            className={`font-display font-bold text-[22px] leading-none ${
+              isActive ? "text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" : "text-white/30"
+            }`}
+          >
             0{index + 1}
           </span>
         </div>
@@ -171,17 +192,23 @@ function BanCard({
         </>
       )}
 
-      {/* Active ban pulse indicator */}
+      {/* Active ban bright pulse indicator */}
       {isActive && (
         <>
           <div
             className={`pointer-events-none absolute inset-0 z-20 animate-pulse border-2 ${
               isBlue
-                ? "border-[#3B82F6] shadow-[inset_0_0_16px_rgba(59,130,246,0.45)]"
-                : "border-[#EF4444] shadow-[inset_0_0_16px_rgba(239,68,68,0.45)]"
+                ? "border-[#93C5FD] bg-[#3B82F6]/20 shadow-[inset_0_0_22px_rgba(96,165,250,0.9)]"
+                : "border-[#FCA5A5] bg-[#EF4444]/20 shadow-[inset_0_0_22px_rgba(248,113,113,0.9)]"
             }`}
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 bg-white text-black text-center py-[1px]">
+          <div
+            className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 text-center py-[2px] ${
+              isBlue
+                ? "bg-[#60A5FA] text-black"
+                : "bg-[#F87171] text-black"
+            }`}
+          >
             <span className="block text-[8px] font-black tracking-[0.2em] uppercase leading-none">
               BANNING
             </span>
@@ -206,6 +233,7 @@ function PickCard({
   const isBlue = side === "blue";
   const heroImg = getHeroImgSrc(slot.hero, slot.heroImg);
   const laneIcon = getLaneIconSrc(slot.lane);
+  const spellIcon = getSpellIconSrc(slot.spell);
 
   return (
     <div className="relative w-[145px] h-[275px] flex flex-col overflow-hidden border-r last:border-r-0 border-white/15 bg-[#09090B]">
@@ -241,18 +269,34 @@ function PickCard({
         {/* Bottom monochrome vignette for hero name */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 z-20 bg-gradient-to-t from-black via-black/50 to-transparent" />
 
-        {/* Lane Icon Badge */}
-        {laneIcon && (
+        {/* Lane & Battle Spell Icon Badges */}
+        {(laneIcon || spellIcon) && (
           <div
-            className={`absolute top-2 z-30 w-7 h-7 flex items-center justify-center bg-black/90 border border-white/40 ${
+            className={`absolute top-2 z-30 flex flex-col items-center gap-1.5 ${
               isBlue ? "right-2" : "left-2"
             }`}
           >
-            <SafeImage
-              src={laneIcon}
-              alt={LANE_LABELS[slot.lane]}
-              className="w-5 h-5 object-contain"
-            />
+            {laneIcon && (
+              <div className="w-7 h-7 flex items-center justify-center bg-black/90 border border-white/40">
+                <SafeImage
+                  src={laneIcon}
+                  alt={LANE_LABELS[slot.lane]}
+                  className="w-5 h-5 object-contain"
+                />
+              </div>
+            )}
+            {spellIcon && (
+              <div
+                className="w-7 h-7 rounded-full overflow-hidden flex items-center justify-center bg-black/90 border border-white/60 shadow-[0_2px_8px_rgba(0,0,0,0.85)]"
+                title={slot.spell}
+              >
+                <SafeImage
+                  src={spellIcon}
+                  alt={slot.spell || "Spell"}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
           </div>
         )}
 

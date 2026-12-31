@@ -13,7 +13,11 @@ import {
   Trash2,
 } from "lucide-react";
 import type { ScheduleItem, ScheduleState } from "@/types/tournament";
-import { focusFieldControl, ImageUploadInput } from "./AssetPicker";
+import {
+  focusFieldControl,
+  ImageUploadInput,
+  NumberInput,
+} from "./AssetPicker";
 
 interface ScheduleControllerProps {
   schedule: ScheduleState;
@@ -138,14 +142,14 @@ export function ScheduleController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Rotate Page (s)
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={3}
+                fallbackValue={10}
                 value={schedule.rotateSeconds}
-                onChange={(e) =>
+                onValueChange={(rotateSeconds) =>
                   void onUpdate({
                     ...schedule,
-                    rotateSeconds: Math.max(3, Number(e.target.value) || 10),
+                    rotateSeconds,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"

@@ -5,6 +5,7 @@ import { OverlayViewport } from "@/components/overlays/OverlayViewport";
 import { useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_HIGHLIGHT_STATE,
+  resolvePlayerPhotoOrTeamLogo,
   sanitizeOverlayAssetUrl,
 } from "@/lib/defaults";
 import type { HighlightState } from "@/types/tournament";
@@ -129,14 +130,22 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
   const spotlight = highlight.spotlight;
   const spotlightAccent =
     spotlight.side === "blue" ? "#3B82F6" : "#EF4444";
+  const spotlightTeamLogo =
+    spotlight.side === "blue"
+      ? state?.draft?.blueTeam.logo
+      : state?.draft?.redTeam.logo;
+  const resolvedSpotlightPhoto = resolvePlayerPhotoOrTeamLogo(
+    spotlight.playerPhoto,
+    spotlightTeamLogo
+  );
 
   return (
     <OverlayViewport>
       <div
-        className={`relative h-[1080px] w-[1920px] overflow-hidden select-none transition-opacity duration-500 ${
+        className={`relative h-[1080px] w-[1920px] overflow-hidden bg-transparent select-none transition-opacity duration-500 ${
           highlight.active
-            ? "opacity-100 bg-[#000000]"
-            : "opacity-0 pointer-events-none bg-transparent"
+            ? "opacity-100"
+            : "opacity-0 pointer-events-none"
         }`}
       >
         {/* STAGE: VIDEO OR SPOTLIGHT */}
@@ -158,18 +167,13 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
             onEnded={handleVideoEnded}
           />
         ) : (
-          /* Broadcast Spotlight Fallback Stage (when mode === "spotlight" or no clip loaded) */
-          <div className="relative flex h-full w-full items-center justify-between overflow-hidden bg-[#000000] px-20 text-white">
-            {(spotlight.mediaUrl || spotlight.heroImg) && (
-              <SafeImg
-                src={spotlight.mediaUrl || spotlight.heroImg}
-                alt=""
-                className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover grayscale opacity-15 blur-md"
+          /* Broadcast Spotlight Stage over transparent canvas */
+          <div className="relative flex h-full w-full items-center justify-between overflow-hidden bg-transparent px-20 text-white">
+            <div className="relative z-10 mt-20 flex max-w-[980px] flex-col gap-6 border border-white/25 bg-[#0A0A0A]/95 p-10 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 w-[4px]"
+                style={{ backgroundColor: spotlightAccent }}
               />
-            )}
-            <div className="pointer-events-none absolute inset-0 bg-[#000000]/85" />
-
-            <div className="relative z-10 flex max-w-[980px] flex-col gap-6 pt-24">
               <span className="inline-flex w-fit items-center gap-2 bg-white px-4 py-1.5 text-sm font-black uppercase tracking-[0.26em] text-black">
                 {spotlight.statLabel || "HIGHLIGHT PLAY"}
               </span>
@@ -190,7 +194,7 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
                 <span className="text-white/30">•</span>
                 <span>{spotlight.hero || "HERO"}</span>
               </div>
-              <div className="relative mt-2 inline-flex w-fit items-center overflow-hidden border border-white/25 bg-[#0A0A0A] px-8 py-4 text-[56px] leading-none font-bold tracking-wider text-white">
+              <div className="relative mt-2 inline-flex w-fit items-center overflow-hidden border border-white/25 bg-[#000000] px-8 py-4 text-[56px] leading-none font-bold tracking-wider text-white">
                 <div
                   className="absolute inset-y-0 left-0 w-[3px]"
                   style={{ backgroundColor: spotlightAccent }}
@@ -206,21 +210,32 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
               )}
             </div>
 
-            <div className="relative z-10 flex h-full w-[680px] items-end justify-center">
-              <div className="pointer-events-none absolute bottom-16 h-[500px] w-[500px] rounded-full border border-white/15" />
+            <div
+              className={`relative z-10 flex h-full w-[680px] justify-center ${
+                resolvedSpotlightPhoto.isTeamLogo ? "items-center p-12" : "items-end"
+              }`}
+            >
               <SafeImg
-                src={spotlight.playerPhoto}
+                src={resolvedSpotlightPhoto.src || spotlight.playerPhoto}
                 fallbackSrc={spotlight.heroImg || "/assets/player/noplayer.png"}
                 alt={spotlight.playerName}
-                className="relative z-10 max-h-[900px] w-full object-contain object-bottom drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                className={
+                  resolvedSpotlightPhoto.isTeamLogo
+                    ? "relative z-10 h-[440px] w-[440px] object-contain object-center drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                    : "relative z-10 max-h-[900px] w-full object-contain object-bottom drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]"
+                }
               />
             </div>
           </div>
         )}
 
-        {/* Subtle top & bottom broadcast vignette */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/75 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/85 to-transparent" />
+        {/* Subtle top & bottom broadcast vignette (video mode only) */}
+        {isVideoMode && hasVideoClip && (
+          <>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/75 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/85 to-transparent" />
+          </>
+        )}
 
         {/* TOP-LEFT SKEWED BROADCAST BANNER */}
         <div className="absolute left-12 top-10 z-20 flex flex-col items-start gap-2">

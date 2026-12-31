@@ -58,6 +58,7 @@ export interface PlayerDraftSlot {
   hero: string;
   heroImg: string;
   photo: string;
+  spell?: string;
 }
 
 export interface DraftPhaseDefinition {

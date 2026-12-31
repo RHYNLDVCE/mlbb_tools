@@ -392,28 +392,11 @@ export function PostGameOverlay({ data }: PostGameOverlayProps) {
 
   return (
     <OverlayViewport>
-      <div className="relative h-[1080px] w-[1920px] overflow-hidden bg-[#000000] text-white select-none">
-        {/* Clean 60-30-10 Monochrome Architectural Broadcast Grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.045]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.6) 1px, transparent 1px)",
-            backgroundSize: "64px 64px",
-          }}
-        />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(135deg, #DCE0E6 0px, #DCE0E6 1px, transparent 1px, transparent 28px)",
-          }}
-        />
-
+      <div className="relative h-[1080px] w-[1920px] overflow-hidden bg-transparent text-white select-none">
         {/* Main Content */}
         <div className="relative z-10 flex h-full flex-col px-10 py-7">
           {/* UPPER HEADER (196px) */}
-          <header className="relative grid h-[196px] grid-cols-[1fr_420px_1fr] items-center gap-6 overflow-hidden border border-white/25 bg-[#0A0A0A] px-8">
+          <header className="relative grid h-[196px] grid-cols-[1fr_420px_1fr] items-center gap-6 overflow-hidden border border-white/25 bg-[#0A0A0A] px-8 shadow-[0_16px_48px_rgba(0,0,0,0.85)]">
             {/* Razor-thin top team stripes */}
             <div className="pointer-events-none absolute left-0 top-0 h-[3px] w-1/2 bg-[#3B82F6]" />
             <div className="pointer-events-none absolute right-0 top-0 h-[3px] w-1/2 bg-[#EF4444]" />

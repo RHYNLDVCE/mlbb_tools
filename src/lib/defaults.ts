@@ -54,6 +54,43 @@ export function sanitizeOverlayAssetUrl(url?: string | null): string {
 }
 
 /**
+ * Returns true if a player photo path is an actual imported/selected photo
+ * rather than empty or a built-in placeholder (`noplayer.png`, `transparent.png`).
+ */
+export function hasRealPlayerPhoto(photo?: string | null): boolean {
+  const clean = sanitizeOverlayAssetUrl(photo);
+  if (!clean) return false;
+  const lower = clean.toLowerCase();
+  if (lower.endsWith("/noplayer.png") || lower === "noplayer.png") return false;
+  if (lower.endsWith("/transparent.png") || lower === "transparent.png") {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Resolves a player's display image: uses the imported player photo if present,
+ * otherwise falls back to the team's logo when available.
+ */
+export function resolvePlayerPhotoOrTeamLogo(
+  photo?: string | null,
+  teamLogo?: string | null
+): { src: string; isTeamLogo: boolean } {
+  const cleanLogo = sanitizeOverlayAssetUrl(teamLogo);
+  if (hasRealPlayerPhoto(photo)) {
+    const cleanPhoto = sanitizeOverlayAssetUrl(photo);
+    if (cleanLogo && cleanPhoto === cleanLogo) {
+      return { src: cleanLogo, isTeamLogo: true };
+    }
+    return { src: cleanPhoto, isTeamLogo: false };
+  }
+  if (cleanLogo) {
+    return { src: cleanLogo, isTeamLogo: true };
+  }
+  return { src: "", isTeamLogo: false };
+}
+
+/**
  * Recursively clears legacy watermarked asset URLs from any persisted state object.
  */
 export function sanitizeWatermarkedUrlsDeep<T>(value: T): T {
@@ -92,6 +129,7 @@ export function createDefaultDraftPicks(prefix: string): PlayerDraftSlot[] {
     hero: "",
     heroImg: "",
     photo: "/assets/player/noplayer.png",
+    spell: "",
   }));
 }
 

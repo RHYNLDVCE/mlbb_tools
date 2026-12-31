@@ -23,6 +23,7 @@ import {
   ImageUploadInput,
   ItemPickerButton,
   LaneSelect,
+  NumberInput,
 } from "./AssetPicker";
 import {
   computeLiveTimerSeconds,
@@ -60,7 +61,7 @@ function getNormalizedPlayers(
         existing?.photo ?? draftPick?.photo ?? "/assets/player/noplayer.png",
       hero: existing?.hero ?? draftPick?.hero ?? "",
       heroImg: existing?.heroImg ?? draftPick?.heroImg ?? "",
-      spell: existing?.spell ?? "",
+      spell: existing?.spell ?? draftPick?.spell ?? "",
       items: normalizeSixItems(existing?.items),
     };
   });
@@ -230,14 +231,13 @@ export function ScoreboardController({
               <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                 Game #
               </label>
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 value={scoreboard.gameNumber}
-                onChange={(e) =>
+                onValueChange={(gameNumber) =>
                   void onUpdate({
                     ...scoreboard,
-                    gameNumber: Math.max(1, Number(e.target.value) || 1),
+                    gameNumber,
                   })
                 }
                 className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
@@ -506,16 +506,11 @@ export function ScoreboardController({
                   <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
                     Gold (Exact Number)
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={0}
                     step={100}
                     value={stats.gold}
-                    onChange={(e) =>
-                      updateStats({
-                        gold: Math.max(0, Number(e.target.value) || 0),
-                      })
-                    }
+                    onValueChange={(gold) => updateStats({ gold })}
                     className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
                   />
                 </div>
@@ -538,13 +533,13 @@ export function ScoreboardController({
         })}
       </div>
 
-      {/* Left-Side Banner (Under Minimap) Controls */}
+      {/* Right-Side Banner Controls */}
       <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
           <div className="flex items-center gap-2.5">
             <Sparkles className="h-5 w-5 text-white" />
             <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-              Left-Side Banner (Under Minimap)
+              Right-Side Banner
             </h3>
           </div>
           <div className="flex flex-wrap items-center gap-3">
