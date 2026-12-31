@@ -127,8 +127,8 @@ function RightSideBanner({
             {banner.sponsor}
           </span>
         )}
-        <span className="truncate font-display font-bold text-[30px] leading-tight tracking-wider uppercase text-white">
-          {banner.title || "MLBB PRO"}
+        <span className="truncate font-display font-bold text-[26px] leading-tight tracking-wider uppercase text-white">
+          {banner.title || "REYES MLBB CUP"}
         </span>
         {banner.subtitle && (
           <span className="truncate text-[11px] font-semibold tracking-[0.16em] uppercase text-white/70">

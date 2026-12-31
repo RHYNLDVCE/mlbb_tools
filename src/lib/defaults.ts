@@ -294,7 +294,7 @@ export const DEFAULT_SCOREBOARD_STATE: ScoreboardState = {
     visible: true,
     position: "under-minimap",
     imageUrl: "",
-    title: "MLBB PRO",
+    title: "REYES MLBB CUP",
     subtitle: "SEASON 1",
     sponsor: "OFFICIAL BROADCAST",
     accentColor: "#38bdf8",
