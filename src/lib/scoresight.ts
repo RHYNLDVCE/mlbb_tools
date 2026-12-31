@@ -243,10 +243,60 @@ export interface ScoreSightApplyResult {
   appliedFields: Record<string, string | number>;
 }
 
+export type ScoreSightStabilityTracker = Record<
+  string,
+  { candidate: number; count: number }
+>;
+
+/**
+ * Anti-flicker OCR stability guard:
+ * - Normal forward increments (e.g. +1..+2 kills, +1 turret/turtle/lord, +0.1k..+5k gold,
+ *   +1..+15s timer) are accepted immediately.
+ * - Large upward jumps (e.g. 1 -> 7 single-frame glitch) require 2 consecutive matching reads.
+ * - Downward drops (e.g. 7 -> 1 single-frame glitch) require 6 consecutive matching reads
+ *   so 1-5 frame OCR misreads never flicker on the overlay.
+ */
+function acceptStableNumber(
+  tracker: ScoreSightStabilityTracker | undefined,
+  key: string,
+  currentVal: number,
+  nextVal: number,
+  maxNormalIncrease: number
+): boolean {
+  if (nextVal === currentVal) {
+    if (tracker) delete tracker[key];
+    return false;
+  }
+
+  if (!tracker) return true;
+
+  const delta = nextVal - currentVal;
+  if (delta > 0 && delta <= maxNormalIncrease) {
+    delete tracker[key];
+    return true;
+  }
+
+  const requiredFrames = delta < 0 ? 6 : 2;
+  const prev = tracker[key];
+  if (prev && prev.candidate === nextVal) {
+    const nextCount = prev.count + 1;
+    if (nextCount >= requiredFrames) {
+      delete tracker[key];
+      return true;
+    }
+    tracker[key] = { candidate: nextVal, count: nextCount };
+    return false;
+  }
+
+  tracker[key] = { candidate: nextVal, count: 1 };
+  return false;
+}
+
 export function applyScoreSightFields(
   current: ScoreboardState,
   fields: Record<string, string>,
-  mappingPatch?: Partial<ScoreSightFieldMap>
+  mappingPatch?: Partial<ScoreSightFieldMap>,
+  tracker?: ScoreSightStabilityTracker
 ): ScoreSightApplyResult {
   const map: ScoreSightFieldMap = {
     ...DEFAULT_SCORESIGHT_FIELD_MAP,
@@ -268,7 +318,7 @@ export function applyScoreSightFields(
   const blueKills = parseIntegerStat(lookup(map.blueKills), 250);
   if (blueKills !== null) {
     appliedFields.blueKills = blueKills;
-    if (blueKills !== nextBlue.kills) {
+    if (acceptStableNumber(tracker, "blueKills", nextBlue.kills, blueKills, 2)) {
       nextBlue.kills = blueKills;
       changed = true;
     }
@@ -277,7 +327,7 @@ export function applyScoreSightFields(
   const redKills = parseIntegerStat(lookup(map.redKills), 250);
   if (redKills !== null) {
     appliedFields.redKills = redKills;
-    if (redKills !== nextRed.kills) {
+    if (acceptStableNumber(tracker, "redKills", nextRed.kills, redKills, 2)) {
       nextRed.kills = redKills;
       changed = true;
     }
@@ -287,8 +337,7 @@ export function applyScoreSightFields(
   if (blueGold !== null) {
     appliedFields.blueGold = blueGold.goldDisplay;
     if (
-      blueGold.gold !== nextBlue.gold ||
-      blueGold.goldDisplay !== nextBlue.goldDisplay
+      acceptStableNumber(tracker, "blueGold", nextBlue.gold, blueGold.gold, 5000)
     ) {
       nextBlue.gold = blueGold.gold;
       nextBlue.goldDisplay = blueGold.goldDisplay;
@@ -300,8 +349,7 @@ export function applyScoreSightFields(
   if (redGold !== null) {
     appliedFields.redGold = redGold.goldDisplay;
     if (
-      redGold.gold !== nextRed.gold ||
-      redGold.goldDisplay !== nextRed.goldDisplay
+      acceptStableNumber(tracker, "redGold", nextRed.gold, redGold.gold, 5000)
     ) {
       nextRed.gold = redGold.gold;
       nextRed.goldDisplay = redGold.goldDisplay;
@@ -312,7 +360,9 @@ export function applyScoreSightFields(
   const blueTurrets = parseIntegerStat(lookup(map.blueTurrets), 15);
   if (blueTurrets !== null) {
     appliedFields.blueTurrets = blueTurrets;
-    if (blueTurrets !== nextBlue.turrets) {
+    if (
+      acceptStableNumber(tracker, "blueTurrets", nextBlue.turrets, blueTurrets, 1)
+    ) {
       nextBlue.turrets = blueTurrets;
       changed = true;
     }
@@ -321,7 +371,9 @@ export function applyScoreSightFields(
   const redTurrets = parseIntegerStat(lookup(map.redTurrets), 15);
   if (redTurrets !== null) {
     appliedFields.redTurrets = redTurrets;
-    if (redTurrets !== nextRed.turrets) {
+    if (
+      acceptStableNumber(tracker, "redTurrets", nextRed.turrets, redTurrets, 1)
+    ) {
       nextRed.turrets = redTurrets;
       changed = true;
     }
@@ -330,7 +382,9 @@ export function applyScoreSightFields(
   const blueTurtles = parseIntegerStat(lookup(map.blueTurtles), 15);
   if (blueTurtles !== null) {
     appliedFields.blueTurtles = blueTurtles;
-    if (blueTurtles !== nextBlue.turtles) {
+    if (
+      acceptStableNumber(tracker, "blueTurtles", nextBlue.turtles, blueTurtles, 1)
+    ) {
       nextBlue.turtles = blueTurtles;
       changed = true;
     }
@@ -339,7 +393,9 @@ export function applyScoreSightFields(
   const redTurtles = parseIntegerStat(lookup(map.redTurtles), 15);
   if (redTurtles !== null) {
     appliedFields.redTurtles = redTurtles;
-    if (redTurtles !== nextRed.turtles) {
+    if (
+      acceptStableNumber(tracker, "redTurtles", nextRed.turtles, redTurtles, 1)
+    ) {
       nextRed.turtles = redTurtles;
       changed = true;
     }
@@ -348,7 +404,7 @@ export function applyScoreSightFields(
   const blueLords = parseIntegerStat(lookup(map.blueLords), 15);
   if (blueLords !== null) {
     appliedFields.blueLords = blueLords;
-    if (blueLords !== nextBlue.lords) {
+    if (acceptStableNumber(tracker, "blueLords", nextBlue.lords, blueLords, 1)) {
       nextBlue.lords = blueLords;
       changed = true;
     }
@@ -357,7 +413,7 @@ export function applyScoreSightFields(
   const redLords = parseIntegerStat(lookup(map.redLords), 15);
   if (redLords !== null) {
     appliedFields.redLords = redLords;
-    if (redLords !== nextRed.lords) {
+    if (acceptStableNumber(tracker, "redLords", nextRed.lords, redLords, 1)) {
       nextRed.lords = redLords;
       changed = true;
     }
@@ -368,7 +424,15 @@ export function applyScoreSightFields(
     const mins = Math.floor(timerSeconds / 60);
     const secs = timerSeconds % 60;
     appliedFields.timer = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    if (timerSeconds !== current.timer.seconds) {
+    if (
+      acceptStableNumber(
+        tracker,
+        "timer",
+        current.timer.seconds,
+        timerSeconds,
+        15
+      )
+    ) {
       nextTimer = {
         seconds: timerSeconds,
         running: false,
