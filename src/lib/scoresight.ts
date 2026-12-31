@@ -261,9 +261,11 @@ export type ScoreSightStabilityTracker = Record<
  * Anti-flicker OCR stability guard:
  * - Normal forward increments (e.g. +1..+2 kills, +1 turret/turtle/lord, +0.1k..+5k gold,
  *   +1..+15s timer) are accepted immediately.
- * - Large upward jumps (e.g. 1 -> 7 single-frame glitch) require 2 consecutive matching reads.
- * - Downward drops (e.g. 7 -> 1 single-frame glitch) require 6 consecutive matching reads
- *   so 1-5 frame OCR misreads never flicker on the overlay.
+ * - Large upward jumps (e.g. 1 -> 7 single-frame glitch) require 2 consecutive consistent reads.
+ * - Downward drops (e.g. 7 -> 1 glitch, OR a new game starting at 00:01 / 1500 gold) require
+ *   3 consecutive consistent reads (allowing steady forward progress like 00:01 -> 00:02 -> 00:03
+ *   or 1500 -> 1540 -> 1590 so new games auto-reset without manual intervention while 1-2 frame
+ *   OCR flickers stay blocked).
  */
 function acceptStableNumber(
   tracker: ScoreSightStabilityTracker | undefined,
@@ -285,9 +287,14 @@ function acceptStableNumber(
     return true;
   }
 
-  const requiredFrames = delta < 0 ? 6 : 2;
+  const requiredFrames = delta < 0 ? 3 : 2;
   const prev = tracker[key];
-  if (prev && prev.candidate === nextVal) {
+  const isConsistentWithCandidate =
+    prev !== undefined &&
+    nextVal >= prev.candidate &&
+    nextVal <= prev.candidate + maxNormalIncrease;
+
+  if (isConsistentWithCandidate) {
     const nextCount = prev.count + 1;
     if (nextCount >= requiredFrames) {
       delete tracker[key];
