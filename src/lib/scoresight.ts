@@ -228,21 +228,74 @@ export function parseGoldStat(
 
 export function parseTimerStat(raw?: string): number | null {
   if (!raw) return null;
-  const trimmed = raw.trim();
-  const colonMatch = trimmed.match(/(\d{1,2})\s*[:.;]\s*(\d{2})/);
-  if (colonMatch) {
-    const mins = Number.parseInt(colonMatch[1], 10);
-    const secs = Number.parseInt(colonMatch[2], 10);
+  // Normalize common OCR lookalike characters (O/o -> 0, I/l -> 1)
+  const normalized = raw
+    .trim()
+    .replace(/[Oo]/g, "0")
+    .replace(/[Il|]/g, "1");
+  if (!normalized) return null;
+
+  // HH:MM:SS format (e.g. "00:05:23" or "1:02:15")
+  const hmsMatch = normalized.match(
+    /(\d{1,2})\s*[:.;,\-]\s*(\d{1,2})\s*[:.;,\-]\s*(\d{1,2})/
+  );
+  if (hmsMatch) {
+    const hours = Number.parseInt(hmsMatch[1], 10);
+    const mins = Number.parseInt(hmsMatch[2], 10);
+    const secs = Number.parseInt(hmsMatch[3], 10);
+    if (
+      hours >= 0 &&
+      hours <= 3 &&
+      mins >= 0 &&
+      mins < 60 &&
+      secs >= 0 &&
+      secs < 60
+    ) {
+      return hours * 3600 + mins * 60 + secs;
+    }
+  }
+
+  // MM:SS format with separator (colon, dot, semicolon, comma, dash, or whitespace)
+  const msMatch = normalized.match(/(\d{1,3})\s*(?:[:.;,\-]|\s+)\s*(\d{1,2})/);
+  if (msMatch) {
+    const mins = Number.parseInt(msMatch[1], 10);
+    const secs = Number.parseInt(msMatch[2], 10);
     if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 180) {
       return mins * 60 + secs;
     }
   }
-  const compact = trimmed.replace(/[^0-9]/g, "");
+
+  // Compact digits without separator:
+  // - 1-2 digits (e.g. "5", "05", "30"): seconds in the first minute (00:00..00:59)
+  // - 3-5 digits (e.g. "230" -> 02:30, "0230" -> 02:30, "1230" -> 12:30)
+  // - 6 digits (e.g. "000230" -> 00:02:30)
+  const compact = normalized.replace(/[^0-9]/g, "");
+  if (compact.length >= 1 && compact.length <= 2) {
+    const secs = Number.parseInt(compact, 10);
+    if (secs >= 0 && secs < 60) {
+      return secs;
+    }
+  }
   if (compact.length >= 3 && compact.length <= 5) {
     const mins = Number.parseInt(compact.slice(0, -2), 10);
     const secs = Number.parseInt(compact.slice(-2), 10);
     if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 180) {
       return mins * 60 + secs;
+    }
+  }
+  if (compact.length === 6) {
+    const hours = Number.parseInt(compact.slice(0, 2), 10);
+    const mins = Number.parseInt(compact.slice(2, 4), 10);
+    const secs = Number.parseInt(compact.slice(4, 6), 10);
+    if (
+      hours >= 0 &&
+      hours <= 3 &&
+      mins >= 0 &&
+      mins < 60 &&
+      secs >= 0 &&
+      secs < 60
+    ) {
+      return hours * 3600 + mins * 60 + secs;
     }
   }
   return null;
@@ -436,10 +489,32 @@ export function applyScoreSightFields(
 
   const timerSeconds = parseTimerStat(lookup(map.timer));
   if (timerSeconds !== null) {
+    const currentTimerSeconds =
+      current.timer.running && typeof current.timer.updatedAt === "number"
+        ? Math.max(
+            0,
+            Math.floor(current.timer.seconds) +
+              Math.max(
+                0,
+                Math.floor((Date.now() - current.timer.updatedAt) / 1000)
+              )
+          )
+        : Math.max(0, Math.floor(current.timer.seconds));
+
     const mins = Math.floor(timerSeconds / 60);
     const secs = timerSeconds % 60;
     const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    if (shouldAccept(current.timer.seconds, timerSeconds, 15)) {
+
+    // Allow initial lock-on from 00:00 even if joining mid-game, or force sync,
+    // or normal forward progression up to +15s per frame.
+    const canAcceptTimer =
+      force
+        ? timerSeconds !== currentTimerSeconds || current.timer.running
+        : currentTimerSeconds === 0
+          ? timerSeconds > 0
+          : isValidOcrUpdate(currentTimerSeconds, timerSeconds, 15);
+
+    if (canAcceptTimer) {
       nextTimer = {
         seconds: timerSeconds,
         running: false,
@@ -447,7 +522,7 @@ export function applyScoreSightFields(
       };
       appliedFields.timer = formatted;
       changed = true;
-    } else if (timerSeconds === current.timer.seconds) {
+    } else if (timerSeconds === currentTimerSeconds) {
       appliedFields.timer = formatted;
     }
   }

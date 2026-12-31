@@ -144,34 +144,26 @@ export function ScoreboardOverlay({ data }: ScoreboardOverlayProps) {
   const { state } = useRealtimeState();
   const scoreboard = data ?? state?.scoreboard ?? DEFAULT_SCOREBOARD_STATE;
 
-  const [elapsedSeconds, setElapsedSeconds] = useState<number>(
-    scoreboard.timer.seconds
-  );
+  const [tickNow, setTickNow] = useState<number>(() => Date.now());
 
-  // Live incrementing in-game match timer
+  // Live incrementing in-game match timer when manually running
   useEffect(() => {
-    const computeSeconds = () => {
-      if (scoreboard.timer.running && scoreboard.timer.updatedAt) {
-        const delta = Math.floor(
-          (Date.now() - scoreboard.timer.updatedAt) / 1000
-        );
-        return Math.max(0, scoreboard.timer.seconds + delta);
-      }
-      return Math.max(0, scoreboard.timer.seconds);
-    };
-
-    setElapsedSeconds(computeSeconds());
-    if (!scoreboard.timer.running) return;
-
+    if (!scoreboard.timer.running || !scoreboard.timer.updatedAt) return;
+    setTickNow(Date.now());
     const interval = setInterval(() => {
-      setElapsedSeconds(computeSeconds());
+      setTickNow(Date.now());
     }, 250);
     return () => clearInterval(interval);
-  }, [
-    scoreboard.timer.seconds,
-    scoreboard.timer.running,
-    scoreboard.timer.updatedAt,
-  ]);
+  }, [scoreboard.timer.running, scoreboard.timer.updatedAt]);
+
+  const elapsedSeconds =
+    scoreboard.timer.running && scoreboard.timer.updatedAt
+      ? Math.max(
+          0,
+          Math.floor(scoreboard.timer.seconds) +
+            Math.max(0, Math.floor((tickNow - scoreboard.timer.updatedAt) / 1000))
+        )
+      : Math.max(0, Math.floor(scoreboard.timer.seconds));
 
   const banner = scoreboard.leftBanner;
   const showUnderMinimapBanner = Boolean(banner?.visible);
