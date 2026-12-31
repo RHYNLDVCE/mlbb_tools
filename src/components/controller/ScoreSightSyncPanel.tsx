@@ -56,7 +56,13 @@ const FIELD_MAPPING_ROWS: {
   { key: "timer", label: "Match Timer" },
 ];
 
-export function ScoreSightSyncPanel() {
+interface ScoreSightSyncPanelProps {
+  forceSyncRef?: React.MutableRefObject<(() => Promise<void>) | null>;
+}
+
+export function ScoreSightSyncPanel({
+  forceSyncRef,
+}: ScoreSightSyncPanelProps = {}) {
   const [config, setConfig] = useState<SavedScoreSightConfig>(DEFAULT_CONFIG);
   const [hydrated, setHydrated] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -132,10 +138,22 @@ export function ScoreSightSyncPanel() {
   };
 
   const pollOnce = useCallback(
-    async (apply: boolean) => {
+    async (apply: boolean, force = false) => {
       if (config.mode === "webhook") {
+        const params = new URLSearchParams();
+        if (apply && force) {
+          params.set("apply", "1");
+          params.set("force", "1");
+          params.set("mapping", JSON.stringify(config.mapping));
+        }
+        const query = params.toString();
+        const endpoint = query
+          ? `/api/ocr/scoresight?${query}`
+          : "/api/ocr/scoresight";
+
+        if (apply && force) setBusy(true);
         try {
-          const res = await fetch("/api/ocr/scoresight", { cache: "no-store" });
+          const res = await fetch(endpoint, { cache: "no-store" });
           if (!res.ok) return;
           const json = (await res.json()) as {
             ok: boolean;
@@ -153,6 +171,8 @@ export function ScoreSightSyncPanel() {
           }
         } catch {
           // Ignore transient status poll error
+        } finally {
+          if (apply && force) setBusy(false);
         }
         return;
       }
@@ -173,6 +193,7 @@ export function ScoreSightSyncPanel() {
       }
 
       if (apply) params.set("apply", "1");
+      if (force) params.set("force", "1");
       params.set("mapping", JSON.stringify(config.mapping));
 
       setBusy(true);
@@ -205,6 +226,15 @@ export function ScoreSightSyncPanel() {
     },
     [config]
   );
+
+  // Expose force-sync handler to parent (e.g. after Reset Values in ScoreboardController)
+  useEffect(() => {
+    if (!forceSyncRef) return;
+    forceSyncRef.current = () => pollOnce(true, true);
+    return () => {
+      forceSyncRef.current = null;
+    };
+  }, [forceSyncRef, pollOnce]);
 
   // Automatic polling loop when Auto-Sync is enabled (or webhook status refresh when expanded)
   useEffect(() => {
@@ -258,33 +288,32 @@ export function ScoreSightSyncPanel() {
         </button>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void pollOnce(true, true)}
+            disabled={busy}
+            title="Force-accept the latest values from ScoreSight (bypasses jump and decrease guards)"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-sm font-semibold text-white hover:border-white/40 hover:bg-white/10 disabled:opacity-50 transition"
+          >
+            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+            Sync Now
+          </button>
           {config.mode !== "webhook" && (
-            <>
-              <button
-                type="button"
-                onClick={() => void pollOnce(true)}
-                disabled={busy}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-sm font-semibold text-white hover:border-white/40 hover:bg-white/10 disabled:opacity-50 transition"
-              >
-                <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
-                Sync Now
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setExpanded(true);
-                  setSyncing((prev) => !prev);
-                }}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold uppercase tracking-wider transition ${
-                  syncing
-                    ? "border border-[#EF4444]/60 bg-[#EF4444]/20 text-[#FCA5A5] hover:bg-[#EF4444]/30"
-                    : "bg-white text-black hover:bg-neutral-200"
-                }`}
-              >
-                <Radio className="h-4 w-4" />
-                {syncing ? "Stop OCR Sync" : "Start OCR Sync"}
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => {
+                setExpanded(true);
+                setSyncing((prev) => !prev);
+              }}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold uppercase tracking-wider transition ${
+                syncing
+                  ? "border border-[#EF4444]/60 bg-[#EF4444]/20 text-[#FCA5A5] hover:bg-[#EF4444]/30"
+                  : "bg-white text-black hover:bg-neutral-200"
+              }`}
+            >
+              <Radio className="h-4 w-4" />
+              {syncing ? "Stop OCR Sync" : "Start OCR Sync"}
+            </button>
           )}
         </div>
       </div>

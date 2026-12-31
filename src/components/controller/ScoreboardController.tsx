@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Clock,
   Pause,
@@ -91,6 +91,8 @@ export function ScoreboardController({
   const [liveSec, setLiveSec] = useState(scoreboard.timer.seconds);
   const [customMin, setCustomMin] = useState("0");
   const [customSec, setCustomSec] = useState("0");
+  const [resettingValues, setResettingValues] = useState(false);
+  const forceSyncScoreSightRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     const tick = () => {
@@ -199,6 +201,41 @@ export function ScoreboardController({
     });
   };
 
+  const handleResetValues = async () => {
+    setResettingValues(true);
+    try {
+      await onUpdate({
+        ...scoreboard,
+        blue: {
+          ...scoreboard.blue,
+          kills: 0,
+          gold: 0,
+          goldDisplay: "0.0k",
+          turrets: 0,
+          turtles: 0,
+          lords: 0,
+        },
+        red: {
+          ...scoreboard.red,
+          kills: 0,
+          gold: 0,
+          goldDisplay: "0.0k",
+          turrets: 0,
+          turtles: 0,
+          lords: 0,
+        },
+        timer: {
+          seconds: 0,
+          running: false,
+          updatedAt: null,
+        },
+      });
+      await forceSyncScoreSightRef.current?.();
+    } finally {
+      setResettingValues(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Top Bar: Match Info & Live Timer */}
@@ -219,11 +256,23 @@ export function ScoreboardController({
               </button>
               <button
                 type="button"
+                onClick={() => void handleResetValues()}
+                disabled={resettingValues}
+                title="Reset kills, turrets, turtles, lords, gold, and timer (keeps teams & players), then auto-sync ScoreSight"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-base font-semibold text-amber-200 hover:border-amber-300 hover:bg-amber-500/20 disabled:opacity-50 transition"
+              >
+                <RotateCcw
+                  className={`h-4 w-4 ${resettingValues ? "animate-spin" : ""}`}
+                />
+                Reset Values
+              </button>
+              <button
+                type="button"
                 onClick={() => void onReset()}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
               >
                 <RotateCcw className="h-4 w-4" />
-                Reset
+                Reset All
               </button>
             </div>
           </div>
@@ -354,7 +403,7 @@ export function ScoreboardController({
       </div>
 
       {/* ScoreSight OCR Live Sync Panel */}
-      <ScoreSightSyncPanel />
+      <ScoreSightSyncPanel forceSyncRef={forceSyncScoreSightRef} />
 
       {/* Blue vs Red Scoreboard Stats */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">

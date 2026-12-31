@@ -17,6 +17,7 @@ interface ScoreSightWebhookStatus {
   lastReceivedAt: number | null;
   rawFields: Record<string, string>;
   appliedFields: Record<string, string | number>;
+  forceNextApply: boolean;
 }
 
 declare global {
@@ -29,6 +30,7 @@ function getWebhookStatus(): ScoreSightWebhookStatus {
       lastReceivedAt: null,
       rawFields: {},
       appliedFields: {},
+      forceNextApply: false,
     };
   }
   return globalThis.__scoreSightStatus;
@@ -49,13 +51,15 @@ function parseMappingFromQuery(
 
 function commitScoreboardIfChanged(
   fields: Record<string, string>,
-  mapping?: Partial<ScoreSightFieldMap>
+  mapping?: Partial<ScoreSightFieldMap>,
+  force = false
 ) {
   const current = getSectionState("scoreboard");
   const { nextScoreboard, changed, appliedFields } = applyScoreSightFields(
     current,
     fields,
-    mapping
+    mapping,
+    { force }
   );
 
   if (changed) {
@@ -73,6 +77,8 @@ function commitScoreboardIfChanged(
  *   (avoids browser CORS issues) and optionally applies it to scoreboard when ?apply=1.
  * - With ?file=/path/to/scoresight.csv : reads ScoreSight's exported CSV/JSON file
  *   and optionally applies it to scoreboard when ?apply=1.
+ * - With ?apply=1&force=1 and no url/file: force-applies the latest received webhook
+ *   fields to the scoreboard and arms a one-shot force accept for the next webhook.
  * - With no params: returns the last webhook receive status.
  */
 export async function GET(request: NextRequest) {
@@ -80,12 +86,39 @@ export async function GET(request: NextRequest) {
   const targetUrl = searchParams.get("url")?.trim();
   const targetFile = searchParams.get("file")?.trim();
   const shouldApply = searchParams.get("apply") === "1";
+  const force = searchParams.get("force") === "1";
   const mapping = parseMappingFromQuery(searchParams);
 
   if (!targetUrl && !targetFile) {
+    const status = getWebhookStatus();
+
+    if (shouldApply && force) {
+      let changed = false;
+      let appliedFields = status.appliedFields;
+
+      if (Object.keys(status.rawFields).length > 0) {
+        const res = commitScoreboardIfChanged(status.rawFields, mapping, true);
+        changed = res.changed;
+        appliedFields = res.appliedFields;
+        status.appliedFields = appliedFields;
+      }
+
+      // Also allow the very next incoming webhook payload to bypass jump/decrease guards
+      status.forceNextApply = true;
+
+      return NextResponse.json({
+        ok: true,
+        status,
+        fields: status.rawFields,
+        appliedFields,
+        updated: changed,
+        timestamp: Date.now(),
+      });
+    }
+
     return NextResponse.json({
       ok: true,
-      status: getWebhookStatus(),
+      status,
     });
   }
 
@@ -146,13 +179,14 @@ export async function GET(request: NextRequest) {
 
     const fields = extractScoreSightFields(rawText);
     const { changed, appliedFields } = shouldApply
-      ? commitScoreboardIfChanged(fields, mapping)
+      ? commitScoreboardIfChanged(fields, mapping, force)
       : {
           changed: false,
           appliedFields: applyScoreSightFields(
             getSectionState("scoreboard"),
             fields,
-            mapping
+            mapping,
+            { force }
           ).appliedFields,
         };
 
@@ -200,12 +234,20 @@ export async function POST(request: NextRequest) {
 
     const fields = extractScoreSightFields(payload);
     const mapping = bodyMapping ?? queryMapping;
+    const status = getWebhookStatus();
+    const force =
+      request.nextUrl.searchParams.get("force") === "1" ||
+      status.forceNextApply;
+
     const { changed, appliedFields } = commitScoreboardIfChanged(
       fields,
-      mapping
+      mapping,
+      force
     );
 
-    const status = getWebhookStatus();
+    if (status.forceNextApply) {
+      status.forceNextApply = false;
+    }
     status.lastReceivedAt = Date.now();
     status.rawFields = fields;
     status.appliedFields = appliedFields;

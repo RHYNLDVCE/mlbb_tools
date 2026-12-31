@@ -254,6 +254,15 @@ export interface ScoreSightApplyResult {
   appliedFields: Record<string, string | number>;
 }
 
+export interface ApplyScoreSightOptions {
+  /**
+   * When true (e.g. manual Sync Now click or post-reset sync), bypasses the
+   * anti-flicker guard so lower values or larger jumps from ScoreSight are
+   * accepted directly without deadlocking.
+   */
+  force?: boolean;
+}
+
 /**
  * Strict anti-flicker OCR guard:
  * - Never sends a value lower than the current value (`nextVal < currentVal`).
@@ -273,8 +282,10 @@ function isValidOcrUpdate(
 export function applyScoreSightFields(
   current: ScoreboardState,
   fields: Record<string, string>,
-  mappingPatch?: Partial<ScoreSightFieldMap>
+  mappingPatch?: Partial<ScoreSightFieldMap>,
+  options?: ApplyScoreSightOptions
 ): ScoreSightApplyResult {
+  const force = Boolean(options?.force);
   const map: ScoreSightFieldMap = {
     ...DEFAULT_SCORESIGHT_FIELD_MAP,
     ...(mappingPatch ?? {}),
@@ -283,6 +294,15 @@ export function applyScoreSightFields(
   const lookup = (mappedName: string): string | undefined => {
     const norm = normalizeKey(mappedName);
     return norm ? fields[norm] : undefined;
+  };
+
+  const shouldAccept = (
+    currentVal: number,
+    nextVal: number,
+    maxAllowedJump: number
+  ): boolean => {
+    if (force) return nextVal !== currentVal;
+    return isValidOcrUpdate(currentVal, nextVal, maxAllowedJump);
   };
 
   let changed = false;
@@ -294,7 +314,7 @@ export function applyScoreSightFields(
 
   const blueKills = parseIntegerStat(lookup(map.blueKills), 250);
   if (blueKills !== null) {
-    if (isValidOcrUpdate(nextBlue.kills, blueKills, 3)) {
+    if (shouldAccept(nextBlue.kills, blueKills, 3)) {
       nextBlue.kills = blueKills;
       appliedFields.blueKills = blueKills;
       changed = true;
@@ -305,7 +325,7 @@ export function applyScoreSightFields(
 
   const redKills = parseIntegerStat(lookup(map.redKills), 250);
   if (redKills !== null) {
-    if (isValidOcrUpdate(nextRed.kills, redKills, 3)) {
+    if (shouldAccept(nextRed.kills, redKills, 3)) {
       nextRed.kills = redKills;
       appliedFields.redKills = redKills;
       changed = true;
@@ -316,7 +336,12 @@ export function applyScoreSightFields(
 
   const blueGold = parseGoldStat(lookup(map.blueGold), nextBlue.gold);
   if (blueGold !== null) {
-    if (isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000)) {
+    if (
+      force
+        ? blueGold.gold !== nextBlue.gold ||
+          blueGold.goldDisplay !== nextBlue.goldDisplay
+        : isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000)
+    ) {
       nextBlue.gold = blueGold.gold;
       nextBlue.goldDisplay = blueGold.goldDisplay;
       appliedFields.blueGold = blueGold.goldDisplay;
@@ -328,7 +353,12 @@ export function applyScoreSightFields(
 
   const redGold = parseGoldStat(lookup(map.redGold), nextRed.gold);
   if (redGold !== null) {
-    if (isValidOcrUpdate(nextRed.gold, redGold.gold, 4000)) {
+    if (
+      force
+        ? redGold.gold !== nextRed.gold ||
+          redGold.goldDisplay !== nextRed.goldDisplay
+        : isValidOcrUpdate(nextRed.gold, redGold.gold, 4000)
+    ) {
       nextRed.gold = redGold.gold;
       nextRed.goldDisplay = redGold.goldDisplay;
       appliedFields.redGold = redGold.goldDisplay;
@@ -340,7 +370,7 @@ export function applyScoreSightFields(
 
   const blueTurrets = parseIntegerStat(lookup(map.blueTurrets), 15);
   if (blueTurrets !== null) {
-    if (isValidOcrUpdate(nextBlue.turrets, blueTurrets, 1)) {
+    if (shouldAccept(nextBlue.turrets, blueTurrets, 1)) {
       nextBlue.turrets = blueTurrets;
       appliedFields.blueTurrets = blueTurrets;
       changed = true;
@@ -351,7 +381,7 @@ export function applyScoreSightFields(
 
   const redTurrets = parseIntegerStat(lookup(map.redTurrets), 15);
   if (redTurrets !== null) {
-    if (isValidOcrUpdate(nextRed.turrets, redTurrets, 1)) {
+    if (shouldAccept(nextRed.turrets, redTurrets, 1)) {
       nextRed.turrets = redTurrets;
       appliedFields.redTurrets = redTurrets;
       changed = true;
@@ -362,7 +392,7 @@ export function applyScoreSightFields(
 
   const blueTurtles = parseIntegerStat(lookup(map.blueTurtles), 15);
   if (blueTurtles !== null) {
-    if (isValidOcrUpdate(nextBlue.turtles, blueTurtles, 1)) {
+    if (shouldAccept(nextBlue.turtles, blueTurtles, 1)) {
       nextBlue.turtles = blueTurtles;
       appliedFields.blueTurtles = blueTurtles;
       changed = true;
@@ -373,7 +403,7 @@ export function applyScoreSightFields(
 
   const redTurtles = parseIntegerStat(lookup(map.redTurtles), 15);
   if (redTurtles !== null) {
-    if (isValidOcrUpdate(nextRed.turtles, redTurtles, 1)) {
+    if (shouldAccept(nextRed.turtles, redTurtles, 1)) {
       nextRed.turtles = redTurtles;
       appliedFields.redTurtles = redTurtles;
       changed = true;
@@ -384,7 +414,7 @@ export function applyScoreSightFields(
 
   const blueLords = parseIntegerStat(lookup(map.blueLords), 15);
   if (blueLords !== null) {
-    if (isValidOcrUpdate(nextBlue.lords, blueLords, 1)) {
+    if (shouldAccept(nextBlue.lords, blueLords, 1)) {
       nextBlue.lords = blueLords;
       appliedFields.blueLords = blueLords;
       changed = true;
@@ -395,7 +425,7 @@ export function applyScoreSightFields(
 
   const redLords = parseIntegerStat(lookup(map.redLords), 15);
   if (redLords !== null) {
-    if (isValidOcrUpdate(nextRed.lords, redLords, 1)) {
+    if (shouldAccept(nextRed.lords, redLords, 1)) {
       nextRed.lords = redLords;
       appliedFields.redLords = redLords;
       changed = true;
@@ -409,7 +439,7 @@ export function applyScoreSightFields(
     const mins = Math.floor(timerSeconds / 60);
     const secs = timerSeconds % 60;
     const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    if (isValidOcrUpdate(current.timer.seconds, timerSeconds, 15)) {
+    if (shouldAccept(current.timer.seconds, timerSeconds, 15)) {
       nextTimer = {
         seconds: timerSeconds,
         running: false,
