@@ -5,6 +5,20 @@ const EVENT_NAME = "mlbb:state";
 
 declare global {
   var __mlbbBus: EventEmitter | undefined;
+  var __mlbbStateVersion: number | undefined;
+}
+
+export function getStateVersion(): number {
+  if (typeof globalThis.__mlbbStateVersion !== "number") {
+    globalThis.__mlbbStateVersion = Date.now();
+  }
+  return globalThis.__mlbbStateVersion;
+}
+
+export function bumpStateVersion(): number {
+  const next = getStateVersion() + 1;
+  globalThis.__mlbbStateVersion = next;
+  return next;
 }
 
 export function getEventBus(): EventEmitter {
@@ -21,6 +35,7 @@ export function broadcastStateUpdate(
   data: unknown,
   type: "section_update" | "sequence_change" = "section_update"
 ): void {
+  bumpStateVersion();
   const payload: SSEEventPayload = {
     type,
     section,
