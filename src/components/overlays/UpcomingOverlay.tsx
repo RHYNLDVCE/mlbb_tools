@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { OverlayViewport } from "@/components/overlays/OverlayViewport";
-import { useRealtimeState } from "@/hooks/useRealtimeState";
+import { getServerNow, useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_UPCOMING_STATE,
   sanitizeOverlayAssetUrl,
@@ -65,7 +65,10 @@ function SafeImg({
 function computeRemainingSeconds(timer: UpcomingState["timer"]): number {
   const base = Math.max(0, Number(timer.seconds) || 0);
   if (!timer.running || !timer.updatedAt) return base;
-  const elapsed = Math.floor((Date.now() - timer.updatedAt) / 1000);
+  const elapsed = Math.max(
+    0,
+    Math.floor((getServerNow() - timer.updatedAt) / 1000)
+  );
   return Math.max(0, base - elapsed);
 }
 
@@ -84,7 +87,7 @@ function formatCountdown(
 }
 
 export function UpcomingOverlay({ data }: UpcomingOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const upcoming = data ?? state?.upcoming ?? DEFAULT_UPCOMING_STATE;
 
   const [remaining, setRemaining] = useState(() =>

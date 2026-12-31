@@ -92,7 +92,7 @@ function SafeImg({
 }
 
 export function MvpOverlay({ data }: MvpOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const mvp = data ?? state?.mvp ?? DEFAULT_MVP_STATE;
 
   const isBlue = mvp.side === "blue";

@@ -184,7 +184,7 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
 }
 
 export function ScheduleOverlay({ data }: ScheduleOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const schedule = data ?? state?.schedule ?? DEFAULT_SCHEDULE_STATE;
 
   const visibleItems = useMemo(

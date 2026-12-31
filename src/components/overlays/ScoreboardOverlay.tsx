@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { OverlayViewport } from "@/components/overlays/OverlayViewport";
-import { useRealtimeState } from "@/hooks/useRealtimeState";
+import { getServerNow, useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_SCOREBOARD_STATE,
   sanitizeOverlayAssetUrl,
@@ -141,17 +141,17 @@ function RightSideBanner({
 }
 
 export function ScoreboardOverlay({ data }: ScoreboardOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const scoreboard = data ?? state?.scoreboard ?? DEFAULT_SCOREBOARD_STATE;
 
-  const [tickNow, setTickNow] = useState<number>(() => Date.now());
+  const [tickNow, setTickNow] = useState<number>(() => getServerNow());
 
   // Live incrementing in-game match timer when manually running
   useEffect(() => {
     if (!scoreboard.timer.running || !scoreboard.timer.updatedAt) return;
-    setTickNow(Date.now());
+    setTickNow(getServerNow());
     const interval = setInterval(() => {
-      setTickNow(Date.now());
+      setTickNow(getServerNow());
     }, 250);
     return () => clearInterval(interval);
   }, [scoreboard.timer.running, scoreboard.timer.updatedAt]);

@@ -352,7 +352,7 @@ function BanSlot({ ban, side }: { ban: HeroSlot; side: "blue" | "red" }) {
 }
 
 export function PostGameOverlay({ data }: PostGameOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const postgame = data ?? state?.postgame ?? DEFAULT_POSTGAME_STATE;
 
   const { blueTeam, redTeam, winner, gameNumber, duration, tournamentName, mvpPlayerId } =

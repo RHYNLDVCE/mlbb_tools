@@ -1,3 +1,4 @@
+import { getServerNow } from "@/hooks/useRealtimeState";
 import type { PhaseType } from "@/types/tournament";
 
 export interface PhaseMeta {
@@ -137,7 +138,10 @@ export function computeLiveTimerSeconds(timer: {
   if (!timer.running || !timer.updatedAt) {
     return Math.max(0, Math.floor(timer.seconds));
   }
-  const elapsed = Math.floor((Date.now() - timer.updatedAt) / 1000);
+  const elapsed = Math.max(
+    0,
+    Math.floor((getServerNow() - timer.updatedAt) / 1000)
+  );
   if (direction === "up") {
     return Math.max(0, Math.floor(timer.seconds) + elapsed);
   }

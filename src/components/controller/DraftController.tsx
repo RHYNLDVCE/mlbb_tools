@@ -30,6 +30,7 @@ import {
   NumberInput,
   PlayerPhotoPicker,
 } from "./AssetPicker";
+import { getServerNow } from "@/hooks/useRealtimeState";
 import { computeLiveTimerSeconds } from "./types";
 
 interface DraftControllerProps {
@@ -113,6 +114,7 @@ export function DraftController({
   ].filter((h) => Boolean(h.trim()));
 
   const handleTimerToggle = () => {
+    const duration = Math.max(1, draft.timerDuration || 30);
     if (draft.timerRunning) {
       const remaining = computeLiveTimerSeconds(
         {
@@ -122,17 +124,29 @@ export function DraftController({
         },
         "down"
       );
-      void onUpdate({
-        ...draft,
-        timer: remaining,
-        timerRunning: false,
-        timerUpdatedAt: null,
-      });
+      if (remaining <= 0) {
+        // Countdown already hit 0: restart cleanly from full duration
+        void onUpdate({
+          ...draft,
+          timer: duration,
+          timerRunning: true,
+          timerUpdatedAt: getServerNow(),
+        });
+      } else {
+        void onUpdate({
+          ...draft,
+          timer: remaining,
+          timerRunning: false,
+          timerUpdatedAt: null,
+        });
+      }
     } else {
+      const startSeconds = draft.timer > 0 ? draft.timer : duration;
       void onUpdate({
         ...draft,
+        timer: startSeconds,
         timerRunning: true,
-        timerUpdatedAt: Date.now(),
+        timerUpdatedAt: getServerNow(),
       });
     }
   };
@@ -182,7 +196,7 @@ export function DraftController({
           currentPhase: nextIndex,
           timer: draft.timerDuration,
           timerRunning: true,
-          timerUpdatedAt: Date.now(),
+          timerUpdatedAt: getServerNow(),
         });
       }
     } finally {

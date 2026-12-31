@@ -62,7 +62,7 @@ function SafeImg({
 }
 
 export function HighlightOverlay({ data }: HighlightOverlayProps) {
-  const { state, patchSection } = useRealtimeState();
+  const { state, patchSection } = useRealtimeState({ enabled: !data });
   const highlight = data ?? state?.highlight ?? DEFAULT_HIGHLIGHT_STATE;
 
   const videoRef = useRef<HTMLVideoElement | null>(null);

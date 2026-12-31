@@ -2,16 +2,86 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   getSectionState,
   isValidSection,
-  patchSectionState,
   resetSectionState,
   setSectionState,
 } from "@/lib/db";
 import { broadcastStateUpdate } from "@/lib/eventBus";
 import { syncAfterSectionUpdate } from "@/lib/syncMatchData";
-import type { FullState, StateSection } from "@/types/tournament";
+import type {
+  DraftState,
+  FullState,
+  ScoreboardState,
+  StateSection,
+  UpcomingState,
+} from "@/types/tournament";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+/**
+ * Stamps timer start/update timestamps using the server's authoritative clock
+ * so countdown and match timers never drift or break due to clock skew between
+ * different laptops/OBS machines on the network.
+ */
+function stampServerTimerTimestamps<K extends StateSection>(
+  section: K,
+  prev: FullState[K],
+  next: FullState[K]
+): FullState[K] {
+  const now = Date.now();
+
+  if (section === "draft") {
+    const prevDraft = prev as DraftState;
+    const nextDraft = next as DraftState;
+    if (
+      nextDraft.timerRunning &&
+      (!prevDraft.timerRunning ||
+        nextDraft.timerUpdatedAt !== prevDraft.timerUpdatedAt ||
+        !nextDraft.timerUpdatedAt)
+    ) {
+      return {
+        ...nextDraft,
+        timerUpdatedAt: now,
+      } as FullState[K];
+    }
+  } else if (section === "scoreboard") {
+    const prevSb = prev as ScoreboardState;
+    const nextSb = next as ScoreboardState;
+    if (
+      nextSb.timer?.running &&
+      (!prevSb.timer?.running ||
+        nextSb.timer.updatedAt !== prevSb.timer?.updatedAt ||
+        !nextSb.timer.updatedAt)
+    ) {
+      return {
+        ...nextSb,
+        timer: {
+          ...nextSb.timer,
+          updatedAt: now,
+        },
+      } as FullState[K];
+    }
+  } else if (section === "upcoming") {
+    const prevUp = prev as UpcomingState;
+    const nextUp = next as UpcomingState;
+    if (
+      nextUp.timer?.running &&
+      (!prevUp.timer?.running ||
+        nextUp.timer.updatedAt !== prevUp.timer?.updatedAt ||
+        !nextUp.timer.updatedAt)
+    ) {
+      return {
+        ...nextUp,
+        timer: {
+          ...nextUp.timer,
+          updatedAt: now,
+        },
+      } as FullState[K];
+    }
+  }
+
+  return next;
+}
 
 interface RouteContext {
   params: Promise<{ section: string }>;
@@ -48,7 +118,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   }
 
   try {
-    const body = (await request.json()) as FullState[StateSection];
+    const prev = getSectionState(section);
+    const rawBody = (await request.json()) as FullState[StateSection];
+    const body = stampServerTimerTimestamps(section, prev, rawBody);
     const saved = setSectionState(section, body);
     const eventType =
       section === "sequence" ? "sequence_change" : "section_update";
@@ -74,8 +146,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   try {
+    const prev = getSectionState(section);
     const partial = (await request.json()) as Partial<FullState[StateSection]>;
-    const saved = patchSectionState(section, partial);
+    const merged = stampServerTimerTimestamps(section, prev, {
+      ...prev,
+      ...partial,
+    } as FullState[StateSection]);
+    const saved = setSectionState(section, merged);
     const eventType =
       section === "sequence" ? "sequence_change" : "section_update";
     broadcastStateUpdate(section, saved, eventType);

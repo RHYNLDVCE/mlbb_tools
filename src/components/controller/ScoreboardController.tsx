@@ -25,6 +25,7 @@ import {
   LaneSelect,
   NumberInput,
 } from "./AssetPicker";
+import { getServerNow } from "@/hooks/useRealtimeState";
 import { ScoreSightSyncPanel } from "./ScoreSightSyncPanel";
 import {
   computeLiveTimerSeconds,
@@ -117,7 +118,7 @@ export function ScoreboardController({
         timer: {
           seconds: scoreboard.timer.seconds,
           running: true,
-          updatedAt: Date.now(),
+          updatedAt: getServerNow(),
         },
       });
     }
@@ -139,7 +140,7 @@ export function ScoreboardController({
       timer: {
         seconds: total,
         running: scoreboard.timer.running,
-        updatedAt: scoreboard.timer.running ? Date.now() : null,
+        updatedAt: scoreboard.timer.running ? getServerNow() : null,
       },
     });
   };
@@ -152,7 +153,7 @@ export function ScoreboardController({
       timer: {
         seconds: next,
         running: scoreboard.timer.running,
-        updatedAt: scoreboard.timer.running ? Date.now() : null,
+        updatedAt: scoreboard.timer.running ? getServerNow() : null,
       },
     });
   };

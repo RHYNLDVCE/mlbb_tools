@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OverlayViewport } from "@/components/overlays/OverlayViewport";
-import { useRealtimeState } from "@/hooks/useRealtimeState";
+import { getServerNow, useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_DRAFT_STATE,
   sanitizeOverlayAssetUrl,
@@ -362,17 +362,20 @@ function PickCard({
 }
 
 export function DraftOverlay({ data }: DraftOverlayProps) {
-  const { state } = useRealtimeState();
+  const { state } = useRealtimeState({ enabled: !data });
   const draft = data ?? state?.draft ?? DEFAULT_DRAFT_STATE;
 
   const [displaySeconds, setDisplaySeconds] = useState<number>(draft.timer);
   const prevHeroesRef = useRef<string[]>([]);
 
-  // Live smooth countdown timer
+  // Live smooth countdown timer (synced to server clock to avoid cross-device skew)
   useEffect(() => {
     const computeRemaining = () => {
       if (draft.timerRunning && draft.timerUpdatedAt) {
-        const elapsed = (Date.now() - draft.timerUpdatedAt) / 1000;
+        const elapsed = Math.max(
+          0,
+          (getServerNow() - draft.timerUpdatedAt) / 1000
+        );
         return Math.max(0, draft.timer - elapsed);
       }
       return Math.max(0, draft.timer);
