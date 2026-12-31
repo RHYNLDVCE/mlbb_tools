@@ -169,7 +169,8 @@ export function parseIntegerStat(raw?: string, maxVal = 999): number | null {
 }
 
 export function parseGoldStat(
-  raw?: string
+  raw?: string,
+  currentGold = 0
 ): { gold: number; goldDisplay: string } | null {
   if (!raw) return null;
   const cleaned = raw.trim().toLowerCase().replace(/,/g, "");
@@ -199,9 +200,10 @@ export function parseGoldStat(
   const num = Number.parseInt(digits, 10);
   if (!Number.isFinite(num) || num < 0 || num > 999999) return null;
 
-  // MLBB switches to "k" format at 10,000 (10.0k .. 99.9k), which ScoreSight
-  // reads as 3 digits (100..999) when "." and "k" are stripped (e.g. "13.5k" -> "135").
-  if (digits.length === 3 && num >= 100 && num <= 999) {
+  // Only interpret 3 digits (100..999) as stripped "10.0k..99.9k" once team gold
+  // has already reached the 10k transition (>= 9000). Below 9000, 3-digit values
+  // like 500 or 950 are exact early-game gold with no "k".
+  if (currentGold >= 9000 && digits.length === 3 && num >= 100 && num <= 999) {
     const kVal = num / 10;
     return {
       gold: num * 100,
@@ -209,7 +211,7 @@ export function parseGoldStat(
     };
   }
 
-  // Under 10,000 (e.g. 1002, 5430, 9850): show exact gold without "k"
+  // Under 10,000 (1-4 digits, e.g. 500, 1002, 9850): exact gold without "k"
   if (num < 10000) {
     return {
       gold: num,
@@ -349,7 +351,7 @@ export function applyScoreSightFields(
     }
   }
 
-  const blueGold = parseGoldStat(lookup(map.blueGold));
+  const blueGold = parseGoldStat(lookup(map.blueGold), nextBlue.gold);
   if (blueGold !== null) {
     appliedFields.blueGold = blueGold.goldDisplay;
     if (
@@ -361,7 +363,7 @@ export function applyScoreSightFields(
     }
   }
 
-  const redGold = parseGoldStat(lookup(map.redGold));
+  const redGold = parseGoldStat(lookup(map.redGold), nextRed.gold);
   if (redGold !== null) {
     appliedFields.redGold = redGold.goldDisplay;
     if (
