@@ -254,67 +254,26 @@ export interface ScoreSightApplyResult {
   appliedFields: Record<string, string | number>;
 }
 
-export type ScoreSightStabilityTracker = Record<
-  string,
-  { candidate: number; count: number }
->;
-
 /**
- * Anti-flicker OCR stability guard:
- * - Normal forward increments (e.g. +1..+2 kills, +1 turret/turtle/lord, +0.1k..+5k gold,
- *   +1..+15s timer) are accepted immediately.
- * - Large upward jumps (e.g. 1 -> 7 single-frame glitch) require 2 consecutive consistent reads.
- * - Downward drops (e.g. 7 -> 1 glitch, OR a new game starting at 00:01 / 1500 gold) require
- *   3 consecutive consistent reads (allowing steady forward progress like 00:01 -> 00:02 -> 00:03
- *   or 1500 -> 1540 -> 1590 so new games auto-reset without manual intervention while 1-2 frame
- *   OCR flickers stay blocked).
+ * Strict anti-flicker OCR guard:
+ * - Never sends a value lower than the current value (`nextVal < currentVal`).
+ * - Never sends an unexpectedly large jump (`nextVal - currentVal > maxAllowedJump`),
+ *   such as kills jumping from 3 -> 10 or gold spiking from 3k -> 10k in one frame.
  */
-function acceptStableNumber(
-  tracker: ScoreSightStabilityTracker | undefined,
-  key: string,
+function isValidOcrUpdate(
   currentVal: number,
   nextVal: number,
-  maxNormalIncrease: number
+  maxAllowedJump: number
 ): boolean {
-  if (nextVal === currentVal) {
-    if (tracker) delete tracker[key];
-    return false;
-  }
-
-  if (!tracker) return true;
-
-  const delta = nextVal - currentVal;
-  if (delta > 0 && delta <= maxNormalIncrease) {
-    delete tracker[key];
-    return true;
-  }
-
-  const requiredFrames = delta < 0 ? 3 : 2;
-  const prev = tracker[key];
-  const isConsistentWithCandidate =
-    prev !== undefined &&
-    nextVal >= prev.candidate &&
-    nextVal <= prev.candidate + maxNormalIncrease;
-
-  if (isConsistentWithCandidate) {
-    const nextCount = prev.count + 1;
-    if (nextCount >= requiredFrames) {
-      delete tracker[key];
-      return true;
-    }
-    tracker[key] = { candidate: nextVal, count: nextCount };
-    return false;
-  }
-
-  tracker[key] = { candidate: nextVal, count: 1 };
-  return false;
+  if (nextVal <= currentVal) return false;
+  if (nextVal - currentVal > maxAllowedJump) return false;
+  return true;
 }
 
 export function applyScoreSightFields(
   current: ScoreboardState,
   fields: Record<string, string>,
-  mappingPatch?: Partial<ScoreSightFieldMap>,
-  tracker?: ScoreSightStabilityTracker
+  mappingPatch?: Partial<ScoreSightFieldMap>
 ): ScoreSightApplyResult {
   const map: ScoreSightFieldMap = {
     ...DEFAULT_SCORESIGHT_FIELD_MAP,
@@ -335,105 +294,113 @@ export function applyScoreSightFields(
 
   const blueKills = parseIntegerStat(lookup(map.blueKills), 250);
   if (blueKills !== null) {
-    appliedFields.blueKills = blueKills;
-    if (acceptStableNumber(tracker, "blueKills", nextBlue.kills, blueKills, 2)) {
+    if (isValidOcrUpdate(nextBlue.kills, blueKills, 3)) {
       nextBlue.kills = blueKills;
+      appliedFields.blueKills = blueKills;
       changed = true;
+    } else if (blueKills === nextBlue.kills) {
+      appliedFields.blueKills = blueKills;
     }
   }
 
   const redKills = parseIntegerStat(lookup(map.redKills), 250);
   if (redKills !== null) {
-    appliedFields.redKills = redKills;
-    if (acceptStableNumber(tracker, "redKills", nextRed.kills, redKills, 2)) {
+    if (isValidOcrUpdate(nextRed.kills, redKills, 3)) {
       nextRed.kills = redKills;
+      appliedFields.redKills = redKills;
       changed = true;
+    } else if (redKills === nextRed.kills) {
+      appliedFields.redKills = redKills;
     }
   }
 
   const blueGold = parseGoldStat(lookup(map.blueGold), nextBlue.gold);
   if (blueGold !== null) {
-    appliedFields.blueGold = blueGold.goldDisplay;
-    if (
-      acceptStableNumber(tracker, "blueGold", nextBlue.gold, blueGold.gold, 5000)
-    ) {
+    if (isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000)) {
       nextBlue.gold = blueGold.gold;
       nextBlue.goldDisplay = blueGold.goldDisplay;
+      appliedFields.blueGold = blueGold.goldDisplay;
       changed = true;
+    } else if (blueGold.gold === nextBlue.gold) {
+      appliedFields.blueGold = blueGold.goldDisplay;
     }
   }
 
   const redGold = parseGoldStat(lookup(map.redGold), nextRed.gold);
   if (redGold !== null) {
-    appliedFields.redGold = redGold.goldDisplay;
-    if (
-      acceptStableNumber(tracker, "redGold", nextRed.gold, redGold.gold, 5000)
-    ) {
+    if (isValidOcrUpdate(nextRed.gold, redGold.gold, 4000)) {
       nextRed.gold = redGold.gold;
       nextRed.goldDisplay = redGold.goldDisplay;
+      appliedFields.redGold = redGold.goldDisplay;
       changed = true;
+    } else if (redGold.gold === nextRed.gold) {
+      appliedFields.redGold = redGold.goldDisplay;
     }
   }
 
   const blueTurrets = parseIntegerStat(lookup(map.blueTurrets), 15);
   if (blueTurrets !== null) {
-    appliedFields.blueTurrets = blueTurrets;
-    if (
-      acceptStableNumber(tracker, "blueTurrets", nextBlue.turrets, blueTurrets, 1)
-    ) {
+    if (isValidOcrUpdate(nextBlue.turrets, blueTurrets, 1)) {
       nextBlue.turrets = blueTurrets;
+      appliedFields.blueTurrets = blueTurrets;
       changed = true;
+    } else if (blueTurrets === nextBlue.turrets) {
+      appliedFields.blueTurrets = blueTurrets;
     }
   }
 
   const redTurrets = parseIntegerStat(lookup(map.redTurrets), 15);
   if (redTurrets !== null) {
-    appliedFields.redTurrets = redTurrets;
-    if (
-      acceptStableNumber(tracker, "redTurrets", nextRed.turrets, redTurrets, 1)
-    ) {
+    if (isValidOcrUpdate(nextRed.turrets, redTurrets, 1)) {
       nextRed.turrets = redTurrets;
+      appliedFields.redTurrets = redTurrets;
       changed = true;
+    } else if (redTurrets === nextRed.turrets) {
+      appliedFields.redTurrets = redTurrets;
     }
   }
 
   const blueTurtles = parseIntegerStat(lookup(map.blueTurtles), 15);
   if (blueTurtles !== null) {
-    appliedFields.blueTurtles = blueTurtles;
-    if (
-      acceptStableNumber(tracker, "blueTurtles", nextBlue.turtles, blueTurtles, 1)
-    ) {
+    if (isValidOcrUpdate(nextBlue.turtles, blueTurtles, 1)) {
       nextBlue.turtles = blueTurtles;
+      appliedFields.blueTurtles = blueTurtles;
       changed = true;
+    } else if (blueTurtles === nextBlue.turtles) {
+      appliedFields.blueTurtles = blueTurtles;
     }
   }
 
   const redTurtles = parseIntegerStat(lookup(map.redTurtles), 15);
   if (redTurtles !== null) {
-    appliedFields.redTurtles = redTurtles;
-    if (
-      acceptStableNumber(tracker, "redTurtles", nextRed.turtles, redTurtles, 1)
-    ) {
+    if (isValidOcrUpdate(nextRed.turtles, redTurtles, 1)) {
       nextRed.turtles = redTurtles;
+      appliedFields.redTurtles = redTurtles;
       changed = true;
+    } else if (redTurtles === nextRed.turtles) {
+      appliedFields.redTurtles = redTurtles;
     }
   }
 
   const blueLords = parseIntegerStat(lookup(map.blueLords), 15);
   if (blueLords !== null) {
-    appliedFields.blueLords = blueLords;
-    if (acceptStableNumber(tracker, "blueLords", nextBlue.lords, blueLords, 1)) {
+    if (isValidOcrUpdate(nextBlue.lords, blueLords, 1)) {
       nextBlue.lords = blueLords;
+      appliedFields.blueLords = blueLords;
       changed = true;
+    } else if (blueLords === nextBlue.lords) {
+      appliedFields.blueLords = blueLords;
     }
   }
 
   const redLords = parseIntegerStat(lookup(map.redLords), 15);
   if (redLords !== null) {
-    appliedFields.redLords = redLords;
-    if (acceptStableNumber(tracker, "redLords", nextRed.lords, redLords, 1)) {
+    if (isValidOcrUpdate(nextRed.lords, redLords, 1)) {
       nextRed.lords = redLords;
+      appliedFields.redLords = redLords;
       changed = true;
+    } else if (redLords === nextRed.lords) {
+      appliedFields.redLords = redLords;
     }
   }
 
@@ -441,22 +408,17 @@ export function applyScoreSightFields(
   if (timerSeconds !== null) {
     const mins = Math.floor(timerSeconds / 60);
     const secs = timerSeconds % 60;
-    appliedFields.timer = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    if (
-      acceptStableNumber(
-        tracker,
-        "timer",
-        current.timer.seconds,
-        timerSeconds,
-        15
-      )
-    ) {
+    const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    if (isValidOcrUpdate(current.timer.seconds, timerSeconds, 15)) {
       nextTimer = {
         seconds: timerSeconds,
         running: false,
         updatedAt: null,
       };
+      appliedFields.timer = formatted;
       changed = true;
+    } else if (timerSeconds === current.timer.seconds) {
+      appliedFields.timer = formatted;
     }
   }
 

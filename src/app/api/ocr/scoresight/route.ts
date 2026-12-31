@@ -7,7 +7,6 @@ import {
   applyScoreSightFields,
   extractScoreSightFields,
   type ScoreSightFieldMap,
-  type ScoreSightStabilityTracker,
 } from "@/lib/scoresight";
 import { syncAfterSectionUpdate } from "@/lib/syncMatchData";
 
@@ -22,14 +21,6 @@ interface ScoreSightWebhookStatus {
 
 declare global {
   var __scoreSightStatus: ScoreSightWebhookStatus | undefined;
-  var __scoreSightStability: ScoreSightStabilityTracker | undefined;
-}
-
-function getStabilityTracker(): ScoreSightStabilityTracker {
-  if (!globalThis.__scoreSightStability) {
-    globalThis.__scoreSightStability = {};
-  }
-  return globalThis.__scoreSightStability;
 }
 
 function getWebhookStatus(): ScoreSightWebhookStatus {
@@ -64,8 +55,7 @@ function commitScoreboardIfChanged(
   const { nextScoreboard, changed, appliedFields } = applyScoreSightFields(
     current,
     fields,
-    mapping,
-    getStabilityTracker()
+    mapping
   );
 
   if (changed) {
