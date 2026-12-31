@@ -25,6 +25,7 @@ import {
   LaneSelect,
   NumberInput,
 } from "./AssetPicker";
+import { ScoreSightSyncPanel } from "./ScoreSightSyncPanel";
 import {
   computeLiveTimerSeconds,
   formatGoldShort,
@@ -351,6 +352,9 @@ export function ScoreboardController({
           </div>
         </div>
       </div>
+
+      {/* ScoreSight OCR Live Sync Panel */}
+      <ScoreSightSyncPanel />
 
       {/* Blue vs Red Scoreboard Stats */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
