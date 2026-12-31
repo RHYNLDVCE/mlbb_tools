@@ -63,7 +63,7 @@ function formatTimer(totalSeconds: number): string {
 
 function formatGold(gold: number, goldDisplay?: string): string {
   if (goldDisplay && goldDisplay.trim().length > 0) return goldDisplay.trim();
-  if (gold >= 1000) return `${(gold / 1000).toFixed(1)}k`;
+  if (gold >= 10000) return `${(gold / 1000).toFixed(1)}k`;
   return String(gold);
 }
 

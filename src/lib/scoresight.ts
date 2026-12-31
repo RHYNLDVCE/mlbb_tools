@@ -193,14 +193,15 @@ export function parseGoldStat(
     return { gold, goldDisplay: `${num.toFixed(1)}k` };
   }
 
-  // Digits only (ScoreSight often strips "." and "k", e.g. "13.5k" -> "135", "0.5k" -> "05", "102.4k" -> "1024")
+  // Digits only (no "." and no "k")
   const digits = cleaned.replace(/[^0-9]/g, "");
   if (!digits) return null;
   const num = Number.parseInt(digits, 10);
   if (!Number.isFinite(num) || num < 0 || num > 999999) return null;
 
-  // Values <= 1999 represent tenths of k (0.0k .. 199.9k) from MLBB's HUD
-  if (num <= 1999) {
+  // MLBB switches to "k" format at 10,000 (10.0k .. 99.9k), which ScoreSight
+  // reads as 3 digits (100..999) when "." and "k" are stripped (e.g. "13.5k" -> "135").
+  if (digits.length === 3 && num >= 100 && num <= 999) {
     const kVal = num / 10;
     return {
       gold: num * 100,
@@ -208,7 +209,15 @@ export function parseGoldStat(
     };
   }
 
-  // Larger values (>= 2000) are treated as exact gold numbers (e.g. 42500 -> 42.5k)
+  // Under 10,000 (e.g. 1002, 5430, 9850): show exact gold without "k"
+  if (num < 10000) {
+    return {
+      gold: num,
+      goldDisplay: String(num),
+    };
+  }
+
+  // 10,000+ (5+ digits): format as "k" (e.g. 13500 -> 13.5k)
   return {
     gold: num,
     goldDisplay: `${(num / 1000).toFixed(1)}k`,

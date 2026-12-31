@@ -101,8 +101,8 @@ export function formatSecondsMMSS(totalSeconds: number): string {
 }
 
 export function formatGoldShort(gold: number): string {
-  if (!Number.isFinite(gold) || gold <= 0) return "0.0k";
-  if (gold >= 1000) {
+  if (!Number.isFinite(gold) || gold <= 0) return "0";
+  if (gold >= 10000) {
     return `${(gold / 1000).toFixed(1)}k`;
   }
   return String(Math.round(gold));
