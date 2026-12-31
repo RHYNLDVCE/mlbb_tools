@@ -67,12 +67,14 @@ function SafeImage({
   fallbackNode?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const cleanSrc = sanitizeOverlayAssetUrl(src);
   const cleanFallback = sanitizeOverlayAssetUrl(fallbackSrc);
 
   useEffect(() => {
     setFailed(false);
+    setRetryCount(0);
   }, [cleanSrc]);
 
   const resolvedSrc = !failed && cleanSrc ? cleanSrc : cleanFallback;
@@ -80,12 +82,19 @@ function SafeImage({
 
   return (
     <img
+      key={`${resolvedSrc}-${retryCount}`}
       src={resolvedSrc}
       alt={alt}
       className={className}
       draggable={false}
       onError={() => {
-        if (!failed) setFailed(true);
+        if (!failed && retryCount < 2) {
+          setTimeout(() => {
+            setRetryCount((c) => c + 1);
+          }, 800);
+        } else if (!failed) {
+          setFailed(true);
+        }
       }}
     />
   );

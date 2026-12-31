@@ -634,7 +634,7 @@ export function DraftController({
             ),
             timer: draft.timerDuration,
             timerRunning: true,
-            timerUpdatedAt: Date.now(),
+            timerUpdatedAt: getServerNow(),
           });
 
           const updateBan = (
