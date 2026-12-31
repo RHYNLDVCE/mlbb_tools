@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Renegade Pursuit";
+  src: url("/assets/Font/Renegade Pursuit.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BigNoodleTitling";
+  src: url("/assets/Font/big_noodle_titling.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BigNoodleTitlingOblique";
+  src: url("/assets/Font/big_noodle_titling_oblique.ttf") format("truetype");
+  font-weight: normal;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* 60% Primary — Matte Black & Obsidian */
+  --background: #000000;
+  --surface-obsidian: #09090b;
+  --surface-matte: #111113;
+
+  /* 30% Secondary — Soft Matte Platinum Off-White & Crisp Neutrals */
+  --foreground: #DCE0E6;
+  --foreground-secondary: #C8CDD6;
+  --foreground-muted: #949BA6;
+  --muted-foreground: #949BA6;
+  --border-subtle: rgba(220, 224, 230, 0.2);
+  --border-strong: rgba(220, 224, 230, 0.45);
+  --border-crisp: #DCE0E6;
+
+  /* 10% Accent — Minimal Precision Team Indicators */
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-white: #DCE0E6;
+  --color-surface-obsidian: var(--surface-obsidian);
+  --color-surface-matte: var(--surface-matte);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-red: var(--accent-red);
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-esports: var(--font-display), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.font-broadcast {
+  font-family: var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.04em;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }

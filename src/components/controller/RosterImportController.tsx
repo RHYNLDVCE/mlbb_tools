@@ -1,0 +1,1280 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Calendar,
+  Camera,
+  Check,
+  CheckCircle2,
+  Loader2,
+  Play,
+  RotateCcw,
+  Search,
+  Shield,
+  Trash2,
+  Upload,
+  Users,
+  X,
+} from "lucide-react";
+import type { PhaseType, RosterState } from "@/types/tournament";
+
+interface RosterImportControllerProps {
+  roster: RosterState;
+  onRefresh?: () => Promise<unknown>;
+  onClear?: () => Promise<unknown>;
+  onGoToPhase: (phase: PhaseType) => void;
+  onReloadAssets?: () => void;
+}
+
+interface ImportStats {
+  teamsCount: number;
+  playersCount: number;
+  logosCount: number;
+}
+
+interface PhotoImportStats {
+  uploadedCount: number;
+  matchedCount: number;
+  unmatchedFiles: string[];
+  matchedTeams: string[];
+}
+
+interface PhotoImportResultBanner {
+  type: "success" | "error";
+  message: string;
+  unmatchedFiles?: string[];
+  scopedTeamName?: string;
+}
+
+interface FeedbackBanner {
+  type: "success" | "error";
+  message: string;
+  actionLabel?: string;
+  actionPhase?: PhaseType;
+}
+
+const DEFAULT_TEAM_LOGO = "";
+
+export function RosterImportController({
+  roster,
+  onRefresh,
+  onGoToPhase,
+  onReloadAssets,
+}: RosterImportControllerProps) {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoFileInputRef = useRef<HTMLInputElement | null>(null);
+  const teamPhotoInputRefs = useRef<Record<string, HTMLInputElement | null>>(
+    {}
+  );
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [isDraggingPhotos, setIsDraggingPhotos] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [uploadingTeamPhotoId, setUploadingTeamPhotoId] = useState<
+    string | null
+  >(null);
+  const [startingNewGame, setStartingNewGame] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [applyingMatch, setApplyingMatch] = useState(false);
+  const [populatingSchedule, setPopulatingSchedule] = useState(false);
+
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [lastImportStats, setLastImportStats] = useState<ImportStats | null>(
+    null
+  );
+  const [photoImportBanner, setPhotoImportBanner] =
+    useState<PhotoImportResultBanner | null>(null);
+  const [teamPhotoBanner, setTeamPhotoBanner] =
+    useState<PhotoImportResultBanner | null>(null);
+  const [systemBanner, setSystemBanner] = useState<FeedbackBanner | null>(null);
+  const [feedback, setFeedback] = useState<FeedbackBanner | null>(null);
+
+  const [blueTeamId, setBlueTeamId] = useState<string | null>(
+    roster.selectedBlueTeamId
+  );
+  const [redTeamId, setRedTeamId] = useState<string | null>(
+    roster.selectedRedTeamId
+  );
+  const [nameDisplay, setNameDisplay] = useState<"ign" | "fullName">(
+    roster.nameDisplay ?? "ign"
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+
+  // Sync local selection when roster state updates from server/SSE
+  useEffect(() => {
+    setNameDisplay(roster.nameDisplay ?? "ign");
+  }, [roster.nameDisplay]);
+
+  useEffect(() => {
+    const ids = new Set(roster.teams.map((t) => t.id));
+    setBlueTeamId((prev) => {
+      if (prev && ids.has(prev)) return prev;
+      if (roster.selectedBlueTeamId && ids.has(roster.selectedBlueTeamId)) {
+        return roster.selectedBlueTeamId;
+      }
+      return roster.teams[0]?.id ?? null;
+    });
+    setRedTeamId((prev) => {
+      if (prev && ids.has(prev)) return prev;
+      if (roster.selectedRedTeamId && ids.has(roster.selectedRedTeamId)) {
+        return roster.selectedRedTeamId;
+      }
+      return roster.teams[1]?.id ?? null;
+    });
+  }, [roster.teams, roster.selectedBlueTeamId, roster.selectedRedTeamId]);
+
+  const blueTeam = useMemo(
+    () => roster.teams.find((t) => t.id === blueTeamId) ?? null,
+    [roster.teams, blueTeamId]
+  );
+
+  const redTeam = useMemo(
+    () => roster.teams.find((t) => t.id === redTeamId) ?? null,
+    [roster.teams, redTeamId]
+  );
+
+  const totalPlayers = useMemo(
+    () => roster.teams.reduce((sum, team) => sum + team.players.length, 0),
+    [roster.teams]
+  );
+
+  const logosCount = useMemo(() => {
+    if (lastImportStats) return lastImportStats.logosCount;
+    return roster.teams.filter(
+      (t) => t.logoUrl && t.logoUrl !== DEFAULT_TEAM_LOGO
+    ).length;
+  }, [lastImportStats, roster.teams]);
+
+  const filteredTeams = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return roster.teams;
+    return roster.teams.filter(
+      (team) =>
+        team.name.toLowerCase().includes(q) ||
+        team.tag.toLowerCase().includes(q) ||
+        team.trackingCode.toLowerCase().includes(q) ||
+        team.status.toLowerCase().includes(q)
+    );
+  }, [roster.teams, searchQuery]);
+
+  const handleUploadFile = async (file: File) => {
+    setUploadError(null);
+    setFeedback(null);
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/import-roster", {
+        method: "POST",
+        body: formData,
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        roster?: RosterState;
+        stats?: ImportStats;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `Import failed (HTTP ${res.status})`);
+      }
+
+      if (payload.stats) {
+        setLastImportStats(payload.stats);
+      }
+
+      if (payload.roster?.teams && payload.roster.teams.length > 0) {
+        setBlueTeamId(payload.roster.teams[0]?.id ?? null);
+        setRedTeamId(payload.roster.teams[1]?.id ?? null);
+      }
+
+      onReloadAssets?.();
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to import roster file."
+      );
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      void handleUploadFile(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void handleUploadFile(file);
+    }
+  };
+
+  const handleUploadPhotos = async (
+    files: FileList | File[],
+    options?: { teamId?: string; teamName?: string }
+  ) => {
+    const fileArray = Array.from(files);
+    if (fileArray.length === 0) return;
+
+    const isTeamScoped = Boolean(options?.teamId);
+    if (isTeamScoped && options?.teamId) {
+      setUploadingTeamPhotoId(options.teamId);
+      setTeamPhotoBanner(null);
+    } else {
+      setUploadingPhotos(true);
+      setPhotoImportBanner(null);
+    }
+
+    try {
+      const formData = new FormData();
+      if (options?.teamId) {
+        formData.append("teamId", options.teamId);
+      }
+      for (const file of fileArray) {
+        formData.append("files", file);
+      }
+
+      const res = await fetch("/api/import-photos", {
+        method: "POST",
+        body: formData,
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        roster?: RosterState;
+        stats?: PhotoImportStats;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(
+          payload.error || `Photo import failed (HTTP ${res.status})`
+        );
+      }
+
+      await onRefresh?.();
+      onReloadAssets?.();
+
+      const stats = payload.stats;
+      const matched = stats?.matchedCount ?? 0;
+      const total = stats?.uploadedCount ?? fileArray.length;
+      const matchedTeams = stats?.matchedTeams ?? [];
+      const unmatchedFiles = stats?.unmatchedFiles ?? [];
+
+      const teamsSuffix =
+        matchedTeams.length > 0
+          ? ` across ${matchedTeams.join(", ")}`
+          : options?.teamName
+          ? ` for ${options.teamName}`
+          : "";
+
+      const banner: PhotoImportResultBanner = {
+        type: "success",
+        message: `Matched ${matched} of ${total} photo${
+          total === 1 ? "" : "s"
+        }${teamsSuffix}.`,
+        unmatchedFiles,
+        scopedTeamName: options?.teamName,
+      };
+
+      if (isTeamScoped) {
+        setTeamPhotoBanner(banner);
+      } else {
+        setPhotoImportBanner(banner);
+      }
+    } catch (err) {
+      const errorBanner: PhotoImportResultBanner = {
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to import player photos.",
+        scopedTeamName: options?.teamName,
+      };
+      if (isTeamScoped) {
+        setTeamPhotoBanner(errorBanner);
+      } else {
+        setPhotoImportBanner(errorBanner);
+      }
+    } finally {
+      if (isTeamScoped && options?.teamId) {
+        setUploadingTeamPhotoId(null);
+        const inputEl = teamPhotoInputRefs.current[options.teamId];
+        if (inputEl) inputEl.value = "";
+      } else {
+        setUploadingPhotos(false);
+        if (photoFileInputRef.current) {
+          photoFileInputRef.current.value = "";
+        }
+      }
+    }
+  };
+
+  const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files.length > 0) {
+      void handleUploadPhotos(e.target.files);
+    }
+  };
+
+  const handlePhotoDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDraggingPhotos(false);
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      void handleUploadPhotos(e.dataTransfer.files);
+    }
+  };
+
+  // Auto-dismiss 2-click confirm after 6 seconds
+  useEffect(() => {
+    if (!confirmClearAll) return;
+    const id = setTimeout(() => setConfirmClearAll(false), 6000);
+    return () => clearTimeout(id);
+  }, [confirmClearAll]);
+
+  const handleStartNewGame = async () => {
+    setStartingNewGame(true);
+    setConfirmClearAll(false);
+    setUploadError(null);
+    setSystemBanner(null);
+
+    try {
+      const res = await fetch("/api/state/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "new-game",
+          keepTeams: true,
+          incrementGame: true,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        gameNumber?: number;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(
+          payload.error || `Start New Game failed (HTTP ${res.status})`
+        );
+      }
+
+      await onRefresh?.();
+      const gameLabel = payload.gameNumber
+        ? `Game ${payload.gameNumber}`
+        : "New Game";
+      setSystemBanner({
+        type: "success",
+        message: `Started ${gameLabel} — cleared picks, bans, scoreboard stats, items, spells, postgame stats, and MVP across all overlays while keeping your teams.`,
+        actionLabel: "Open 10-Ban Draft",
+        actionPhase: "draft",
+      });
+    } catch (err) {
+      setSystemBanner({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to start new game across overlays.",
+      });
+    } finally {
+      setStartingNewGame(false);
+    }
+  };
+
+  const handleClearAllData = async () => {
+    if (!confirmClearAll) {
+      setConfirmClearAll(true);
+      return;
+    }
+
+    setClearingAll(true);
+    setConfirmClearAll(false);
+    setUploadError(null);
+    setPhotoImportBanner(null);
+    setTeamPhotoBanner(null);
+    setFeedback(null);
+    setSystemBanner(null);
+
+    try {
+      const res = await fetch("/api/state/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "clear-all" }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(
+          payload.error || `Clear All Data failed (HTTP ${res.status})`
+        );
+      }
+
+      await onRefresh?.();
+      setLastImportStats(null);
+      setBlueTeamId(null);
+      setRedTeamId(null);
+      setSearchQuery("");
+      setSystemBanner({
+        type: "success",
+        message:
+          "Cleared all data — reset imported teams and all 8 broadcast overlays back to clean defaults.",
+      });
+    } catch (err) {
+      setSystemBanner({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to clear all broadcast data.",
+      });
+    } finally {
+      setClearingAll(false);
+    }
+  };
+
+  const handleApplyMatch = async () => {
+    if (!blueTeamId && !redTeamId) return;
+    setApplyingMatch(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/roster/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "apply-match",
+          blueTeamId,
+          redTeamId,
+          nameDisplay,
+          resetGame: true,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        updatedSections?: string[];
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `Apply failed (HTTP ${res.status})`);
+      }
+
+      await onRefresh?.();
+
+      const appliedNames = [
+        blueTeam ? `${blueTeam.name} (Blue)` : null,
+        redTeam ? `${redTeam.name} (Red)` : null,
+      ]
+        .filter(Boolean)
+        .join(" vs ");
+
+      setFeedback({
+        type: "success",
+        message: `Started game for ${appliedNames} — auto-filled starters, roles, and logos across Draft (10-Ban), Post-Draft, Scoreboard, and Postgame (Upcoming Match remains independent).`,
+        actionLabel: "Open 10-Ban Draft",
+        actionPhase: "draft",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to start game and apply teams.",
+      });
+    } finally {
+      setApplyingMatch(false);
+    }
+  };
+
+  const handlePopulateSchedule = async () => {
+    if (roster.teams.length < 2) return;
+    setPopulatingSchedule(true);
+    setFeedback(null);
+
+    try {
+      const res = await fetch("/api/roster/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "populate-schedule",
+        }),
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        matchesCount?: number;
+        teamsUsed?: number;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(
+          payload.error || `Schedule auto-fill failed (HTTP ${res.status})`
+        );
+      }
+
+      setFeedback({
+        type: "success",
+        message: `Auto-filled Schedule with ${payload.matchesCount ?? 0} match cards from ${payload.teamsUsed ?? roster.teams.length} imported teams.`,
+        actionLabel: "Open Schedule",
+        actionPhase: "schedule",
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to auto-fill schedule.",
+      });
+    } finally {
+      setPopulatingSchedule(false);
+    }
+  };
+
+  const renderSideCard = (side: "blue" | "red") => {
+    const isBlue = side === "blue";
+    const selectedTeam = isBlue ? blueTeam : redTeam;
+    const selectedTeamId = isBlue ? blueTeamId : redTeamId;
+    const startersReady = selectedTeam
+      ? Math.min(5, selectedTeam.players.length)
+      : 0;
+
+    return (
+      <div
+        className={`rounded-xl border border-white/15 border-t-2 bg-[#0A0A0A] p-5 space-y-4 ${
+          isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span
+            className={`text-xl font-black uppercase tracking-wider ${
+              isBlue ? "text-[#3B82F6]" : "text-[#EF4444]"
+            }`}
+          >
+            {isBlue ? "Blue Side Team" : "Red Side Team"}
+          </span>
+          {selectedTeam && (
+            <span className="rounded-sm border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-sm font-bold text-emerald-400">
+              {startersReady} starters ready
+            </span>
+          )}
+        </div>
+
+        {/* Team Selector */}
+        <div>
+          <label
+            htmlFor={`select-${side}-team`}
+            className="mb-1.5 block text-sm font-semibold text-[#A1A1AA]"
+          >
+            Select {isBlue ? "Blue" : "Red"} Team
+          </label>
+          <select
+            id={`select-${side}-team`}
+            value={selectedTeamId ?? ""}
+            onChange={(e) => {
+              const nextId = e.target.value || null;
+              if (isBlue) {
+                setBlueTeamId(nextId);
+              } else {
+                setRedTeamId(nextId);
+              }
+            }}
+            className="min-h-[44px] w-full cursor-pointer rounded-lg border border-white/15 bg-black px-3 py-2 text-base font-bold text-white focus:border-white/50 focus:outline-none"
+          >
+            <option value="">-- Choose Team --</option>
+            {roster.teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.name} [{team.tag}] ({team.players.length} players)
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Selected Team Summary (No Player List) */}
+        {selectedTeam ? (
+          <div className="flex items-center gap-3.5 rounded-lg border border-white/10 bg-black p-3.5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#0A0A0A]">
+              {selectedTeam.logoUrl ? (
+                <img
+                  src={selectedTeam.logoUrl}
+                  alt={selectedTeam.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Shield className="h-5 w-5 text-white/35" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="truncate text-lg font-black text-white">
+                  {selectedTeam.name}
+                </span>
+                <span className="rounded-sm border border-white/15 bg-[#111111] px-2 py-0.5 text-sm font-bold text-[#E4E4E7]">
+                  [{selectedTeam.tag}]
+                </span>
+              </div>
+              <p className="text-sm font-semibold text-[#A1A1AA]">
+                {startersReady} starters ready
+                {selectedTeam.players.length > 5
+                  ? ` • ${selectedTeam.players.length} total players imported`
+                  : " • roster auto-loaded"}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-dashed border-white/15 bg-black p-4 text-center text-base text-[#A1A1AA]">
+            Select a team above or click{" "}
+            <strong className="text-white">
+              {isBlue ? "Set Blue" : "Set Red"}
+            </strong>{" "}
+            below.
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderPhotoBanner = (
+    banner: PhotoImportResultBanner,
+    onDismiss: () => void
+  ) => (
+    <div
+      className={`flex flex-wrap items-start justify-between gap-3 rounded-xl border px-4 py-3 ${
+        banner.type === "success"
+          ? "border-emerald-500/40 bg-[#111111] text-white"
+          : "border-[#EF4444]/40 bg-[#111111] text-[#EF4444]"
+      }`}
+    >
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-center gap-2.5 text-base font-semibold">
+          {banner.type === "success" ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+          ) : (
+            <AlertCircle className="h-4 w-4 shrink-0" />
+          )}
+          <span>{banner.message}</span>
+        </div>
+        {banner.unmatchedFiles && banner.unmatchedFiles.length > 0 && (
+          <p className="pl-6 text-sm text-[#A1A1AA]">
+            Not auto-matched (available in Photo Gallery):{" "}
+            <span className="font-semibold text-[#E4E4E7]">
+              {banner.unmatchedFiles.join(", ")}
+            </span>
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Dismiss photo import result"
+        className="inline-flex min-h-[38px] min-w-[38px] shrink-0 items-center justify-center rounded-lg border border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white transition"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="space-y-6">
+      {/* 1. 2-Column Top Import Row */}
+      <section className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-lg font-black uppercase tracking-wider text-white">
+              Import Tournament Data
+            </h3>
+            <p className="text-base text-[#A1A1AA]">
+              Import teams, logos, and player photos from ZIP archives or direct
+              files.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => void handleStartNewGame()}
+              disabled={
+                startingNewGame || clearingAll || uploading || uploadingPhotos
+              }
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black hover:bg-neutral-200 disabled:opacity-40 transition"
+            >
+              {startingNewGame ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RotateCcw className="h-4 w-4" />
+              )}
+              Start New Game
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleClearAllData()}
+              disabled={
+                clearingAll || startingNewGame || uploading || uploadingPhotos
+              }
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2 text-base font-bold disabled:opacity-40 transition ${
+                confirmClearAll
+                  ? "border-[#EF4444] bg-[#EF4444] text-white hover:bg-[#DC2626]"
+                  : "border-[#EF4444]/40 bg-[#111111] text-[#EF4444] hover:border-[#EF4444] hover:bg-[#EF4444]/10"
+              }`}
+            >
+              {clearingAll ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
+              {confirmClearAll ? "Confirm Clear All?" : "Clear All Data"}
+            </button>
+
+            {confirmClearAll && (
+              <button
+                type="button"
+                onClick={() => setConfirmClearAll(false)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-white/50 hover:text-white transition"
+              >
+                <X className="h-4 w-4" />
+                Cancel
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* System Action Confirmation Banner */}
+        {systemBanner && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+              systemBanner.type === "success"
+                ? "border-emerald-500/40 bg-[#111111] text-white"
+                : "border-[#EF4444]/40 bg-[#111111] text-[#EF4444]"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 text-base font-semibold">
+              {systemBanner.type === "success" ? (
+                <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+              ) : (
+                <AlertCircle className="h-4 w-4 shrink-0" />
+              )}
+              <span>{systemBanner.message}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {systemBanner.actionPhase && systemBanner.actionLabel && (
+                <button
+                  type="button"
+                  onClick={() => onGoToPhase(systemBanner.actionPhase!)}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black hover:bg-neutral-200 transition"
+                >
+                  {systemBanner.actionLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSystemBanner(null)}
+                aria-label="Dismiss notification"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 2-Column Full-Area Clickable Drag-and-Drop Cards */}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {/* Left Card: Import Teams Roster (.zip / .csv) */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              if (!uploading) fileInputRef.current?.click();
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !uploading) {
+                e.preventDefault();
+                fileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!isDragging) setIsDragging(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+            }}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-5 py-6 text-center transition ${
+              isDragging
+                ? "border-white bg-[#111111]"
+                : "border-white/20 bg-black hover:border-white/45 hover:bg-[#111111]/70"
+            }`}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".zip,.csv"
+              onChange={handleFileChange}
+              className="hidden"
+            />
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
+              {uploading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Upload className="h-5 w-5" />
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-lg font-black uppercase tracking-wider text-white">
+                {uploading
+                  ? "Importing teams, players & logos..."
+                  : "Import Teams Roster (.zip / .csv)"}
+              </p>
+              <p className="text-sm text-[#A1A1AA]">
+                Drop <code className="text-[#E4E4E7]">mlbb-teams-export.zip</code>{" "}
+                or a <code className="text-[#E4E4E7]">.csv</code> file to load
+                all teams, roles, and logos.
+              </p>
+            </div>
+
+            <span className="mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black">
+              <Upload className="h-4 w-4" />
+              {uploading ? "Uploading..." : "Choose .ZIP or .CSV"}
+            </span>
+          </div>
+
+          {/* Right Card: Import Player Photos (.zip / images) */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              if (!uploadingPhotos) photoFileInputRef.current?.click();
+            }}
+            onKeyDown={(e) => {
+              if ((e.key === "Enter" || e.key === " ") && !uploadingPhotos) {
+                e.preventDefault();
+                photoFileInputRef.current?.click();
+              }
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!isDraggingPhotos) setIsDraggingPhotos(true);
+            }}
+            onDragLeave={(e) => {
+              e.preventDefault();
+              setIsDraggingPhotos(false);
+            }}
+            onDrop={handlePhotoDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-5 py-6 text-center transition ${
+              isDraggingPhotos
+                ? "border-white bg-[#111111]"
+                : "border-white/20 bg-black hover:border-white/45 hover:bg-[#111111]/70"
+            }`}
+          >
+            <input
+              ref={photoFileInputRef}
+              type="file"
+              accept=".zip,image/*"
+              multiple
+              onChange={handlePhotoFileChange}
+              className="hidden"
+            />
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
+              {uploadingPhotos ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Camera className="h-5 w-5" />
+              )}
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-lg font-black uppercase tracking-wider text-white">
+                {uploadingPhotos
+                  ? "Matching & importing player photos..."
+                  : "Import Player Photos (.zip / images)"}
+              </p>
+              <p className="text-sm text-[#A1A1AA]">
+                Drop a <code className="text-[#E4E4E7]">.zip</code> (
+                <code className="text-[#E4E4E7]">Team/IGN.jpg</code>) or
+                multiple <code className="text-[#E4E4E7]">.jpg/.png/.webp</code>{" "}
+                files.
+              </p>
+            </div>
+
+            <span className="mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black">
+              <Camera className="h-4 w-4" />
+              {uploadingPhotos ? "Importing..." : "Choose .ZIP or Photos"}
+            </span>
+          </div>
+        </div>
+
+        {/* Upload Error */}
+        {uploadError && (
+          <div className="flex items-start gap-3 rounded-xl border border-[#EF4444]/40 bg-[#111111] px-4 py-3 text-base text-[#EF4444]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{uploadError}</span>
+          </div>
+        )}
+
+        {/* Photo Import Result Banner */}
+        {photoImportBanner &&
+          renderPhotoBanner(photoImportBanner, () =>
+            setPhotoImportBanner(null)
+          )}
+
+        {/* Import Summary Banner */}
+        {roster.teams.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/30 bg-[#111111] px-4 py-3">
+            <div className="flex items-center gap-2.5 text-base font-semibold text-white">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                {roster.teams.length} Teams &bull; {totalPlayers} Players &bull;{" "}
+                {logosCount} Logos imported &amp; ready
+                {roster.sourceFilename ? (
+                  <span className="text-[#A1A1AA]">
+                    {" "}
+                    from{" "}
+                    <strong className="text-white">
+                      {roster.sourceFilename}
+                    </strong>
+                  </span>
+                ) : null}
+              </span>
+            </div>
+            {roster.importedAt && (
+              <span className="text-sm text-[#A1A1AA]">
+                Synced {new Date(roster.importedAt).toLocaleTimeString()}
+              </span>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 2. Select Teams to Start Game */}
+      {roster.teams.length > 0 && (
+        <section className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="text-lg font-black uppercase tracking-wider text-white">
+                Select Teams to Start Game
+              </h3>
+              <p className="text-base text-[#A1A1AA]">
+                All players and roles are already imported. Pick Blue and Red
+                teams to auto-fill Draft, Post-Draft, Scoreboard, and Postgame
+                (Upcoming Match remains independent).
+              </p>
+            </div>
+
+            {/* Display IGN vs Display Full Name Toggle */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold uppercase tracking-wider text-[#A1A1AA]">
+                Player Labels:
+              </span>
+              <div className="inline-flex rounded-lg border border-white/15 bg-black p-1">
+                <button
+                  type="button"
+                  onClick={() => setNameDisplay("ign")}
+                  className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-base font-bold transition ${
+                    nameDisplay === "ign"
+                      ? "bg-white text-black"
+                      : "text-[#A1A1AA] hover:text-white"
+                  }`}
+                >
+                  Display IGN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setNameDisplay("fullName")}
+                  className={`min-h-[40px] rounded-md px-3.5 py-1.5 text-base font-bold transition ${
+                    nameDisplay === "fullName"
+                      ? "bg-white text-black"
+                      : "text-[#A1A1AA] hover:text-white"
+                  }`}
+                >
+                  Display Full Name
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Two Side Cards */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {renderSideCard("blue")}
+            {renderSideCard("red")}
+          </div>
+
+          {/* Primary & Secondary Action Buttons */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => void handleApplyMatch()}
+              disabled={applyingMatch || (!blueTeamId && !redTeamId)}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-white px-6 py-2.5 text-[17px] font-black text-black hover:bg-neutral-200 disabled:opacity-40 transition"
+            >
+              {applyingMatch ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Play className="h-4 w-4 fill-current" />
+              )}
+              Start Game &amp; Auto-Fill Tools
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handlePopulateSchedule()}
+              disabled={populatingSchedule || roster.teams.length < 2}
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg border border-white/25 bg-[#111111] px-5 py-2.5 text-base font-bold text-white hover:border-white/50 hover:bg-white/10 disabled:opacity-40 transition"
+            >
+              {populatingSchedule ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Calendar className="h-4 w-4" />
+              )}
+              Auto-Fill Schedule
+            </button>
+          </div>
+
+          {/* Confirmation / Error Feedback Banner */}
+          {feedback && (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+                feedback.type === "success"
+                  ? "border-emerald-500/40 bg-[#111111] text-white"
+                  : "border-[#EF4444]/40 bg-[#111111] text-[#EF4444]"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 text-base font-semibold">
+                {feedback.type === "success" ? (
+                  <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                ) : (
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                )}
+                <span>{feedback.message}</span>
+              </div>
+
+              {feedback.actionPhase && feedback.actionLabel && (
+                <button
+                  type="button"
+                  onClick={() => onGoToPhase(feedback.actionPhase!)}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black hover:bg-neutral-200 transition"
+                >
+                  {feedback.actionLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 3. Imported Teams (Quick Select) */}
+      {roster.teams.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Users className="h-5 w-5 text-white" />
+              <h3 className="text-lg font-black uppercase tracking-wider text-white">
+                Imported Teams (Quick Select)
+              </h3>
+              <span className="rounded-sm border border-white/15 bg-[#111111] px-2.5 py-0.5 text-sm font-bold text-[#E4E4E7]">
+                {filteredTeams.length} of {roster.teams.length}
+              </span>
+            </div>
+
+            {/* Search Filter Input */}
+            <div className="relative w-full sm:w-80">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter by team or tag..."
+                className="min-h-[42px] w-full rounded-lg border border-white/15 bg-[#0A0A0A] py-2 pl-10 pr-9 text-base text-white placeholder:text-[#A1A1AA] focus:border-white/50 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[#A1A1AA] hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Per-Team Photo Import Result Banner */}
+          {teamPhotoBanner &&
+            renderPhotoBanner(teamPhotoBanner, () => setTeamPhotoBanner(null))}
+
+          {filteredTeams.length === 0 ? (
+            <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-8 text-center text-base text-[#A1A1AA]">
+              No teams match &ldquo;{searchQuery}&rdquo;.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+              {filteredTeams.map((team) => {
+                const isSelectedBlue = blueTeamId === team.id;
+                const isSelectedRed = redTeamId === team.id;
+                const isApproved =
+                  team.status.trim().toLowerCase() === "approved";
+                const photosCount = team.players.filter((p) =>
+                  Boolean(p.photo && p.photo.trim())
+                ).length;
+                const isUploadingTeamPhotos = uploadingTeamPhotoId === team.id;
+
+                return (
+                  <div
+                    key={team.id}
+                    className={`flex flex-col justify-between gap-4 rounded-xl border bg-[#0A0A0A] p-4 transition ${
+                      isSelectedBlue
+                        ? "border-[#3B82F6]/60"
+                        : isSelectedRed
+                        ? "border-[#EF4444]/60"
+                        : "border-white/15 hover:border-white/30"
+                    }`}
+                  >
+                    {/* Hidden Per-Team Photo Upload Input */}
+                    <input
+                      ref={(el) => {
+                        teamPhotoInputRefs.current[team.id] = el;
+                      }}
+                      type="file"
+                      accept=".zip,image/*"
+                      multiple
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          void handleUploadPhotos(e.target.files, {
+                            teamId: team.id,
+                            teamName: team.name,
+                          });
+                        }
+                      }}
+                      className="hidden"
+                    />
+
+                    {/* Team Identity */}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-black">
+                        {team.logoUrl ? (
+                          <img
+                            src={team.logoUrl}
+                            alt={team.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Shield className="h-5 w-5 text-white/35" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h4 className="truncate text-lg font-black text-white">
+                            {team.name}
+                          </h4>
+                          <span className="rounded-sm border border-white/15 bg-[#111111] px-2 py-0.5 text-sm font-bold text-[#E4E4E7]">
+                            [{team.tag}]
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-sm px-2 py-0.5 text-sm font-bold uppercase ${
+                              isApproved
+                                ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+                                : "border border-white/15 bg-[#111111] text-[#A1A1AA]"
+                            }`}
+                          >
+                            {team.status || "pending"}
+                          </span>
+                          <span className="text-sm font-semibold text-[#A1A1AA]">
+                            {team.players.length} Players
+                          </span>
+                          <span className="rounded-sm border border-white/15 bg-[#111111] px-2 py-0.5 text-sm font-bold text-[#E4E4E7]">
+                            {photosCount}/{team.players.length} Photos
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Quick Set Blue / Set Red / Import Photos Buttons */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setBlueTeamId(team.id)}
+                        className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-base font-bold transition ${
+                          isSelectedBlue
+                            ? "border-[#3B82F6] bg-[#3B82F6] text-white"
+                            : "border-[#3B82F6]/40 bg-[#111111] text-[#E4E4E7] hover:border-[#3B82F6] hover:text-white"
+                        }`}
+                      >
+                        <Shield className="h-4 w-4" />
+                        {isSelectedBlue ? "Blue Side" : "Set Blue"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRedTeamId(team.id)}
+                        className={`inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-2 text-base font-bold transition ${
+                          isSelectedRed
+                            ? "border-[#EF4444] bg-[#EF4444] text-white"
+                            : "border-[#EF4444]/40 bg-[#111111] text-[#E4E4E7] hover:border-[#EF4444] hover:text-white"
+                        }`}
+                      >
+                        <Shield className="h-4 w-4" />
+                        {isSelectedRed ? "Red Side" : "Set Red"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          teamPhotoInputRefs.current[team.id]?.click()
+                        }
+                        disabled={isUploadingTeamPhotos || uploadingPhotos}
+                        className="inline-flex min-h-[40px] flex-1 sm:flex-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/20 bg-[#111111] px-3 py-2 text-base font-bold text-[#E4E4E7] hover:border-white/50 hover:text-white disabled:opacity-40 transition"
+                      >
+                        {isUploadingTeamPhotos ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Camera className="h-4 w-4" />
+                        )}
+                        {isUploadingTeamPhotos
+                          ? "Uploading..."
+                          : "Import Photos"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

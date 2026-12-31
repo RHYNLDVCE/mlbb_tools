@@ -1,0 +1,911 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Clock,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import type {
+  AssetsManifest,
+  DraftState,
+  LaneRole,
+  ScoreboardPlayer,
+  ScoreboardState,
+} from "@/types/tournament";
+import {
+  focusFieldControl,
+  HeroPickerButton,
+  ImageUploadInput,
+  ItemPickerButton,
+  LaneSelect,
+} from "./AssetPicker";
+import {
+  computeLiveTimerSeconds,
+  formatGoldShort,
+  formatSecondsMMSS,
+} from "./types";
+
+const DEFAULT_LANES: readonly LaneRole[] = [
+  "exp",
+  "junggle",
+  "mid",
+  "gold",
+  "roam",
+];
+
+function normalizeSixItems(items?: string[]): string[] {
+  return Array.from({ length: 6 }, (_, i) =>
+    typeof items?.[i] === "string" ? items[i] : ""
+  );
+}
+
+function getNormalizedPlayers(
+  side: "blue" | "red",
+  players: ScoreboardPlayer[] | undefined,
+  draftPicks: DraftState["bluePicks"]
+): ScoreboardPlayer[] {
+  const prefix = side === "blue" ? "BLUE" : "RED";
+  return Array.from({ length: 5 }, (_, idx) => {
+    const existing = players?.[idx];
+    const draftPick = draftPicks?.[idx];
+    return {
+      name: existing?.name ?? draftPick?.name ?? `${prefix} ${idx + 1}`,
+      lane: existing?.lane ?? draftPick?.lane ?? DEFAULT_LANES[idx] ?? "none",
+      photo:
+        existing?.photo ?? draftPick?.photo ?? "/assets/player/noplayer.png",
+      hero: existing?.hero ?? draftPick?.hero ?? "",
+      heroImg: existing?.heroImg ?? draftPick?.heroImg ?? "",
+      spell: existing?.spell ?? "",
+      items: normalizeSixItems(existing?.items),
+    };
+  });
+}
+
+interface ScoreboardControllerProps {
+  scoreboard: ScoreboardState;
+  draft: DraftState;
+  assets: AssetsManifest | null;
+  onUpdate: (next: ScoreboardState) => Promise<unknown>;
+  onReset: () => Promise<unknown>;
+  onReloadAssets: () => void;
+}
+
+export function ScoreboardController({
+  scoreboard,
+  draft,
+  assets,
+  onUpdate,
+  onReset,
+  onReloadAssets,
+}: ScoreboardControllerProps) {
+  const heroes = assets?.heroes ?? [];
+  const spells = assets?.spells ?? [];
+  const items = assets?.items ?? [];
+  const [liveSec, setLiveSec] = useState(scoreboard.timer.seconds);
+  const [customMin, setCustomMin] = useState("0");
+  const [customSec, setCustomSec] = useState("0");
+
+  useEffect(() => {
+    const tick = () => {
+      setLiveSec(computeLiveTimerSeconds(scoreboard.timer, "up"));
+    };
+    tick();
+    if (!scoreboard.timer.running) return;
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [scoreboard.timer]);
+
+  const handleToggleTimer = () => {
+    if (scoreboard.timer.running) {
+      const current = computeLiveTimerSeconds(scoreboard.timer, "up");
+      void onUpdate({
+        ...scoreboard,
+        timer: { seconds: current, running: false, updatedAt: null },
+      });
+    } else {
+      void onUpdate({
+        ...scoreboard,
+        timer: {
+          seconds: scoreboard.timer.seconds,
+          running: true,
+          updatedAt: Date.now(),
+        },
+      });
+    }
+  };
+
+  const handleResetTimer = () => {
+    void onUpdate({
+      ...scoreboard,
+      timer: { seconds: 0, running: false, updatedAt: null },
+    });
+  };
+
+  const handleSetTimer = () => {
+    const total =
+      Math.max(0, Number(customMin) || 0) * 60 +
+      Math.max(0, Number(customSec) || 0);
+    void onUpdate({
+      ...scoreboard,
+      timer: {
+        seconds: total,
+        running: scoreboard.timer.running,
+        updatedAt: scoreboard.timer.running ? Date.now() : null,
+      },
+    });
+  };
+
+  const handleAdjustTimer = (delta: number) => {
+    const current = computeLiveTimerSeconds(scoreboard.timer, "up");
+    const next = Math.max(0, current + delta);
+    void onUpdate({
+      ...scoreboard,
+      timer: {
+        seconds: next,
+        running: scoreboard.timer.running,
+        updatedAt: scoreboard.timer.running ? Date.now() : null,
+      },
+    });
+  };
+
+  const handleSyncTeams = () => {
+    const bluePlayers = getNormalizedPlayers(
+      "blue",
+      scoreboard.blue.players,
+      draft.bluePicks
+    ).map((p, idx) => {
+      const pick = draft.bluePicks[idx];
+      return {
+        ...p,
+        name: pick?.name || p.name,
+        lane: pick?.lane || p.lane,
+        photo: pick?.photo || p.photo,
+        hero: pick?.hero ?? p.hero,
+        heroImg: pick?.heroImg ?? p.heroImg ?? "",
+      };
+    });
+
+    const redPlayers = getNormalizedPlayers(
+      "red",
+      scoreboard.red.players,
+      draft.redPicks
+    ).map((p, idx) => {
+      const pick = draft.redPicks[idx];
+      return {
+        ...p,
+        name: pick?.name || p.name,
+        lane: pick?.lane || p.lane,
+        photo: pick?.photo || p.photo,
+        hero: pick?.hero ?? p.hero,
+        heroImg: pick?.heroImg ?? p.heroImg ?? "",
+      };
+    });
+
+    void onUpdate({
+      ...scoreboard,
+      gameNumber: draft.gameNumber,
+      matchFormat: draft.matchFormat,
+      blueTeam: { ...draft.blueTeam },
+      redTeam: { ...draft.redTeam },
+      blue: { ...scoreboard.blue, players: bluePlayers },
+      red: { ...scoreboard.red, players: redPlayers },
+    });
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Top Bar: Match Info & Live Timer */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
+              Match Details
+            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSyncTeams}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/50 transition"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Sync Draft Teams
+              </button>
+              <button
+                type="button"
+                onClick={() => void onReset()}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+              >
+                <RotateCcw className="h-4 w-4" />
+                Reset
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="cursor-pointer" onClick={focusFieldControl}>
+              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Game #
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={scoreboard.gameNumber}
+                onChange={(e) =>
+                  void onUpdate({
+                    ...scoreboard,
+                    gameNumber: Math.max(1, Number(e.target.value) || 1),
+                  })
+                }
+                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+              />
+            </div>
+            <div className="cursor-pointer" onClick={focusFieldControl}>
+              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Format
+              </label>
+              <input
+                type="text"
+                value={scoreboard.matchFormat}
+                onChange={(e) =>
+                  void onUpdate({ ...scoreboard, matchFormat: e.target.value })
+                }
+                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Match Timer */}
+        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-7 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Clock className="h-5 w-5 text-white" />
+              <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
+                In-Game Match Timer
+              </h3>
+            </div>
+            <div
+              className={`rounded-lg border px-4 py-1.5 font-mono text-2xl font-bold tracking-wider ${
+                scoreboard.timer.running
+                  ? "border-white bg-white text-black"
+                  : "border-white/20 bg-black text-white"
+              }`}
+            >
+              {formatSecondsMMSS(liveSec)}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleToggleTimer}
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2.5 text-[17px] font-semibold transition ${
+                scoreboard.timer.running
+                  ? "border border-white/25 bg-[#111111] text-white hover:border-white/50"
+                  : "bg-white text-black hover:bg-neutral-200"
+              }`}
+            >
+              {scoreboard.timer.running ? (
+                <>
+                  <Pause className="h-4 w-4" /> Pause
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4" /> Start
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleResetTimer}
+              className="min-h-[42px] rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/40 transition"
+            >
+              Reset 00:00
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAdjustTimer(10)}
+              className="min-h-[42px] rounded-lg border border-white/15 bg-black px-3 py-2 text-base font-medium text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+            >
+              +10s
+            </button>
+            <button
+              type="button"
+              onClick={() => handleAdjustTimer(60)}
+              className="min-h-[42px] rounded-lg border border-white/15 bg-black px-3 py-2 text-base font-medium text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+            >
+              +1m
+            </button>
+
+            <div className="ml-auto flex items-center gap-2">
+              <input
+                type="number"
+                min={0}
+                value={customMin}
+                onChange={(e) => setCustomMin(e.target.value)}
+                className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-black px-2.5 py-2 text-center font-mono text-base text-white"
+                placeholder="MM"
+              />
+              <span className="text-base font-bold text-[#A1A1AA]">:</span>
+              <input
+                type="number"
+                min={0}
+                max={59}
+                value={customSec}
+                onChange={(e) => setCustomSec(e.target.value)}
+                className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-black px-2.5 py-2 text-center font-mono text-base text-white"
+                placeholder="SS"
+              />
+              <button
+                type="button"
+                onClick={handleSetTimer}
+                className="min-h-[44px] rounded-lg bg-white px-4 py-2 text-[17px] font-semibold text-black hover:bg-neutral-200 transition"
+              >
+                Set
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Blue vs Red Scoreboard Stats */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        {(["blue", "red"] as const).map((side) => {
+          const isBlue = side === "blue";
+          const team = isBlue ? scoreboard.blueTeam : scoreboard.redTeam;
+          const stats = isBlue ? scoreboard.blue : scoreboard.red;
+
+          const updateTeam = (patch: Partial<typeof team>) => {
+            void onUpdate(
+              isBlue
+                ? {
+                    ...scoreboard,
+                    blueTeam: { ...scoreboard.blueTeam, ...patch },
+                  }
+                : {
+                    ...scoreboard,
+                    redTeam: { ...scoreboard.redTeam, ...patch },
+                  }
+            );
+          };
+
+          const updateStats = (patch: Partial<typeof stats>) => {
+            const nextSide = { ...stats, ...patch };
+            if (patch.gold !== undefined && patch.goldDisplay === undefined) {
+              nextSide.goldDisplay = formatGoldShort(patch.gold);
+            }
+            void onUpdate(
+              isBlue
+                ? { ...scoreboard, blue: nextSide }
+                : { ...scoreboard, red: nextSide }
+            );
+          };
+
+          const StatCounter = ({
+            label,
+            value,
+            onDelta,
+          }: {
+            label: string;
+            value: number;
+            onDelta: (next: number) => void;
+          }) => (
+            <div className="flex flex-col items-center rounded-lg border border-white/15 bg-black p-3">
+              <span className="text-sm font-bold uppercase tracking-wider text-[#A1A1AA]">
+                {label}
+              </span>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onDelta(Math.max(0, value - 1))}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-lg font-bold text-white hover:border-white/40 transition"
+                >
+                  -
+                </button>
+                <span className="w-10 text-center font-mono text-2xl font-bold text-white">
+                  {value}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onDelta(value + 1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-lg font-bold text-white hover:border-white/40 transition"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          );
+
+          return (
+            <div
+              key={side}
+              className={`rounded-xl border border-white/15 border-t-2 ${
+                isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
+              } bg-[#0A0A0A] p-5 space-y-4`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
+                <h3 className="text-xl font-bold uppercase tracking-wider text-white">
+                  {isBlue ? "Blue Side Stats" : "Red Side Stats"}
+                </h3>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    Series
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateTeam({ score: Math.max(0, team.score - 1) })
+                    }
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-base font-bold text-white hover:border-white/40 transition"
+                  >
+                    -
+                  </button>
+                  <span className="w-9 text-center font-mono text-xl font-bold text-white">
+                    {team.score}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => updateTeam({ score: team.score + 1 })}
+                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-base font-bold text-white hover:border-white/40 transition"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="cursor-pointer" onClick={focusFieldControl}>
+                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    Team Name
+                  </label>
+                  <input
+                    type="text"
+                    value={team.name}
+                    onChange={(e) => updateTeam({ name: e.target.value })}
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-semibold text-white"
+                  />
+                </div>
+                <ImageUploadInput
+                  label="Team Logo"
+                  value={team.logo}
+                  onChange={(url) => updateTeam({ logo: url })}
+                  category="logo"
+                  onUploaded={onReloadAssets}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCounter
+                  label="Kills"
+                  value={stats.kills}
+                  onDelta={(kills) => updateStats({ kills })}
+                />
+                <StatCounter
+                  label="Turrets"
+                  value={stats.turrets}
+                  onDelta={(turrets) => updateStats({ turrets })}
+                />
+                <StatCounter
+                  label="Turtles"
+                  value={stats.turtles}
+                  onDelta={(turtles) => updateStats({ turtles })}
+                />
+                <StatCounter
+                  label="Lords"
+                  value={stats.lords}
+                  onDelta={(lords) => updateStats({ lords })}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="cursor-pointer" onClick={focusFieldControl}>
+                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    Gold (Exact Number)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    step={100}
+                    value={stats.gold}
+                    onChange={(e) =>
+                      updateStats({
+                        gold: Math.max(0, Number(e.target.value) || 0),
+                      })
+                    }
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                  />
+                </div>
+                <div className="cursor-pointer" onClick={focusFieldControl}>
+                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    Gold Display (e.g. 42.5k)
+                  </label>
+                  <input
+                    type="text"
+                    value={stats.goldDisplay}
+                    onChange={(e) =>
+                      updateStats({ goldDisplay: e.target.value })
+                    }
+                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-lg font-bold text-white"
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Left-Side Banner (Under Minimap) Controls */}
+      <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
+          <div className="flex items-center gap-2.5">
+            <Sparkles className="h-5 w-5 text-white" />
+            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
+              Left-Side Banner (Under Minimap)
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex min-h-[42px] items-center gap-2.5 text-base font-semibold text-[#E4E4E7] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={scoreboard.leftBanner.visible}
+                onChange={(e) =>
+                  void onUpdate({
+                    ...scoreboard,
+                    leftBanner: {
+                      ...scoreboard.leftBanner,
+                      visible: e.target.checked,
+                      position: "under-minimap",
+                    },
+                  })
+                }
+                className="accent-white h-4 w-4"
+              />
+              Visible
+            </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <ImageUploadInput
+            label="Banner Image / Logo"
+            value={scoreboard.leftBanner.imageUrl}
+            onChange={(url) =>
+              void onUpdate({
+                ...scoreboard,
+                leftBanner: { ...scoreboard.leftBanner, imageUrl: url },
+              })
+            }
+            category="banner"
+            onUploaded={onReloadAssets}
+          />
+          <div className="cursor-pointer" onClick={focusFieldControl}>
+            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              Title
+            </label>
+            <input
+              type="text"
+              value={scoreboard.leftBanner.title}
+              onChange={(e) =>
+                void onUpdate({
+                  ...scoreboard,
+                  leftBanner: {
+                    ...scoreboard.leftBanner,
+                    title: e.target.value,
+                  },
+                })
+              }
+              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+            />
+          </div>
+          <div className="cursor-pointer" onClick={focusFieldControl}>
+            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              Subtitle
+            </label>
+            <input
+              type="text"
+              value={scoreboard.leftBanner.subtitle}
+              onChange={(e) =>
+                void onUpdate({
+                  ...scoreboard,
+                  leftBanner: {
+                    ...scoreboard.leftBanner,
+                    subtitle: e.target.value,
+                  },
+                })
+              }
+              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-2.5">
+            <div
+              className="col-span-2 cursor-pointer"
+              onClick={focusFieldControl}
+            >
+              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Sponsor Tag
+              </label>
+              <input
+                type="text"
+                value={scoreboard.leftBanner.sponsor}
+                onChange={(e) =>
+                  void onUpdate({
+                    ...scoreboard,
+                    leftBanner: {
+                      ...scoreboard.leftBanner,
+                      sponsor: e.target.value,
+                    },
+                  })
+                }
+                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+              />
+            </div>
+            <div className="cursor-pointer" onClick={focusFieldControl}>
+              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                Accent
+              </label>
+              <input
+                type="color"
+                value={scoreboard.leftBanner.accentColor}
+                onChange={(e) =>
+                  void onUpdate({
+                    ...scoreboard,
+                    leftBanner: {
+                      ...scoreboard.leftBanner,
+                      accentColor: e.target.value,
+                    },
+                  })
+                }
+                className="h-11 w-full cursor-pointer rounded-lg border border-white/15 bg-black p-1"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Live Player Loadouts (Blue 5 & Red 5) */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0A0A0A] px-5 py-4">
+          <div className="flex items-center gap-2.5">
+            <Users className="h-5 w-5 text-white" />
+            <h3 className="text-xl font-bold uppercase tracking-wider text-white">
+              Live Player Loadouts (Blue 5 &amp; Red 5)
+            </h3>
+          </div>
+          <p className="text-sm font-medium text-[#A1A1AA]">
+            Changes sync automatically to Draft, Post-Draft, Postgame, and MVP
+            overlays.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          {(["blue", "red"] as const).map((side) => {
+            const isBlue = side === "blue";
+            const team = isBlue ? scoreboard.blueTeam : scoreboard.redTeam;
+            const sideStats = isBlue ? scoreboard.blue : scoreboard.red;
+            const players = getNormalizedPlayers(
+              side,
+              sideStats.players,
+              isBlue ? draft.bluePicks : draft.redPicks
+            );
+
+            const updatePlayer = (
+              playerIdx: number,
+              patch: Partial<ScoreboardPlayer>
+            ) => {
+              const nextPlayers = players.map((p, idx) =>
+                idx === playerIdx
+                  ? {
+                      ...p,
+                      ...patch,
+                      items: normalizeSixItems(patch.items ?? p.items),
+                    }
+                  : p
+              );
+              void onUpdate(
+                isBlue
+                  ? {
+                      ...scoreboard,
+                      blue: { ...scoreboard.blue, players: nextPlayers },
+                    }
+                  : {
+                      ...scoreboard,
+                      red: { ...scoreboard.red, players: nextPlayers },
+                    }
+              );
+            };
+
+            return (
+              <div
+                key={side}
+                className={`rounded-xl border border-white/15 border-t-2 ${
+                  isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
+                } bg-[#0A0A0A] p-5 space-y-3.5`}
+              >
+                <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={`rounded-sm px-2.5 py-0.5 text-sm font-bold uppercase tracking-wider text-white ${
+                        isBlue ? "bg-[#3B82F6]" : "bg-[#EF4444]"
+                      }`}
+                    >
+                      {isBlue ? "BLUE" : "RED"}
+                    </span>
+                    <h4 className="truncate text-xl font-bold uppercase tracking-wider text-white">
+                      {team.name}
+                    </h4>
+                  </div>
+                  <span className="rounded-sm border border-white/15 bg-[#111111] px-2.5 py-0.5 text-sm font-bold uppercase text-[#A1A1AA]">
+                    5 Players
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {players.map((player, idx) => {
+                    const takenLanes = players
+                      .filter((_, i) => i !== idx)
+                      .map((p) => p.lane)
+                      .filter((l): l is LaneRole => Boolean(l) && l !== "none");
+                    const matchedHeroImg =
+                      player.heroImg ||
+                      heroes.find(
+                        (h) =>
+                          h.name.toLowerCase() === player.hero.toLowerCase()
+                      )?.img ||
+                      "";
+                    const spellAsset = spells.find(
+                      (s) => s.name === player.spell
+                    );
+                    const spellPreviewUrl = player.spell
+                      ? spellAsset?.img ||
+                        `/assets/Itemandspell/${encodeURIComponent(
+                          player.spell
+                        )}.png`
+                      : "";
+
+                    return (
+                      <div
+                        key={`${side}-player-${idx}`}
+                        className={`rounded-xl border border-white/15 border-l-2 ${
+                          isBlue
+                            ? "border-l-[#3B82F6]"
+                            : "border-l-[#EF4444]"
+                        } bg-black p-3.5 space-y-3`}
+                      >
+                        {/* Row 1: Player Name + Lane */}
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+                          <div
+                            className="flex cursor-pointer items-center gap-2 sm:col-span-8"
+                            onClick={focusFieldControl}
+                          >
+                            <span className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#111111] font-mono text-sm font-bold text-[#A1A1AA]">
+                              P{idx + 1}
+                            </span>
+                            <input
+                              type="text"
+                              value={player.name}
+                              onChange={(e) =>
+                                updatePlayer(idx, { name: e.target.value })
+                              }
+                              placeholder={`Player ${idx + 1}`}
+                              aria-label={`${isBlue ? "Blue" : "Red"} Player ${
+                                idx + 1
+                              } Name`}
+                              className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base font-semibold text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                            />
+                          </div>
+                          <div
+                            className="cursor-pointer sm:col-span-4"
+                            onClick={focusFieldControl}
+                          >
+                            <LaneSelect
+                              value={player.lane}
+                              disabledLanes={takenLanes}
+                              onChange={(lane) => updatePlayer(idx, { lane })}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Row 2: Hero Picker + Battle Spell */}
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                          <div
+                            className="cursor-pointer space-y-1"
+                            onClick={focusFieldControl}
+                          >
+                            <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                              Hero
+                            </label>
+                            <HeroPickerButton
+                              heroes={heroes}
+                              selectedHero={player.hero}
+                              selectedImg={matchedHeroImg}
+                              onSelect={(h) =>
+                                updatePlayer(idx, {
+                                  hero: h.name,
+                                  heroImg: h.img,
+                                })
+                              }
+                              size="sm"
+                              accent={side}
+                            />
+                          </div>
+
+                          <div
+                            className="cursor-pointer space-y-1"
+                            onClick={focusFieldControl}
+                          >
+                            <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                              Battle Spell
+                            </label>
+                            <div className="flex items-center gap-2">
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#111111]">
+                                {spellPreviewUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={spellPreviewUrl}
+                                    alt={player.spell}
+                                    className="h-full w-full object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-sm font-semibold text-neutral-500">
+                                    --
+                                  </span>
+                                )}
+                              </div>
+                              <select
+                                value={player.spell}
+                                onChange={(e) =>
+                                  updatePlayer(idx, { spell: e.target.value })
+                                }
+                                aria-label={`${
+                                  isBlue ? "Blue" : "Red"
+                                } Player ${idx + 1} Battle Spell`}
+                                className="min-h-[44px] min-w-0 flex-1 cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                              >
+                                <option value="">No Spell</option>
+                                {spells.map((s) => (
+                                  <option key={s.name} value={s.name}>
+                                    {s.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Row 3: 6 Item Slots */}
+                        <div className="space-y-1.5">
+                          <span className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                            Items (6 Slots)
+                          </span>
+                          <div className="grid grid-cols-6 gap-2 w-fit">
+                            {player.items.map((itemName, itemIdx) => (
+                              <ItemPickerButton
+                                key={itemIdx}
+                                items={items}
+                                selectedItem={itemName}
+                                slotIndex={itemIdx}
+                                onSelect={(nextItem) => {
+                                  const nextItems = [...player.items];
+                                  nextItems[itemIdx] = nextItem;
+                                  updatePlayer(idx, { items: nextItems });
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

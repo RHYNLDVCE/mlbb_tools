@@ -1,0 +1,41 @@
+import { EventEmitter } from "node:events";
+import type { SSEEventPayload, StateSection } from "@/types/tournament";
+
+const EVENT_NAME = "mlbb:state";
+
+declare global {
+  var __mlbbBus: EventEmitter | undefined;
+}
+
+export function getEventBus(): EventEmitter {
+  if (!globalThis.__mlbbBus) {
+    const emitter = new EventEmitter();
+    emitter.setMaxListeners(100);
+    globalThis.__mlbbBus = emitter;
+  }
+  return globalThis.__mlbbBus;
+}
+
+export function broadcastStateUpdate(
+  section: StateSection,
+  data: unknown,
+  type: "section_update" | "sequence_change" = "section_update"
+): void {
+  const payload: SSEEventPayload = {
+    type,
+    section,
+    data,
+    timestamp: Date.now(),
+  };
+  getEventBus().emit(EVENT_NAME, payload);
+}
+
+export function subscribeToEvents(
+  listener: (payload: SSEEventPayload) => void
+): () => void {
+  const bus = getEventBus();
+  bus.on(EVENT_NAME, listener);
+  return () => {
+    bus.off(EVENT_NAME, listener);
+  };
+}
