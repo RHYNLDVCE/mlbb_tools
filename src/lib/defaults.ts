@@ -95,7 +95,11 @@ export function resolvePlayerPhotoOrTeamLogo(
  */
 export function sanitizeWatermarkedUrlsDeep<T>(value: T): T {
   if (typeof value === "string") {
-    return sanitizeOverlayAssetUrl(value) as T;
+    const lower = value.toLowerCase();
+    if (WATERMARKED_ASSET_PATTERNS.some((pattern) => lower.includes(pattern))) {
+      return "" as T;
+    }
+    return value;
   }
   if (Array.isArray(value)) {
     return value.map((item) => sanitizeWatermarkedUrlsDeep(item)) as T;

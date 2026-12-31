@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { Clock, Pause, Play, RotateCcw } from "lucide-react";
-import type { UpcomingState } from "@/types/tournament";
+import type { ImportedTeam, RosterState, UpcomingState } from "@/types/tournament";
+import { getServerNow } from "@/hooks/useRealtimeState";
 import {
   focusFieldControl,
   ImageUploadInput,
@@ -12,6 +13,7 @@ import { computeLiveTimerSeconds, formatSecondsMMSS } from "./types";
 
 interface UpcomingControllerProps {
   upcoming: UpcomingState;
+  roster?: RosterState;
   onUpdate: (next: UpcomingState) => Promise<unknown>;
   onReset: () => Promise<unknown>;
   onReloadAssets: () => void;
@@ -28,11 +30,19 @@ const TIMER_PRESETS = [
 
 export function UpcomingController({
   upcoming,
+  roster,
   onUpdate,
   onReset,
   onReloadAssets,
 }: UpcomingControllerProps) {
   const [liveSec, setLiveSec] = useState(upcoming.timer.seconds);
+  const importedTeams = roster?.teams ?? [];
+  const nameDisplay = roster?.nameDisplay ?? "ign";
+
+  const getTeamTag = (t: ImportedTeam): string =>
+    t.tag?.trim() ||
+    t.name.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4) ||
+    "TEAM";
 
   useEffect(() => {
     const tick = () => {
@@ -57,12 +67,17 @@ export function UpcomingController({
         },
       });
     } else {
+      const startSec =
+        upcoming.timer.seconds > 0
+          ? upcoming.timer.seconds
+          : upcoming.timer.duration || 300;
       void onUpdate({
         ...upcoming,
         timer: {
           ...upcoming.timer,
+          seconds: startSec,
           running: true,
-          updatedAt: Date.now(),
+          updatedAt: getServerNow(),
         },
       });
     }
@@ -299,6 +314,51 @@ export function UpcomingController({
               <h3 className="text-xl font-bold uppercase tracking-wider text-white">
                 {isT1 ? "Team 1 (Left / Blue)" : "Team 2 (Right / Red)"}
               </h3>
+
+              {importedTeams.length > 0 && (
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                    Select from Imported Teams (ZIP/CSV)
+                  </label>
+                  <select
+                    value={
+                      importedTeams.find(
+                        (t) =>
+                          t.name.trim().toLowerCase() ===
+                          team.name.trim().toLowerCase()
+                      )?.id ?? ""
+                    }
+                    onChange={(e) => {
+                      const selected = importedTeams.find(
+                        (t) => t.id === e.target.value
+                      );
+                      if (!selected) return;
+                      const lineup = selected.players
+                        .slice(0, 5)
+                        .map((p) =>
+                          nameDisplay === "fullName"
+                            ? p.fullName || p.ign
+                            : p.ign || p.fullName
+                        );
+                      updateTeam({
+                        name: selected.name,
+                        shortName: getTeamTag(selected),
+                        logo: selected.logoUrl || "",
+                        ...(lineup.length > 0 ? { roster: lineup } : {}),
+                      });
+                    }}
+                    className="min-h-[44px] w-full cursor-pointer rounded-lg border border-white/25 bg-black px-3.5 py-2 text-base font-semibold text-white focus:border-white/60 focus:outline-none"
+                  >
+                    <option value="">-- Choose Imported Team --</option>
+                    {importedTeams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                        {t.tag ? ` [${t.tag}]` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="grid grid-cols-3 gap-3">
                 <div

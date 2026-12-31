@@ -12,7 +12,11 @@ import {
   Rows,
   Trash2,
 } from "lucide-react";
-import type { ScheduleItem, ScheduleState } from "@/types/tournament";
+import type {
+  RosterState,
+  ScheduleItem,
+  ScheduleState,
+} from "@/types/tournament";
 import {
   focusFieldControl,
   ImageUploadInput,
@@ -21,6 +25,7 @@ import {
 
 interface ScheduleControllerProps {
   schedule: ScheduleState;
+  roster?: RosterState;
   onUpdate: (next: ScheduleState) => Promise<unknown>;
   onReset: () => Promise<unknown>;
   onReloadAssets: () => void;
@@ -28,10 +33,12 @@ interface ScheduleControllerProps {
 
 export function ScheduleController({
   schedule,
+  roster,
   onUpdate,
   onReset,
   onReloadAssets,
 }: ScheduleControllerProps) {
+  const importedTeams = roster?.teams ?? [];
   const handleAddMatch = () => {
     const newItem: ScheduleItem = {
       id: `match-${Date.now()}`,
@@ -266,6 +273,37 @@ export function ScheduleController({
             <div className="grid grid-cols-1 gap-4 md:grid-cols-11 items-center">
               {/* Team 1 */}
               <div className="md:col-span-5 space-y-2.5">
+                {importedTeams.length > 0 && (
+                  <select
+                    aria-label={`Match ${idx + 1} Select Team 1 from Imported Teams`}
+                    value={
+                      importedTeams.find(
+                        (t) =>
+                          t.name.trim().toLowerCase() ===
+                          item.team1.trim().toLowerCase()
+                      )?.id ?? ""
+                    }
+                    onChange={(e) => {
+                      const selected = importedTeams.find(
+                        (t) => t.id === e.target.value
+                      );
+                      if (!selected) return;
+                      updateItem(item.id, {
+                        team1: selected.name,
+                        logo1: selected.logoUrl || "",
+                      });
+                    }}
+                    className="min-h-[40px] w-full cursor-pointer rounded-lg border border-white/20 border-l-2 border-l-[#3B82F6] bg-[#111111] px-3 py-1.5 text-sm font-semibold text-white focus:border-white/50 focus:outline-none"
+                  >
+                    <option value="">-- Select Imported Team 1 --</option>
+                    {importedTeams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                        {t.tag ? ` [${t.tag}]` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <div className="flex items-center gap-2.5">
                   <input
                     type="text"
@@ -300,6 +338,37 @@ export function ScheduleController({
 
               {/* Team 2 */}
               <div className="md:col-span-5 space-y-2.5">
+                {importedTeams.length > 0 && (
+                  <select
+                    aria-label={`Match ${idx + 1} Select Team 2 from Imported Teams`}
+                    value={
+                      importedTeams.find(
+                        (t) =>
+                          t.name.trim().toLowerCase() ===
+                          item.team2.trim().toLowerCase()
+                      )?.id ?? ""
+                    }
+                    onChange={(e) => {
+                      const selected = importedTeams.find(
+                        (t) => t.id === e.target.value
+                      );
+                      if (!selected) return;
+                      updateItem(item.id, {
+                        team2: selected.name,
+                        logo2: selected.logoUrl || "",
+                      });
+                    }}
+                    className="min-h-[40px] w-full cursor-pointer rounded-lg border border-white/20 border-r-2 border-r-[#EF4444] bg-[#111111] px-3 py-1.5 text-sm font-semibold text-white focus:border-white/50 focus:outline-none"
+                  >
+                    <option value="">-- Select Imported Team 2 --</option>
+                    {importedTeams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                        {t.tag ? ` [${t.tag}]` : ""}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <div className="flex items-center gap-2.5">
                   <input
                     type="text"

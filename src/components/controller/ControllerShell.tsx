@@ -442,6 +442,7 @@ export function ControllerShell() {
           {activeTab === "upcoming" && (
             <UpcomingController
               upcoming={state.upcoming}
+              roster={state.roster}
               onUpdate={(next) => updateSection("upcoming", next)}
               onReset={() => resetSection("upcoming")}
               onReloadAssets={reloadAssets}
@@ -451,6 +452,7 @@ export function ControllerShell() {
           {activeTab === "schedule" && (
             <ScheduleController
               schedule={state.schedule}
+              roster={state.roster}
               onUpdate={(next) => updateSection("schedule", next)}
               onReset={() => resetSection("schedule")}
               onReloadAssets={reloadAssets}
