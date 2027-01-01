@@ -19,7 +19,13 @@ import {
   Users,
   X,
 } from "lucide-react";
-import type { PhaseType, RosterState } from "@/types/tournament";
+import type {
+  ImportedPlayer,
+  ImportedTeam,
+  LaneRole,
+  PhaseType,
+  RosterState,
+} from "@/types/tournament";
 
 interface RosterImportControllerProps {
   roster: RosterState;
@@ -57,6 +63,38 @@ interface FeedbackBanner {
 }
 
 const DEFAULT_TEAM_LOGO = "";
+const SLOT_DEFAULT_LANES: readonly LaneRole[] = [
+  "exp",
+  "junggle",
+  "mid",
+  "gold",
+  "roam",
+];
+const LANE_SHORT_LABELS: Record<LaneRole, string> = {
+  exp: "EXP",
+  junggle: "JGL",
+  mid: "MID",
+  gold: "GOLD",
+  roam: "ROAM",
+  none: "FLEX",
+};
+
+function getTeamSlotLanes(team: ImportedTeam | null): LaneRole[] {
+  if (!team) return [];
+  return team.players.slice(0, 5).map((p, idx) =>
+    p.lane && p.lane !== "none" ? p.lane : SLOT_DEFAULT_LANES[idx] ?? "none"
+  );
+}
+
+function getTeamFlexPlayers(team: ImportedTeam): ImportedPlayer[] {
+  return team.players.filter(
+    (p, idx) =>
+      idx >= 5 ||
+      p.playerType === "Sub" ||
+      p.lane === "none" ||
+      p.role.trim().toLowerCase().includes("flex")
+  );
+}
 
 interface FileWithRelPath {
   file: File;
@@ -183,6 +221,8 @@ export function RosterImportController({
   const [redTeamId, setRedTeamId] = useState<string | null>(
     roster.selectedRedTeamId
   );
+  const [bluePlayerIds, setBluePlayerIds] = useState<string[]>([]);
+  const [redPlayerIds, setRedPlayerIds] = useState<string[]>([]);
   const [nameDisplay, setNameDisplay] = useState<"ign" | "fullName">(
     roster.nameDisplay ?? "ign"
   );
@@ -220,6 +260,35 @@ export function RosterImportController({
     () => roster.teams.find((t) => t.id === redTeamId) ?? null,
     [roster.teams, redTeamId]
   );
+
+  // Sync default 5 starter IDs whenever selected Blue/Red team changes
+  useEffect(() => {
+    if (!blueTeam) {
+      setBluePlayerIds([]);
+      return;
+    }
+    const validIds = new Set(blueTeam.players.map((p) => p.id));
+    setBluePlayerIds((prev) => {
+      if (prev.length > 0 && prev.every((id) => validIds.has(id))) {
+        return prev;
+      }
+      return blueTeam.players.slice(0, 5).map((p) => p.id);
+    });
+  }, [blueTeam]);
+
+  useEffect(() => {
+    if (!redTeam) {
+      setRedPlayerIds([]);
+      return;
+    }
+    const validIds = new Set(redTeam.players.map((p) => p.id));
+    setRedPlayerIds((prev) => {
+      if (prev.length > 0 && prev.every((id) => validIds.has(id))) {
+        return prev;
+      }
+      return redTeam.players.slice(0, 5).map((p) => p.id);
+    });
+  }, [redTeam]);
 
   const totalPlayers = useMemo(
     () => roster.teams.reduce((sum, team) => sum + team.players.length, 0),
@@ -635,6 +704,10 @@ export function RosterImportController({
           action: "apply-match",
           blueTeamId,
           redTeamId,
+          bluePlayerIds: blueTeam ? bluePlayerIds : undefined,
+          redPlayerIds: redTeam ? redPlayerIds : undefined,
+          blueLanes: blueTeam ? getTeamSlotLanes(blueTeam) : undefined,
+          redLanes: redTeam ? getTeamSlotLanes(redTeam) : undefined,
           nameDisplay,
           resetGame: true,
         }),
@@ -728,9 +801,16 @@ export function RosterImportController({
     const isBlue = side === "blue";
     const selectedTeam = isBlue ? blueTeam : redTeam;
     const selectedTeamId = isBlue ? blueTeamId : redTeamId;
+    const selectedIds = isBlue ? bluePlayerIds : redPlayerIds;
+    const setSelectedIds = isBlue ? setBluePlayerIds : setRedPlayerIds;
     const startersReady = selectedTeam
       ? Math.min(5, selectedTeam.players.length)
       : 0;
+    const flexPlayers = selectedTeam ? getTeamFlexPlayers(selectedTeam) : [];
+    const slotLanes = getTeamSlotLanes(selectedTeam);
+
+    const displayPlayerName = (p: ImportedPlayer) =>
+      nameDisplay === "fullName" ? p.fullName || p.ign : p.ign || p.fullName;
 
     return (
       <div
@@ -783,35 +863,136 @@ export function RosterImportController({
           </select>
         </div>
 
-        {/* Selected Team Summary (No Player List) */}
+        {/* Selected Team Summary + 5-Player Lineup with Flex/Sub Swap */}
         {selectedTeam ? (
-          <div className="flex items-center gap-3.5 rounded-lg border border-white/10 bg-black p-3.5">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#0A0A0A]">
-              {selectedTeam.logoUrl ? (
-                <img
-                  src={selectedTeam.logoUrl}
-                  alt={selectedTeam.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <Shield className="h-5 w-5 text-white/35" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-lg font-black text-white">
-                  {selectedTeam.name}
-                </span>
-                <span className="rounded-sm border border-white/15 bg-[#111111] px-2 py-0.5 text-sm font-bold text-[#E4E4E7]">
-                  [{selectedTeam.tag}]
-                </span>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3.5 rounded-lg border border-white/10 bg-black p-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#0A0A0A]">
+                {selectedTeam.logoUrl ? (
+                  <img
+                    src={selectedTeam.logoUrl}
+                    alt={selectedTeam.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Shield className="h-5 w-5 text-white/35" />
+                )}
               </div>
-              <p className="text-sm font-semibold text-[#A1A1AA]">
-                {startersReady} starters ready
-                {selectedTeam.players.length > 5
-                  ? ` • ${selectedTeam.players.length} total players imported`
-                  : " • roster auto-loaded"}
-              </p>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="truncate text-lg font-black text-white">
+                    {selectedTeam.name}
+                  </span>
+                  <span className="rounded-sm border border-white/15 bg-[#111111] px-2 py-0.5 text-sm font-bold text-[#E4E4E7]">
+                    [{selectedTeam.tag}]
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-[#A1A1AA]">
+                  {startersReady} starters ready
+                  {flexPlayers.length > 0
+                    ? ` • ${flexPlayers.length} Flex/Sub available`
+                    : " • roster auto-loaded"}
+                </p>
+              </div>
+            </div>
+
+            {/* 5 Starting Lineup Slots (Role stays locked even when swapping in a Flex player) */}
+            <div className="space-y-1.5 rounded-lg border border-white/10 bg-black p-3">
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
+                <span>Starting 5 Lineup</span>
+                {flexPlayers.length > 0 && (
+                  <span className="text-amber-300">
+                    Swap Flex (keeps role)
+                  </span>
+                )}
+              </div>
+
+              {selectedTeam.players.slice(0, 5).map((defaultStarter, idx) => {
+                const slotLane = slotLanes[idx] ?? "none";
+                const currentId = selectedIds[idx] ?? defaultStarter.id;
+                const isSwappedToFlex = currentId !== defaultStarter.id;
+
+                // Dropdown options: default starter + Flex/Sub players only
+                const dropdownOptions: ImportedPlayer[] = [defaultStarter];
+                for (const fp of flexPlayers) {
+                  if (fp.id !== defaultStarter.id) {
+                    dropdownOptions.push(fp);
+                  }
+                }
+
+                const usedInOtherSlot = new Set(
+                  selectedIds.filter((_, i) => i !== idx)
+                );
+
+                return (
+                  <div
+                    key={defaultStarter.id}
+                    className="flex items-center gap-2 rounded-md border border-white/10 bg-[#0A0A0A] px-2.5 py-1.5"
+                  >
+                    <span
+                      className={`inline-flex w-14 shrink-0 items-center justify-center rounded px-1.5 py-0.5 font-mono text-xs font-black uppercase ${
+                        isBlue
+                          ? "bg-[#3B82F6]/20 text-[#93C5FD]"
+                          : "bg-[#EF4444]/20 text-[#FCA5A5]"
+                      }`}
+                    >
+                      {LANE_SHORT_LABELS[slotLane]}
+                    </span>
+
+                    {dropdownOptions.length > 1 ? (
+                      <select
+                        aria-label={`${isBlue ? "Blue" : "Red"} ${LANE_SHORT_LABELS[slotLane]} Player`}
+                        value={currentId}
+                        onChange={(e) => {
+                          const nextPlayerId = e.target.value;
+                          setSelectedIds((prev) => {
+                            const base =
+                              prev.length === startersReady
+                                ? [...prev]
+                                : selectedTeam.players
+                                    .slice(0, 5)
+                                    .map((p) => p.id);
+                            // If this Flex player was already assigned to another slot, restore that other slot to its default starter
+                            const prevSlot = base.findIndex(
+                              (id, i) => i !== idx && id === nextPlayerId
+                            );
+                            if (prevSlot >= 0) {
+                              base[prevSlot] =
+                                selectedTeam.players[prevSlot]?.id ??
+                                base[prevSlot];
+                            }
+                            base[idx] = nextPlayerId;
+                            return base;
+                          });
+                        }}
+                        className={`min-h-[36px] min-w-0 flex-1 cursor-pointer rounded border bg-black px-2.5 py-1 text-sm font-bold focus:outline-none ${
+                          isSwappedToFlex
+                            ? "border-amber-400/60 text-amber-200"
+                            : "border-white/15 text-white focus:border-white/45"
+                        }`}
+                      >
+                        {dropdownOptions.map((opt) => {
+                          const isDefault = opt.id === defaultStarter.id;
+                          const label = isDefault
+                            ? displayPlayerName(opt)
+                            : `${displayPlayerName(opt)} (Flex)`;
+                          const inUse =
+                            !isDefault && usedInOtherSlot.has(opt.id);
+                          return (
+                            <option key={opt.id} value={opt.id}>
+                              {inUse ? `${label} — swap here` : label}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    ) : (
+                      <span className="min-w-0 flex-1 truncate text-sm font-bold text-white">
+                        {displayPlayerName(defaultStarter)}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         ) : (

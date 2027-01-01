@@ -3,6 +3,7 @@ import { getSectionState, setSectionState } from "@/lib/db";
 import {
   createEmptyBans,
   createEmptyItems,
+  DEFAULT_LANES,
   getDefaultSectionState,
 } from "@/lib/defaults";
 import { broadcastStateUpdate } from "@/lib/eventBus";
@@ -10,6 +11,7 @@ import type {
   DraftState,
   ImportedPlayer,
   ImportedTeam,
+  LaneRole,
   MvpState,
   PostDraftState,
   PostGameState,
@@ -31,6 +33,8 @@ interface ApplyRosterBody {
   redTeamId?: string | null;
   bluePlayerIds?: string[];
   redPlayerIds?: string[];
+  blueLanes?: LaneRole[];
+  redLanes?: LaneRole[];
   nameDisplay?: "ign" | "fullName";
   includeAll?: boolean;
   resetGame?: boolean;
@@ -192,6 +196,17 @@ export async function POST(request: NextRequest) {
       : [];
     const resetGame = body.resetGame !== false;
 
+    const resolveSlotLane = (
+      sideLanes: LaneRole[] | undefined,
+      player: ImportedPlayer,
+      idx: number
+    ): LaneRole => {
+      const explicit = sideLanes?.[idx];
+      if (explicit && explicit !== "none") return explicit;
+      if (player.lane && player.lane !== "none") return player.lane;
+      return DEFAULT_LANES[idx] ?? "none";
+    };
+
     // 1. Update draft
     const currentDraft = getSectionState("draft");
     const updatedDraft: DraftState = {
@@ -232,7 +247,7 @@ export async function POST(request: NextRequest) {
           ...(p
             ? {
                 name: formatPlayerName(p, nameDisplay),
-                lane: p.lane,
+                lane: resolveSlotLane(body.blueLanes, p, idx),
                 photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
@@ -246,7 +261,7 @@ export async function POST(request: NextRequest) {
           ...(p
             ? {
                 name: formatPlayerName(p, nameDisplay),
-                lane: p.lane,
+                lane: resolveSlotLane(body.redLanes, p, idx),
                 photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
@@ -289,7 +304,7 @@ export async function POST(request: NextRequest) {
           ...(p
             ? {
                 name: formatPlayerName(p, nameDisplay),
-                lane: p.lane,
+                lane: resolveSlotLane(body.blueLanes, p, idx),
                 photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
@@ -303,7 +318,7 @@ export async function POST(request: NextRequest) {
           ...(p
             ? {
                 name: formatPlayerName(p, nameDisplay),
-                lane: p.lane,
+                lane: resolveSlotLane(body.redLanes, p, idx),
                 photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
@@ -358,7 +373,7 @@ export async function POST(request: NextRequest) {
             ...(p
               ? {
                   name: formatPlayerName(p, nameDisplay),
-                  lane: p.lane,
+                  lane: resolveSlotLane(body.blueLanes, p, idx),
                   photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
                 }
               : {}),
@@ -391,7 +406,7 @@ export async function POST(request: NextRequest) {
             ...(p
               ? {
                   name: formatPlayerName(p, nameDisplay),
-                  lane: p.lane,
+                  lane: resolveSlotLane(body.redLanes, p, idx),
                   photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
                 }
               : {}),
@@ -447,7 +462,7 @@ export async function POST(request: NextRequest) {
             ...(p
               ? {
                   name: formatPlayerName(p, nameDisplay),
-                  lane: p.lane,
+                  lane: resolveSlotLane(body.blueLanes, p, idx),
                   photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
                 }
               : {}),
@@ -499,7 +514,7 @@ export async function POST(request: NextRequest) {
             ...(p
               ? {
                   name: formatPlayerName(p, nameDisplay),
-                  lane: p.lane,
+                  lane: resolveSlotLane(body.redLanes, p, idx),
                   photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
                 }
               : {}),

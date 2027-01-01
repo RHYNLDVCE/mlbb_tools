@@ -82,6 +82,10 @@ export function DraftController({
   const [liveTimer, setLiveTimer] = useState(draft.timer);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [forcing, setForcing] = useState(false);
+  const [swapSelection, setSwapSelection] = useState<{
+    side: "blue" | "red";
+    idx: number;
+  } | null>(null);
   const slotButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -105,6 +109,64 @@ export function DraftController({
 
   const currentPhaseDef = DRAFT_PHASES[draft.currentPhase] ?? DRAFT_PHASES[0];
   const isFinalPhase = draft.currentPhase >= DRAFT_PHASES.length - 1;
+  const isAdjusting = currentPhaseDef.action === "adjustment";
+
+  // Clear pending player swap selection when leaving adjustment phase
+  useEffect(() => {
+    if (!isAdjusting && swapSelection) {
+      setSwapSelection(null);
+    }
+  }, [isAdjusting, swapSelection]);
+
+  const handleSwapPlayerSlot = (side: "blue" | "red", idx: number) => {
+    if (!swapSelection || swapSelection.side !== side) {
+      setSwapSelection({ side, idx });
+      return;
+    }
+    if (swapSelection.idx === idx) {
+      setSwapSelection(null);
+      return;
+    }
+
+    const fromIdx = swapSelection.idx;
+    const toIdx = idx;
+    const list = side === "blue" ? draft.bluePicks : draft.redPicks;
+    const a = list[fromIdx];
+    const b = list[toIdx];
+    if (!a || !b) {
+      setSwapSelection(null);
+      return;
+    }
+
+    // Swap player identity (name, lane, photo, spell) onto each other's selected hero slot
+    const nextPicks = list.map((slot, i) => {
+      if (i === fromIdx) {
+        return {
+          ...slot,
+          name: b.name,
+          lane: b.lane,
+          photo: b.photo,
+          spell: b.spell,
+        };
+      }
+      if (i === toIdx) {
+        return {
+          ...slot,
+          name: a.name,
+          lane: a.lane,
+          photo: a.photo,
+          spell: a.spell,
+        };
+      }
+      return slot;
+    });
+
+    setSwapSelection(null);
+    void onUpdate({
+      ...draft,
+      ...(side === "blue" ? { bluePicks: nextPicks } : { redPicks: nextPicks }),
+    });
+  };
   const heroes = assets?.heroes ?? [];
   const spells = assets?.spells ?? [];
   const usedHeroes = [
@@ -896,13 +958,21 @@ export function DraftController({
                   <span className="text-sm font-bold uppercase tracking-wider text-[#A1A1AA]">
                     5 Picks &amp; Roster
                   </span>
-                  {currentPhaseDef.action === "pick" &&
+                  {isAdjusting ? (
+                    <span className="rounded bg-amber-500/20 border border-amber-400/50 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-200">
+                      {swapSelection?.side === side
+                        ? `Select 2nd player to swap with P${swapSelection.idx + 1}`
+                        : "Adjustment: Click Swap on 2 players"}
+                    </span>
+                  ) : (
+                    currentPhaseDef.action === "pick" &&
                     currentPhaseDef.side === side && (
                       <span className="text-sm font-bold uppercase tracking-wider text-[#D96B74]">
                         Active Pick:{" "}
                         {currentPhaseDef.slots.map((s) => `#${s + 1}`).join(" & ")}
                       </span>
-                    )}
+                    )
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   {picks.map((pick, idx) => {
@@ -925,20 +995,29 @@ export function DraftController({
                         )}.png`
                       : "";
 
+                    const isSwapSelected =
+                      swapSelection?.side === side && swapSelection.idx === idx;
+                    const isSwapTarget =
+                      swapSelection?.side === side && swapSelection.idx !== idx;
+
                     return (
                       <div
                         key={idx}
                         className={`flex items-center gap-1.5 rounded-lg border p-1.5 transition ${
-                          isTargetedPick
-                            ? activePickRowClass
-                            : "border-white/15 bg-black"
+                          isSwapSelected
+                            ? "border-amber-400 bg-amber-500/15 ring-1 ring-amber-400/60"
+                            : isTargetedPick
+                              ? activePickRowClass
+                              : "border-white/15 bg-black"
                         }`}
                       >
                         <span
                           className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-sm font-black ${
-                            isTargetedPick
-                              ? "bg-[#C24A54] text-[#DCE0E6]"
-                              : "bg-[#111111] text-[#A1A1AA]"
+                            isSwapSelected
+                              ? "bg-amber-400 text-black"
+                              : isTargetedPick
+                                ? "bg-[#C24A54] text-[#DCE0E6]"
+                                : "bg-[#111111] text-[#A1A1AA]"
                           }`}
                           title={
                             isTargetedPick
@@ -948,6 +1027,34 @@ export function DraftController({
                         >
                           {idx + 1}
                         </span>
+
+                        {isAdjusting && (
+                          <button
+                            type="button"
+                            onClick={() => handleSwapPlayerSlot(side, idx)}
+                            title={
+                              isSwapSelected
+                                ? "Cancel swap"
+                                : isSwapTarget
+                                  ? `Swap this player with P${(swapSelection?.idx ?? 0) + 1}`
+                                  : "Select this player to swap onto another hero"
+                            }
+                            className={`inline-flex h-10 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-black uppercase tracking-wider transition ${
+                              isSwapSelected
+                                ? "border-amber-300 bg-amber-400 text-black"
+                                : isSwapTarget
+                                  ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/35"
+                                  : "border-white/25 bg-[#111111] text-white hover:border-white/60 hover:bg-white/10"
+                            }`}
+                          >
+                            <ArrowLeftRight className="h-3.5 w-3.5" />
+                            {isSwapSelected
+                              ? "Cancel"
+                              : isSwapTarget
+                                ? "Swap Here"
+                                : "Swap"}
+                          </button>
+                        )}
 
                         <div className="min-w-0 flex-1">
                           <HeroPickerButton

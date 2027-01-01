@@ -5,15 +5,18 @@ import { OverlayViewport } from "@/components/overlays/OverlayViewport";
 import { getServerNow, useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_DRAFT_STATE,
+  resolvePlayerPhotoOrTeamLogo,
   sanitizeOverlayAssetUrl,
 } from "@/lib/defaults";
 import {
   DRAFT_PHASES,
+  type DraftPhaseDefinition,
   type DraftState,
   type HeroSlot,
   type LaneRole,
   type PlayerDraftSlot,
   type Side,
+  type TeamInfo,
 } from "@/types/tournament";
 
 export interface DraftOverlayProps {
@@ -182,17 +185,10 @@ function BanCard({
         </div>
       )}
 
-      {/* Diagonal ban slash & hero label when filled */}
+      {/* Hero label when filled (no cross/slash line) */}
       {slot.hero && (
         <>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/20" />
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(135deg, transparent 47%, rgba(239,68,68,0.9) 48.5%, rgba(239,68,68,0.9) 51.5%, transparent 53%)",
-            }}
-          />
           <div className="absolute inset-x-0 bottom-0 px-1 py-0.5 bg-black/90 border-t border-white/20 text-center">
             <span className="block truncate text-[9px] font-bold uppercase tracking-wider text-white">
               {slot.hero}
@@ -233,16 +229,19 @@ function PickCard({
   index,
   side,
   isActive,
+  teamLogo,
 }: {
   slot: PlayerDraftSlot;
   index: number;
   side: Side;
   isActive: boolean;
+  teamLogo?: string;
 }) {
   const isBlue = side === "blue";
   const heroImg = getHeroImgSrc(slot.hero, slot.heroImg);
   const laneIcon = getLaneIconSrc(slot.lane);
   const spellIcon = getSpellIconSrc(slot.spell);
+  const prePickVisual = resolvePlayerPhotoOrTeamLogo(slot.photo, teamLogo);
 
   return (
     <div className="relative w-[145px] h-[275px] flex flex-col overflow-hidden border-r last:border-r-0 border-white/15 bg-[#09090B]">
@@ -257,13 +256,25 @@ function PickCard({
           }}
         />
 
-        {/* Picked Hero Splash */}
+        {/* Picked Hero Splash, or Player Photo / Team Logo before pick */}
         {heroImg ? (
           <SafeImage
             src={heroImg}
             alt={slot.hero}
             className="relative z-10 w-full h-full object-cover object-top transition-all duration-500"
           />
+        ) : prePickVisual.src ? (
+          <div className="relative z-10 w-full h-full flex items-center justify-center">
+            <SafeImage
+              src={prePickVisual.src}
+              alt={slot.name || `Player ${index + 1}`}
+              className={
+                prePickVisual.isTeamLogo
+                  ? "w-[88px] h-[88px] object-contain opacity-80 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+                  : "w-full h-full object-cover object-top opacity-90"
+              }
+            />
+          </div>
         ) : (
           <div className="relative z-10 w-full h-full flex flex-col items-center justify-center">
             <span className="font-display font-bold text-[48px] leading-none text-white/15">
@@ -370,6 +381,29 @@ function PickCard({
   );
 }
 
+function getDraftTeamNameClass(name?: string): string {
+  const len = (name ?? "").trim().length;
+  if (len > 18) return "text-[18px] leading-[1.08] tracking-wide";
+  if (len > 11) return "text-[22px] leading-[1.08] tracking-wide";
+  return "text-[28px] leading-none tracking-wider";
+}
+
+function formatTeamPhaseLabel(
+  phase: DraftPhaseDefinition,
+  blueTeam: TeamInfo,
+  redTeam: TeamInfo
+): string {
+  if (phase.action === "adjustment" || phase.side === "both") {
+    return phase.label;
+  }
+  const team = phase.side === "blue" ? blueTeam : redTeam;
+  const fallback = phase.side === "blue" ? "BLUE" : "RED";
+  const shortLabel = (team.shortName || team.name || fallback)
+    .trim()
+    .toUpperCase();
+  return phase.label.replace(/^(BLUE|RED)\b/i, shortLabel);
+}
+
 export function DraftOverlay({ data }: DraftOverlayProps) {
   const { state } = useRealtimeState({ enabled: !data });
   const draft = data ?? state?.draft ?? DEFAULT_DRAFT_STATE;
@@ -399,9 +433,11 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
     return () => clearInterval(interval);
   }, [draft.timer, draft.timerRunning, draft.timerUpdatedAt]);
 
-  // Optional hero voice line playback when a new hero is picked
+  // Optional hero voice line playback when a new hero is banned or picked
   useEffect(() => {
     const currentHeroes = [
+      ...draft.blueBans.map((b) => b.hero),
+      ...draft.redBans.map((b) => b.hero),
       ...draft.bluePicks.map((p) => p.hero),
       ...draft.redPicks.map((p) => p.hero),
     ];
@@ -424,7 +460,13 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
     }
 
     prevHeroesRef.current = currentHeroes;
-  }, [draft.bluePicks, draft.redPicks, draft.playVoiceLines]);
+  }, [
+    draft.blueBans,
+    draft.redBans,
+    draft.bluePicks,
+    draft.redPicks,
+    draft.playVoiceLines,
+  ]);
 
   const phase = useMemo(() => {
     const clamped = Math.max(
@@ -446,6 +488,11 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
   const isPhaseBlue = phase.side === "blue";
   const isPhaseRed = phase.side === "red";
   const isAdjustment = phase.action === "adjustment";
+  const activePhaseDisplayLabel = formatTeamPhaseLabel(
+    phase,
+    draft.blueTeam,
+    draft.redTeam
+  );
 
   const blueBans = draft.blueBans.slice(0, 5);
   const redBans = draft.redBans.slice(0, 5);
@@ -474,7 +521,11 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
                   BLUE SIDE
                 </span>
               </div>
-              <h2 className="truncate font-display font-bold text-[38px] leading-none tracking-wider uppercase text-white mt-0.5">
+              <h2
+                className={`line-clamp-2 font-display font-bold uppercase text-white mt-0.5 ${getDraftTeamNameClass(
+                  draft.blueTeam.name
+                )}`}
+              >
                 {draft.blueTeam.name}
               </h2>
             </div>
@@ -554,7 +605,11 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
                 </span>
                 <span className="w-[3px] h-3 bg-[#EF4444] shrink-0" />
               </div>
-              <h2 className="truncate font-display font-bold text-[38px] leading-none tracking-wider uppercase text-white mt-0.5">
+              <h2
+                className={`line-clamp-2 font-display font-bold uppercase text-white mt-0.5 ${getDraftTeamNameClass(
+                  draft.redTeam.name
+                )}`}
+              >
                 {draft.redTeam.name}
               </h2>
             </div>
@@ -571,6 +626,7 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
                 slot={slot}
                 index={idx}
                 side="blue"
+                teamLogo={draft.blueTeam.logo}
                 isActive={
                   phase.side === "blue" &&
                   phase.action === "pick" &&
@@ -685,8 +741,8 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
                 <div className="text-[9px] font-extrabold tracking-[0.26em] uppercase text-white/60 leading-none">
                   {phaseGroup.label} • STEP {phase.index + 1} OF {DRAFT_PHASES.length}
                 </div>
-                <div className="mt-1 font-display font-bold text-[30px] leading-none tracking-[0.14em] uppercase text-white">
-                  {phase.label}
+                <div className="mt-1 truncate font-display font-bold text-[28px] leading-none tracking-[0.12em] uppercase text-white">
+                  {activePhaseDisplayLabel}
                 </div>
               </div>
 
@@ -753,6 +809,7 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
                 slot={slot}
                 index={idx}
                 side="red"
+                teamLogo={draft.redTeam.logo}
                 isActive={
                   phase.side === "red" &&
                   phase.action === "pick" &&

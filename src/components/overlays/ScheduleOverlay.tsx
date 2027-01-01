@@ -62,6 +62,13 @@ function SafeImg({
   );
 }
 
+function getScheduleTeamNameClass(name?: string): string {
+  const len = (name ?? "").trim().length;
+  if (len > 18) return "text-[13px] leading-tight tracking-wide";
+  if (len > 11) return "text-[15px] leading-tight tracking-wide";
+  return "text-[18px] leading-tight tracking-wider";
+}
+
 function ScheduleCard({ item }: { item: ScheduleItem }) {
   const isLive = item.status === "live";
   const isFinished = item.status === "finished";
@@ -104,15 +111,15 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
       {/* 150px Match Body */}
       <div className="grid h-[150px] grid-cols-[1fr_116px_1fr] items-center px-5">
         {/* Team 1 */}
-        <div className="flex min-w-0 flex-col items-center justify-center gap-2">
-          <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden border border-white/25 bg-[#121212] p-1.5">
+        <div className="flex min-w-0 flex-col items-center justify-center gap-1.5 px-1">
+          <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden border border-white/25 bg-[#121212] p-1.5">
             <SafeImg
               src={item.logo1}
               alt={item.team1}
               className="h-full w-full object-contain"
               fallbackNode={
                 <span
-                  className="text-[24px] leading-none font-bold uppercase tracking-wider text-white/75"
+                  className="text-[22px] leading-none font-bold uppercase tracking-wider text-white/75"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {(item.team1 || "T1").slice(0, 3)}
@@ -122,7 +129,9 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
             <div className="absolute inset-x-0 bottom-0 h-[2px] bg-[#3B82F6]" />
           </div>
           <span
-            className="max-w-full truncate text-[26px] leading-none font-bold uppercase tracking-wider text-white"
+            className={`w-full line-clamp-2 break-words text-center font-bold uppercase text-white ${getScheduleTeamNameClass(
+              item.team1
+            )}`}
             style={{ fontFamily: "var(--font-display)" }}
           >
             {item.team1 || "TEAM 1"}
@@ -154,15 +163,15 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
         </div>
 
         {/* Team 2 */}
-        <div className="flex min-w-0 flex-col items-center justify-center gap-2">
-          <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden border border-white/25 bg-[#121212] p-1.5">
+        <div className="flex min-w-0 flex-col items-center justify-center gap-1.5 px-1">
+          <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden border border-white/25 bg-[#121212] p-1.5">
             <SafeImg
               src={item.logo2}
               alt={item.team2}
               className="h-full w-full object-contain"
               fallbackNode={
                 <span
-                  className="text-[24px] leading-none font-bold uppercase tracking-wider text-white/75"
+                  className="text-[22px] leading-none font-bold uppercase tracking-wider text-white/75"
                   style={{ fontFamily: "var(--font-display)" }}
                 >
                   {(item.team2 || "T2").slice(0, 3)}
@@ -172,7 +181,9 @@ function ScheduleCard({ item }: { item: ScheduleItem }) {
             <div className="absolute inset-x-0 bottom-0 h-[2px] bg-[#EF4444]" />
           </div>
           <span
-            className="max-w-full truncate text-[26px] leading-none font-bold uppercase tracking-wider text-white"
+            className={`w-full line-clamp-2 break-words text-center font-bold uppercase text-white ${getScheduleTeamNameClass(
+              item.team2
+            )}`}
             style={{ fontFamily: "var(--font-display)" }}
           >
             {item.team2 || "TEAM 2"}
