@@ -455,7 +455,6 @@ export function HighlightController({
                     key={activePreviewUrl}
                     src={activePreviewUrl}
                     controls
-                    muted
                     playsInline
                     preload="metadata"
                     className="aspect-video w-full bg-black object-contain"

@@ -89,16 +89,28 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
     if (!video || !hasVideoClip) return;
 
     video.playbackRate = Number.isFinite(highlight.speed) && highlight.speed > 0 ? highlight.speed : 1;
+    video.volume = 1;
     video.muted = Boolean(highlight.muted);
 
     if (highlight.active && highlight.playing) {
       const playPromise = video.play();
       if (playPromise) {
         playPromise.catch(() => {
-          // Browser autoplay policy may require muted playback; fall back cleanly
+          // Browser autoplay policy (e.g. regular Chrome tab without user gesture)
+          // may block unmuted playback; start muted and unmute on first click/key
           if (!video.muted) {
             video.muted = true;
             video.play().catch(() => {});
+            const unlockAudio = () => {
+              if (!highlight.muted && videoRef.current) {
+                videoRef.current.muted = false;
+                videoRef.current.volume = 1;
+              }
+              window.removeEventListener("pointerdown", unlockAudio);
+              window.removeEventListener("keydown", unlockAudio);
+            };
+            window.addEventListener("pointerdown", unlockAudio, { once: true });
+            window.addEventListener("keydown", unlockAudio, { once: true });
           }
         });
       }
