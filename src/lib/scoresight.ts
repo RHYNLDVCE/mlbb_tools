@@ -383,9 +383,9 @@ export interface ApplyScoreSightOptions {
   force?: boolean;
   /**
    * Optional per-field consecutive-reading tracker. When ScoreSight outputs
-   * the same non-zero value for `consensusFrames` (default 3) consecutive
-   * polls/webhooks, it self-heals from earlier spikes or mid-game joins
-   * without deadlocking or flickering.
+   * the same value (including 0) for `consensusFrames` (default 3) consecutive
+   * polls/webhooks, it self-heals from earlier spikes, resets, or mid-game
+   * joins without deadlocking or flickering.
    */
   tracker?: ScoreSightStabilityTracker;
   consensusFrames?: number;
@@ -474,11 +474,10 @@ export function applyScoreSightFields(
     }
 
     // Self-healing consensus path: if ScoreSight stably reports the exact same
-    // non-zero value for `consensusFrames` consecutive updates, accept it so
-    // an earlier OCR spike (e.g. 35 -> 33 kills, 28.4k -> 27.5k gold) or
-    // mid-game start (0 -> 33 kills, 0 -> 7 turrets) automatically recovers.
-    // Never auto-drop a non-zero stat down to 0 without explicit Reset/Sync.
-    if (nextVal > 0 && streak >= consensusFrames) {
+    // value (including 0) for `consensusFrames` consecutive updates, accept it
+    // so an earlier spike (e.g. lords 5 -> 0, kills 35 -> 33) or new game
+    // automatically recovers.
+    if (nextVal >= 0 && streak >= consensusFrames) {
       return true;
     }
 
@@ -522,7 +521,7 @@ export function applyScoreSightFields(
         blueGold.goldDisplay !== nextBlue.goldDisplay
       : isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000) ||
         (blueGold.gold !== nextBlue.gold &&
-          blueGold.gold > 0 &&
+          blueGold.gold >= 0 &&
           streak >= consensusFrames);
     if (acceptGold) {
       nextBlue.gold = blueGold.gold;
@@ -542,7 +541,7 @@ export function applyScoreSightFields(
         redGold.goldDisplay !== nextRed.goldDisplay
       : isValidOcrUpdate(nextRed.gold, redGold.gold, 4000) ||
         (redGold.gold !== nextRed.gold &&
-          redGold.gold > 0 &&
+          redGold.gold >= 0 &&
           streak >= consensusFrames);
     if (acceptGold) {
       nextRed.gold = redGold.gold;
@@ -661,7 +660,7 @@ export function applyScoreSightFields(
       : currentTimerSeconds === 0
         ? timerSeconds > 0
         : isValidOcrUpdate(currentTimerSeconds, timerSeconds, 15) ||
-          (timerSeconds > 0 &&
+          (timerSeconds >= 0 &&
             timerSeconds !== currentTimerSeconds &&
             timerSequentialStreak >= consensusFrames);
 
