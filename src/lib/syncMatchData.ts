@@ -314,6 +314,38 @@ function findMvpPlayerIndex(
  * after a controller updates `sourceSection`. Persists changes in SQLite and
  * broadcasts SSE `section_update` events for every modified sibling section.
  */
+/**
+ * Lightweight sync used by ScoreSight OCR updates: syncs ONLY scoreboard team
+ * stats and match duration into Postgame without touching player spells, heroes,
+ * names, or lanes across Draft / Post-Draft / Postgame.
+ */
+export function syncScoreboardStatsOnly(sbRaw: ScoreboardState): void {
+  const sb = normalizeScoreboardState(sbRaw);
+  const prev = getSectionState("postgame");
+  const next: PostGameState = {
+    ...prev,
+    duration: formatScoreboardDuration(sb.timer),
+    blueTeam: {
+      ...prev.blueTeam,
+      totalKills: sb.blue.kills,
+      totalGold: sb.blue.gold,
+      turrets: sb.blue.turrets,
+      turtles: sb.blue.turtles,
+      lords: sb.blue.lords,
+    },
+    redTeam: {
+      ...prev.redTeam,
+      totalKills: sb.red.kills,
+      totalGold: sb.red.gold,
+      turrets: sb.red.turrets,
+      turtles: sb.red.turtles,
+      lords: sb.red.lords,
+    },
+  };
+  const updated: StateSection[] = [];
+  saveAndBroadcastIfChanged("postgame", prev, next, updated);
+}
+
 export function syncAfterSectionUpdate(
   sourceSection: StateSection,
   updatedData: unknown

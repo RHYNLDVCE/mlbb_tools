@@ -110,7 +110,64 @@ export function getFullState(): FullState {
     }
   }
 
-  return result as unknown as FullState;
+  const full = result as unknown as FullState;
+
+  // Unify player spell & hero across draft / postdraft / scoreboard / postgame
+  // so every overlay and controller shares one consistent setting when any
+  // section has it populated and another section still has an older empty slot.
+  for (const side of ["blue", "red"] as const) {
+    const draftPicks =
+      side === "blue" ? full.draft.bluePicks : full.draft.redPicks;
+    const postDraftPicks =
+      side === "blue" ? full.postdraft.bluePicks : full.postdraft.redPicks;
+    const sbPlayers =
+      side === "blue" ? full.scoreboard.blue.players : full.scoreboard.red.players;
+    const pgPlayers =
+      side === "blue"
+        ? full.postgame.blueTeam.players
+        : full.postgame.redTeam.players;
+
+    for (let i = 0; i < 5; i++) {
+      const dp = draftPicks?.[i];
+      const pd = postDraftPicks?.[i];
+      const sb = sbPlayers?.[i];
+      const pg = pgPlayers?.[i];
+
+      // Authoritative global spell priority: Draft -> Scoreboard -> Post-Draft -> Postgame
+      const sharedSpell =
+        dp?.spell || sb?.spell || pd?.spell || pg?.spell || "";
+      if (sharedSpell) {
+        if (dp && !dp.spell) dp.spell = sharedSpell;
+        if (pd && !pd.spell) pd.spell = sharedSpell;
+        if (sb && !sb.spell) sb.spell = sharedSpell;
+        if (pg && !pg.spell) pg.spell = sharedSpell;
+      }
+
+      const sharedHero = dp?.hero || sb?.hero || pd?.hero || pg?.hero || "";
+      const sharedHeroImg =
+        dp?.heroImg || sb?.heroImg || pd?.heroImg || pg?.heroImg || "";
+      if (sharedHero) {
+        if (dp && !dp.hero) {
+          dp.hero = sharedHero;
+          dp.heroImg = dp.heroImg || sharedHeroImg;
+        }
+        if (pd && !pd.hero) {
+          pd.hero = sharedHero;
+          pd.heroImg = pd.heroImg || sharedHeroImg;
+        }
+        if (sb && !sb.hero) {
+          sb.hero = sharedHero;
+          sb.heroImg = sb.heroImg || sharedHeroImg;
+        }
+        if (pg && !pg.hero) {
+          pg.hero = sharedHero;
+          pg.heroImg = pg.heroImg || sharedHeroImg;
+        }
+      }
+    }
+  }
+
+  return full;
 }
 
 export function setSectionState<K extends StateSection>(

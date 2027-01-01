@@ -9,7 +9,7 @@ import {
   type ScoreSightFieldMap,
   type ScoreSightStabilityTracker,
 } from "@/lib/scoresight";
-import { syncAfterSectionUpdate } from "@/lib/syncMatchData";
+import { syncScoreboardStatsOnly } from "@/lib/syncMatchData";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -75,7 +75,7 @@ function commitScoreboardIfChanged(
   if (changed) {
     const saved = setSectionState("scoreboard", nextScoreboard);
     broadcastStateUpdate("scoreboard", saved, "section_update");
-    syncAfterSectionUpdate("scoreboard", saved);
+    syncScoreboardStatsOnly(saved);
   }
 
   return { changed, appliedFields };

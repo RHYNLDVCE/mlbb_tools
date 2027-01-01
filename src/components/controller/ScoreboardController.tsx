@@ -57,13 +57,18 @@ function getNormalizedPlayers(
     const existing = players?.[idx];
     const draftPick = draftPicks?.[idx];
     return {
-      name: existing?.name ?? draftPick?.name ?? `${prefix} ${idx + 1}`,
-      lane: existing?.lane ?? draftPick?.lane ?? DEFAULT_LANES[idx] ?? "none",
+      name: existing?.name || draftPick?.name || `${prefix} ${idx + 1}`,
+      lane:
+        existing?.lane && existing.lane !== "none"
+          ? existing.lane
+          : draftPick?.lane ?? DEFAULT_LANES[idx] ?? "none",
       photo:
-        existing?.photo ?? draftPick?.photo ?? "/assets/player/noplayer.png",
-      hero: existing?.hero ?? draftPick?.hero ?? "",
-      heroImg: existing?.heroImg ?? draftPick?.heroImg ?? "",
-      spell: existing?.spell ?? draftPick?.spell ?? "",
+        existing?.photo && existing.photo !== "/assets/player/noplayer.png"
+          ? existing.photo
+          : draftPick?.photo || "/assets/player/noplayer.png",
+      hero: existing?.hero || draftPick?.hero || "",
+      heroImg: existing?.heroImg || draftPick?.heroImg || "",
+      spell: existing?.spell || draftPick?.spell || "",
       items: normalizeSixItems(existing?.items),
     };
   });
@@ -756,6 +761,7 @@ export function ScoreboardController({
                     }
                   : p
               );
+              // Updating scoreboard syncs player spell/hero/name/lane globally across Draft, Post-Draft, Postgame & MVP
               void onUpdate(
                 isBlue
                   ? {

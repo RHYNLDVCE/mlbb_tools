@@ -251,7 +251,7 @@ export async function POST(request: NextRequest) {
                 photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
-          ...(resetGame ? { hero: "", heroImg: "" } : {}),
+          ...(resetGame ? { hero: "", heroImg: "", spell: "" } : {}),
         };
       }),
       redPicks: currentDraft.redPicks.map((slot, idx) => {
@@ -265,7 +265,7 @@ export async function POST(request: NextRequest) {
                 photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
-          ...(resetGame ? { hero: "", heroImg: "" } : {}),
+          ...(resetGame ? { hero: "", heroImg: "", spell: "" } : {}),
         };
       }),
     };
@@ -308,7 +308,7 @@ export async function POST(request: NextRequest) {
                 photo: p.photo || (blueTeam ? getTeamLogo(blueTeam) : ""),
               }
             : {}),
-          ...(resetGame ? { hero: "", heroImg: "" } : {}),
+          ...(resetGame ? { hero: "", heroImg: "", spell: "" } : {}),
         };
       }),
       redPicks: currentPostDraft.redPicks.map((slot, idx) => {
@@ -322,7 +322,7 @@ export async function POST(request: NextRequest) {
                 photo: p.photo || (redTeam ? getTeamLogo(redTeam) : ""),
               }
             : {}),
-          ...(resetGame ? { hero: "", heroImg: "" } : {}),
+          ...(resetGame ? { hero: "", heroImg: "", spell: "" } : {}),
         };
       }),
     };

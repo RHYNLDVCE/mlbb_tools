@@ -303,6 +303,7 @@ export function useRealtimeState(
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const saved = (await res.json()) as FullState[K];
         realtimeStore.setSectionLocal(section, saved);
+        void realtimeStore.refresh(false);
         return saved;
       } catch (err) {
         realtimeStore.error =
@@ -335,6 +336,7 @@ export function useRealtimeState(
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const saved = (await res.json()) as FullState[K];
         realtimeStore.setSectionLocal(section, saved);
+        void realtimeStore.refresh(false);
         return saved;
       } catch (err) {
         realtimeStore.error =
@@ -355,6 +357,7 @@ export function useRealtimeState(
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const saved = (await res.json()) as FullState[K];
         realtimeStore.setSectionLocal(section, saved);
+        void realtimeStore.refresh(false);
         return saved;
       } catch (err) {
         realtimeStore.error =
