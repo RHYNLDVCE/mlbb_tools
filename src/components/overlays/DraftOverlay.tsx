@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { OverlayViewport } from "@/components/overlays/OverlayViewport";
+import herolistRaw from "@/data/herolist.json";
 import { getServerNow, useRealtimeState } from "@/hooks/useRealtimeState";
 import {
   DEFAULT_DRAFT_STATE,
@@ -118,6 +119,38 @@ function getLaneIconSrc(lane: LaneRole): string {
 function getSpellIconSrc(spell?: string): string {
   if (!spell) return "";
   return `/assets/Itemandspell/${encodeURIComponent(spell)}.png`;
+}
+
+const HERO_VOICE_MAP: Map<string, string> = new Map(
+  (herolistRaw as { name: string; voice?: string }[])
+    .filter((h) => Boolean(h.name && h.voice))
+    .map((h) => [
+      h.name.trim().toLowerCase(),
+      (h.voice ?? "")
+        .replace(/^\/Assets\/Voicelines\//i, "/assets/VoiceLines/")
+        .replace(/^\/Assets\//i, "/assets/"),
+    ])
+);
+
+function playHeroVoiceLine(heroName: string) {
+  const mapped = HERO_VOICE_MAP.get(heroName.trim().toLowerCase());
+  const slug = heroName.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const primarySrc = mapped || (slug ? `/assets/VoiceLines/${slug}.ogg` : "");
+  if (!primarySrc) return;
+
+  const audio = new Audio(primarySrc);
+  audio.volume = 0.65;
+  audio.onerror = () => {
+    // Fallback to .mp3 if a custom hero only has an .mp3 voice file
+    if (slug && primarySrc.endsWith(".ogg")) {
+      const mp3Audio = new Audio(`/assets/VoiceLines/${slug}.mp3`);
+      mp3Audio.volume = 0.65;
+      mp3Audio.play().catch(() => {});
+    }
+  };
+  audio.play().catch(() => {
+    // Ignore browser autoplay restrictions
+  });
 }
 
 function BanCard({
@@ -446,14 +479,7 @@ export function DraftOverlay({ data }: DraftOverlayProps) {
       for (let i = 0; i < currentHeroes.length; i++) {
         const hero = currentHeroes[i];
         if (hero && hero !== prevHeroesRef.current[i]) {
-          const slug = hero.toLowerCase().replace(/[^a-z0-9]/g, "");
-          if (slug) {
-            const audio = new Audio(`/assets/VoiceLines/${slug}.ogg`);
-            audio.volume = 0.65;
-            audio.play().catch(() => {
-              // Ignore browser autoplay restrictions
-            });
-          }
+          playHeroVoiceLine(hero);
           break;
         }
       }
