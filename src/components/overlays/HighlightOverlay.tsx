@@ -61,6 +61,17 @@ function SafeImg({
   );
 }
 
+function resolveRuntimeMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  if (url.startsWith("/assets/highlights/")) {
+    return `/api/media/highlights/${url.slice("/assets/highlights/".length)}`;
+  }
+  if (url.startsWith("/uploads/")) {
+    return `/api/media/uploads/${url.slice("/uploads/".length)}`;
+  }
+  return url;
+}
+
 export function HighlightOverlay({ data }: HighlightOverlayProps) {
   const { state, patchSection } = useRealtimeState({ enabled: !data });
   const highlight = data ?? state?.highlight ?? DEFAULT_HIGHLIGHT_STATE;
@@ -68,7 +79,8 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [progress, setProgress] = useState(0);
 
-  const hasVideoClip = Boolean(highlight.currentClip?.url);
+  const videoUrl = resolveRuntimeMediaUrl(highlight.currentClip?.url);
+  const hasVideoClip = Boolean(videoUrl);
   const isVideoMode = highlight.mode === "video" || hasVideoClip;
 
   // Sync video playback properties whenever highlight state changes
@@ -151,10 +163,10 @@ export function HighlightOverlay({ data }: HighlightOverlayProps) {
         {/* STAGE: VIDEO OR SPOTLIGHT */}
         {isVideoMode && hasVideoClip ? (
           <video
-            key={`${highlight.currentClip?.url}-${highlight.timestamp}`}
+            key={`${videoUrl}-${highlight.timestamp}`}
             ref={videoRef}
-            src={highlight.currentClip?.url}
-            className="h-full w-full object-cover"
+            src={videoUrl}
+            className="h-full w-full bg-black object-cover"
             playsInline
             autoPlay={highlight.active && highlight.playing}
             muted={highlight.muted}

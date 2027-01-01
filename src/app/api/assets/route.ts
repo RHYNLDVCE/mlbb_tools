@@ -102,7 +102,7 @@ function scanPlayerPhotos(): { team: string; name: string; img: string }[] {
 
   scanPlayerPhotosDir(
     path.join(process.cwd(), "public", "uploads", "players"),
-    "/uploads/players",
+    "/api/media/uploads/players",
     "Uploaded",
     results
   );
@@ -126,7 +126,7 @@ function scanUploads(): {
   for (const f of files) {
     if (!f.isFile()) continue;
     const ext = path.extname(f.name).toLowerCase();
-    const url = `/uploads/${encodeURIComponent(f.name)}`;
+    const url = `/api/media/uploads/${encodeURIComponent(f.name)}`;
     if (IMAGE_EXTS.has(ext)) {
       uploads.push({ filename: f.name, url, type: "image" });
     } else if (VIDEO_EXTS.has(ext)) {
@@ -162,7 +162,7 @@ function scanHighlightFolder(): HighlightClip[] {
       source: "folder",
       filename: f.name,
       name: path.parse(f.name).name,
-      url: `/assets/highlights/${encodeURIComponent(f.name)}`,
+      url: `/api/media/highlights/${encodeURIComponent(f.name)}`,
       size: stat.size,
     });
   }

@@ -59,8 +59,8 @@ export async function POST(request: NextRequest) {
     await fs.writeFile(path.join(targetDir, filename), buffer);
 
     const url = isHighlightVideo
-      ? `/assets/highlights/${encodeURIComponent(filename)}`
-      : `/uploads/${encodeURIComponent(filename)}`;
+      ? `/api/media/highlights/${encodeURIComponent(filename)}`
+      : `/api/media/uploads/${encodeURIComponent(filename)}`;
 
     return NextResponse.json({
       url,

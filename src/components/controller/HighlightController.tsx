@@ -6,6 +6,7 @@ import {
   ListPlus,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
   SkipForward,
   Sparkles,
@@ -421,7 +422,16 @@ export function HighlightController({
               <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
                 Highlight Clips Library ({clips.length})
               </h3>
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onReloadAssets}
+                  title="Scan highlights folder for newly saved OBS clips"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/50 hover:bg-white/10 transition"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Refresh Clips
+                </button>
                 <input
                   ref={fileRef}
                   type="file"
