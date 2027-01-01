@@ -177,11 +177,23 @@ function ShowcaseCard({
           }`}
         >
           {showLanes && laneIcon && (
-            <div className="w-[44px] h-[44px] flex items-center justify-center bg-[#09090B]/90 border border-white/60 shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
-              <SafeImage
-                src={laneIcon}
-                alt={slot.lane}
-                className="w-[28px] h-[28px] object-contain"
+            <div className="w-[44px] h-[44px] flex items-center justify-center bg-[#09090B]/95 border border-[#EAB308]/75 shadow-[0_4px_14px_rgba(0,0,0,0.9),inset_0_0_10px_rgba(234,179,8,0.18)]">
+              <div
+                role="img"
+                aria-label={slot.lane}
+                className="w-[28px] h-[28px] drop-shadow-[0_1px_4px_rgba(234,179,8,0.55)]"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #FEF08A 0%, #FACC15 50%, #CA8A04 100%)",
+                  WebkitMaskImage: `url("${laneIcon}")`,
+                  maskImage: `url("${laneIcon}")`,
+                  WebkitMaskSize: "contain",
+                  maskSize: "contain",
+                  WebkitMaskRepeat: "no-repeat",
+                  maskRepeat: "no-repeat",
+                  WebkitMaskPosition: "center",
+                  maskPosition: "center",
+                }}
               />
             </div>
           )}
