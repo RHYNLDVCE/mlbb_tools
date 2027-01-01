@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import {
+  Eye,
   Film,
   ListPlus,
   Pause,
@@ -49,9 +50,19 @@ export function HighlightController({
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
+  const [previewClip, setPreviewClip] = useState<HighlightClip | null>(null);
 
   const clips = assets?.highlights ?? [];
   const heroes = assets?.heroes ?? [];
+
+  const activePreviewClip = previewClip ?? highlight.currentClip ?? clips[0] ?? null;
+  const activePreviewUrl = activePreviewClip?.url
+    ? activePreviewClip.url.startsWith("/assets/highlights/")
+      ? `/api/media/highlights/${activePreviewClip.url.slice("/assets/highlights/".length)}`
+      : activePreviewClip.url.startsWith("/uploads/")
+        ? `/api/media/uploads/${activePreviewClip.url.slice("/uploads/".length)}`
+        : activePreviewClip.url
+    : "";
 
   const handleUploadClip = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -372,6 +383,37 @@ export function HighlightController({
               </div>
             </div>
 
+            {/* Local Clip Preview Player */}
+            <div className="space-y-2 border-t border-white/15 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  Clip Preview (Controller Only)
+                </span>
+                {activePreviewClip && (
+                  <span className="truncate max-w-[220px] text-xs font-mono text-white/75">
+                    {activePreviewClip.name}
+                  </span>
+                )}
+              </div>
+              {activePreviewUrl ? (
+                <div className="overflow-hidden rounded-lg border border-white/15 bg-black">
+                  <video
+                    key={activePreviewUrl}
+                    src={activePreviewUrl}
+                    controls
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="aspect-video w-full bg-black object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-white/15 bg-black text-sm text-[#A1A1AA]">
+                  Select a clip to preview before playing live
+                </div>
+              )}
+            </div>
+
             {/* Queue */}
             <div className="space-y-2.5 border-t border-white/15 pt-4">
               <div className="flex items-center justify-between">
@@ -484,7 +526,22 @@ export function HighlightController({
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => playClipNow(clip)}
+                        onClick={() => setPreviewClip(clip)}
+                        title="Preview this clip in the controller before playing live"
+                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-2 text-base font-semibold transition ${
+                          activePreviewClip?.id === clip.id
+                            ? "border-white bg-white/15 text-white"
+                            : "border-white/15 bg-[#111111] text-[#E4E4E7] hover:border-white/40 hover:text-white"
+                        }`}
+                      >
+                        <Eye className="h-4 w-4" /> Preview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPreviewClip(clip);
+                          playClipNow(clip);
+                        }}
                         className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-base font-semibold text-black hover:bg-neutral-200 transition"
                       >
                         <Play className="h-4 w-4" /> Play

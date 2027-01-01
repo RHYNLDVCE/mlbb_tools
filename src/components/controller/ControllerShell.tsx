@@ -11,7 +11,7 @@ import {
   Radio,
   Users,
 } from "lucide-react";
-import type { PhaseType } from "@/types/tournament";
+import { PHASE_TYPES, type PhaseType } from "@/types/tournament";
 import { useAssetsManifest, useRealtimeState } from "@/hooks/useRealtimeState";
 import { PHASE_META_LIST, PHASE_META_MAP } from "./types";
 import { SequentialControllerBar } from "./SequentialControllerBar";
@@ -24,6 +24,14 @@ import { MvpController } from "./MvpController";
 import { HighlightController } from "./HighlightController";
 import { UpcomingController } from "./UpcomingController";
 import { ScheduleController } from "./ScheduleController";
+
+const TAB_STORAGE_KEY = "mlbb:controller-active-tab:v1";
+const PREVIEW_STORAGE_KEY = "mlbb:controller-preview:v1";
+
+function isValidTab(val: string | null): val is "roster" | PhaseType {
+  if (!val) return false;
+  return val === "roster" || (PHASE_TYPES as readonly string[]).includes(val);
+}
 
 export function ControllerShell() {
   const {
@@ -40,21 +48,82 @@ export function ControllerShell() {
   const { assets, reload: reloadAssets } = useAssetsManifest();
 
   const [activeTab, setActiveTab] = useState<"roster" | PhaseType>("upcoming");
+  const [tabHydrated, setTabHydrated] = useState(false);
+  const [hasSavedTab, setHasSavedTab] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const [previewTarget, setPreviewTarget] = useState<"live" | "tab">("live");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const lastLivePhaseRef = useRef<PhaseType | null>(null);
 
-  // Auto-switch controller view whenever sequence.activePhase changes (e.g. Next/Prev Phase or step click)
+  // Restore last viewed tab & preview preference on page refresh
   useEffect(() => {
+    try {
+      const savedTab = window.localStorage.getItem(TAB_STORAGE_KEY);
+      if (isValidTab(savedTab)) {
+        setActiveTab(savedTab);
+        setHasSavedTab(true);
+      }
+      const savedPreview = window.localStorage.getItem(PREVIEW_STORAGE_KEY);
+      if (savedPreview) {
+        const parsed = JSON.parse(savedPreview) as {
+          show?: boolean;
+          target?: "live" | "tab";
+        };
+        if (typeof parsed.show === "boolean") setShowPreview(parsed.show);
+        if (parsed.target === "live" || parsed.target === "tab") {
+          setPreviewTarget(parsed.target);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setTabHydrated(true);
+    }
+  }, []);
+
+  // Persist activeTab so refreshing stays on the current controller page
+  useEffect(() => {
+    if (!tabHydrated) return;
+    try {
+      window.localStorage.setItem(TAB_STORAGE_KEY, activeTab);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeTab, tabHydrated]);
+
+  // Persist preview panel toggle
+  useEffect(() => {
+    if (!tabHydrated) return;
+    try {
+      window.localStorage.setItem(
+        PREVIEW_STORAGE_KEY,
+        JSON.stringify({ show: showPreview, target: previewTarget })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [showPreview, previewTarget, tabHydrated]);
+
+  // Auto-switch controller view ONLY when sequence.activePhase changes after initial load
+  useEffect(() => {
+    if (!tabHydrated) return;
     const livePhase = state?.sequence.activePhase;
     if (!livePhase) return;
+
+    if (lastLivePhaseRef.current === null) {
+      lastLivePhaseRef.current = livePhase;
+      if (!hasSavedTab) {
+        setActiveTab(livePhase);
+      }
+      return;
+    }
+
     if (lastLivePhaseRef.current !== livePhase) {
       lastLivePhaseRef.current = livePhase;
       setActiveTab(livePhase);
     }
-  }, [state?.sequence.activePhase]);
+  }, [state?.sequence.activePhase, tabHydrated, hasSavedTab]);
 
   const copyUrl = async (key: string, path: string) => {
     const fullUrl =

@@ -402,6 +402,7 @@ export function HeroPickerButton({
         const hero = filtered[clampedIndex];
         if (hero) {
           e.preventDefault();
+          e.stopPropagation();
           handleSelectHero(hero);
         }
       }

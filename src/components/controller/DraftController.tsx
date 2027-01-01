@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowLeftRight,
   ChevronLeft,
@@ -82,6 +82,7 @@ export function DraftController({
   const [liveTimer, setLiveTimer] = useState(draft.timer);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [forcing, setForcing] = useState(false);
+  const slotButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const updateTick = () => {
@@ -112,6 +113,72 @@ export function DraftController({
     ...draft.bluePicks.map((p) => p.hero),
     ...draft.redPicks.map((p) => p.hero),
   ].filter((h) => Boolean(h.trim()));
+
+  // Open the hero picker for the active phase's next empty slot (or first slot if all filled)
+  const openActivePhasePicker = useCallback(() => {
+    if (
+      currentPhaseDef.action === "adjustment" ||
+      currentPhaseDef.side === "both" ||
+      currentPhaseDef.slots.length === 0
+    ) {
+      return;
+    }
+
+    const side = currentPhaseDef.side;
+    const isBan = currentPhaseDef.action === "ban";
+    const list = isBan
+      ? side === "blue"
+        ? draft.blueBans
+        : draft.redBans
+      : side === "blue"
+        ? draft.bluePicks
+        : draft.redPicks;
+
+    const targetSlot =
+      currentPhaseDef.slots.find((slotIdx) => !list[slotIdx]?.hero?.trim()) ??
+      currentPhaseDef.slots[0];
+
+    const key = `${side}-${currentPhaseDef.action}-${targetSlot}`;
+    const btn = slotButtonRefs.current[key];
+    if (btn) {
+      btn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      btn.click();
+    }
+  }, [currentPhaseDef, draft.blueBans, draft.redBans, draft.bluePicks, draft.redPicks]);
+
+  // Press Enter anywhere on the Draft screen to open the active ban/pick hero picker
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Enter" || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
+        return;
+      }
+      if (document.querySelector('[data-picker-modal="true"]')) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (
+        currentPhaseDef.action === "adjustment" ||
+        currentPhaseDef.slots.length === 0
+      ) {
+        return;
+      }
+
+      e.preventDefault();
+      openActivePhasePicker();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [currentPhaseDef, openActivePhasePicker]);
 
   const handleTimerToggle = () => {
     const duration = Math.max(1, draft.timerDuration || 30);
@@ -525,9 +592,16 @@ export function DraftController({
 
         {/* Row 2: Single Horizontal 18-Phase Draft Stepper */}
         <div className="flex items-center gap-2 overflow-x-auto border-t border-white/10 pt-1.5">
-          {/* Active Phase Summary Badge */}
-          <div
-            className={`flex h-9 shrink-0 items-center gap-2 rounded-md border border-white/20 border-l-4 bg-black px-2.5 ${
+          {/* Active Phase Summary Badge (click or press Enter to open hero picker) */}
+          <button
+            type="button"
+            onClick={openActivePhasePicker}
+            title={
+              currentPhaseDef.action === "adjustment"
+                ? "Adjustment phase"
+                : "Click or press Enter to open hero selection for this phase"
+            }
+            className={`flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-md border border-white/20 border-l-4 bg-black px-2.5 transition hover:border-white/50 ${
               currentPhaseDef.side === "blue"
                 ? "border-l-[#3B82F6]"
                 : currentPhaseDef.side === "red"
@@ -541,7 +615,12 @@ export function DraftController({
             <span className="whitespace-nowrap text-base font-black uppercase tracking-wide text-white">
               {currentPhaseDef.label}
             </span>
-          </div>
+            {currentPhaseDef.action !== "adjustment" && (
+              <span className="rounded border border-white/20 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#E4E4E7]">
+                Enter ↵
+              </span>
+            )}
+          </button>
 
           {/* Grouped 18-Step Horizontal Strip */}
           <div className="flex flex-1 items-center gap-1.5">
@@ -793,6 +872,9 @@ export function DraftController({
                     return (
                       <HeroPickerButton
                         key={idx}
+                        buttonRef={(el) => {
+                          slotButtonRefs.current[`${side}-ban-${idx}`] = el;
+                        }}
                         heroes={heroes}
                         selectedHero={ban.hero}
                         selectedImg={ban.img}
@@ -869,6 +951,9 @@ export function DraftController({
 
                         <div className="min-w-0 flex-1">
                           <HeroPickerButton
+                            buttonRef={(el) => {
+                              slotButtonRefs.current[`${side}-pick-${idx}`] = el;
+                            }}
                             heroes={heroes}
                             selectedHero={pick.hero}
                             selectedImg={pick.heroImg}
