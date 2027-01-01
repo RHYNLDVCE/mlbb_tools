@@ -111,14 +111,17 @@ export function PostGameController({
         bans: draft.blueBans.map((b) => ({ ...b })),
         players: postgame.blueTeam.players.map((p, idx) => {
           const pick = draft.bluePicks[idx];
+          const sbPlayer = scoreboard.blue.players?.[idx];
           const ban = draft.blueBans[idx];
           return {
             ...p,
-            name: pick?.name || p.name,
-            lane: pick?.lane || p.lane,
-            hero: pick?.hero || p.hero,
-            heroImg: pick?.heroImg || p.heroImg,
-            photo: pick?.photo || p.photo,
+            name: pick?.name || sbPlayer?.name || p.name,
+            lane: pick?.lane || sbPlayer?.lane || p.lane,
+            hero: pick?.hero || sbPlayer?.hero || p.hero,
+            heroImg: pick?.heroImg || sbPlayer?.heroImg || p.heroImg,
+            photo: pick?.photo || sbPlayer?.photo || p.photo,
+            spell: pick?.spell || sbPlayer?.spell || p.spell,
+            items: sbPlayer?.items?.some(Boolean) ? [...sbPlayer.items] : p.items,
             banHero: ban?.hero || "",
             banHeroImg: ban?.img || "",
           };
@@ -135,14 +138,17 @@ export function PostGameController({
         bans: draft.redBans.map((b) => ({ ...b })),
         players: postgame.redTeam.players.map((p, idx) => {
           const pick = draft.redPicks[idx];
+          const sbPlayer = scoreboard.red.players?.[idx];
           const ban = draft.redBans[idx];
           return {
             ...p,
-            name: pick?.name || p.name,
-            lane: pick?.lane || p.lane,
-            hero: pick?.hero || p.hero,
-            heroImg: pick?.heroImg || p.heroImg,
-            photo: pick?.photo || p.photo,
+            name: pick?.name || sbPlayer?.name || p.name,
+            lane: pick?.lane || sbPlayer?.lane || p.lane,
+            hero: pick?.hero || sbPlayer?.hero || p.hero,
+            heroImg: pick?.heroImg || sbPlayer?.heroImg || p.heroImg,
+            photo: pick?.photo || sbPlayer?.photo || p.photo,
+            spell: pick?.spell || sbPlayer?.spell || p.spell,
+            items: sbPlayer?.items?.some(Boolean) ? [...sbPlayer.items] : p.items,
             banHero: ban?.hero || "",
             banHeroImg: ban?.img || "",
           };

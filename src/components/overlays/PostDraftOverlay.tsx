@@ -69,6 +69,11 @@ function getLaneIconSrc(lane: LaneRole): string {
   return `/assets/lane/${lane}.png`;
 }
 
+function getSpellIconSrc(spell?: string): string {
+  if (!spell) return "";
+  return `/assets/Itemandspell/${encodeURIComponent(spell)}.png`;
+}
+
 function ShowcaseCard({
   slot,
   index,
@@ -87,6 +92,7 @@ function ShowcaseCard({
   const isBlue = side === "blue";
   const heroImg = getHeroImgSrc(slot.hero, slot.heroImg);
   const laneIcon = getLaneIconSrc(slot.lane);
+  const spellIcon = getSpellIconSrc(slot.spell);
   const resolvedPhoto = resolvePlayerPhotoOrTeamLogo(slot.photo, teamLogo);
   const showPhotoLayer = showPlayerPhotos && Boolean(resolvedPhoto.src);
 
@@ -163,18 +169,34 @@ function ShowcaseCard({
         </span>
       </div>
 
-      {/* Layer 4: 48x48 Monochrome Lane Icon Badge */}
-      {showLanes && laneIcon && (
+      {/* Layer 4: Lane & Battle Spell Icon Badges */}
+      {((showLanes && laneIcon) || spellIcon) && (
         <div
-          className={`absolute top-[14px] z-30 w-[48px] h-[48px] flex items-center justify-center bg-[#09090B]/90 border border-white/60 shadow-[0_4px_12px_rgba(0,0,0,0.85)] ${
+          className={`absolute top-[14px] z-30 flex flex-col items-center gap-1.5 ${
             isBlue ? "right-[14px]" : "left-[14px]"
           }`}
         >
-          <SafeImage
-            src={laneIcon}
-            alt={slot.lane}
-            className="w-[32px] h-[32px] object-contain"
-          />
+          {showLanes && laneIcon && (
+            <div className="w-[44px] h-[44px] flex items-center justify-center bg-[#09090B]/90 border border-white/60 shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
+              <SafeImage
+                src={laneIcon}
+                alt={slot.lane}
+                className="w-[28px] h-[28px] object-contain"
+              />
+            </div>
+          )}
+          {spellIcon && (
+            <div
+              className="w-[36px] h-[36px] rounded-full overflow-hidden flex items-center justify-center bg-[#09090B]/90 border border-white/60 shadow-[0_4px_12px_rgba(0,0,0,0.85)]"
+              title={slot.spell}
+            >
+              <SafeImage
+                src={spellIcon}
+                alt={slot.spell || "Spell"}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
         </div>
       )}
 

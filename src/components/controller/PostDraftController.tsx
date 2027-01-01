@@ -35,6 +35,7 @@ export function PostDraftController({
 }: PostDraftControllerProps) {
   const [syncedNotice, setSyncedNotice] = useState(false);
   const heroes = assets?.heroes ?? [];
+  const spells = assets?.spells ?? [];
 
   const handleSyncFromDraft = async () => {
     await onUpdate({
@@ -233,7 +234,7 @@ export function PostDraftController({
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-2.5">
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
                         <input
                           type="text"
                           value={pick.name}
@@ -260,6 +261,21 @@ export function PostDraftController({
                             updatePick(idx, { lane })
                           }
                         />
+                        <select
+                          value={pick.spell ?? ""}
+                          onChange={(e) =>
+                            updatePick(idx, { spell: e.target.value })
+                          }
+                          aria-label={`${isBlue ? "Blue" : "Red"} Player ${idx + 1} Battle Spell`}
+                          className="min-h-[44px] cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-sm font-medium text-white focus:border-white/50 focus:outline-none"
+                        >
+                          <option value="">No Spell</option>
+                          {spells.map((s) => (
+                            <option key={s.name} value={s.name}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <input

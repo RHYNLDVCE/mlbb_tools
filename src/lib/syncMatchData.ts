@@ -134,6 +134,7 @@ function extractPatch(
           photo: p.photo,
           hero: p.hero,
           heroImg: p.heroImg,
+          spell: p.spell ?? "",
         })),
         redPlayers: d.redPicks.slice(0, 5).map((p) => ({
           name: p.name,
@@ -141,6 +142,7 @@ function extractPatch(
           photo: p.photo,
           hero: p.hero,
           heroImg: p.heroImg,
+          spell: p.spell ?? "",
         })),
         blueBans: d.blueBans.slice(0, 5).map((b) => ({
           hero: b.hero,
@@ -164,6 +166,7 @@ function extractPatch(
           photo: p.photo,
           hero: p.hero,
           heroImg: p.heroImg,
+          ...(p.spell !== undefined ? { spell: p.spell } : {}),
         })),
         redPlayers: pd.redPicks.slice(0, 5).map((p) => ({
           name: p.name,
@@ -171,6 +174,7 @@ function extractPatch(
           photo: p.photo,
           hero: p.hero,
           heroImg: p.heroImg,
+          ...(p.spell !== undefined ? { spell: p.spell } : {}),
         })),
       };
     }
@@ -346,6 +350,7 @@ export function syncAfterSectionUpdate(
           photo: p.photo ?? slot.photo,
           hero: p.hero ?? slot.hero,
           heroImg: resolveHeroImg(p.hero, p.heroImg, slot.hero, slot.heroImg),
+          spell: p.spell !== undefined ? p.spell : slot.spell,
         };
       }),
       redPicks: prev.redPicks.map((slot, idx) => {
@@ -358,6 +363,7 @@ export function syncAfterSectionUpdate(
           photo: p.photo ?? slot.photo,
           hero: p.hero ?? slot.hero,
           heroImg: resolveHeroImg(p.hero, p.heroImg, slot.hero, slot.heroImg),
+          spell: p.spell !== undefined ? p.spell : slot.spell,
         };
       }),
     };
@@ -381,6 +387,7 @@ export function syncAfterSectionUpdate(
           photo: p.photo ?? slot.photo,
           hero: p.hero ?? slot.hero,
           heroImg: resolveHeroImg(p.hero, p.heroImg, slot.hero, slot.heroImg),
+          spell: p.spell !== undefined ? p.spell : slot.spell,
         };
       }),
       redPicks: prev.redPicks.map((slot, idx) => {
@@ -393,6 +400,7 @@ export function syncAfterSectionUpdate(
           photo: p.photo ?? slot.photo,
           hero: p.hero ?? slot.hero,
           heroImg: resolveHeroImg(p.hero, p.heroImg, slot.hero, slot.heroImg),
+          spell: p.spell !== undefined ? p.spell : slot.spell,
         };
       }),
     };

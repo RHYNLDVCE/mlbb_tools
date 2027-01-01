@@ -172,6 +172,7 @@ export function ScoreboardController({
         photo: pick?.photo || p.photo,
         hero: pick?.hero ?? p.hero,
         heroImg: pick?.heroImg ?? p.heroImg ?? "",
+        spell: pick?.spell !== undefined ? pick.spell : p.spell,
       };
     });
 
@@ -188,6 +189,7 @@ export function ScoreboardController({
         photo: pick?.photo || p.photo,
         hero: pick?.hero ?? p.hero,
         heroImg: pick?.heroImg ?? p.heroImg ?? "",
+        spell: pick?.spell !== undefined ? pick.spell : p.spell,
       };
     });
 
