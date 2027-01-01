@@ -317,100 +317,177 @@ function parseTeamsFromCsv(
 export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
-    const file = formData.get("file");
+    const singleFile = formData.get("file");
+    const folderFiles = formData
+      .getAll("files")
+      .filter((entry): entry is File => entry instanceof File);
+    const folderPaths = formData
+      .getAll("paths")
+      .map((entry) => (typeof entry === "string" ? entry : ""));
+    const rawFolderName = formData.get("folderName");
+    const folderName =
+      typeof rawFolderName === "string" && rawFolderName.trim()
+        ? rawFolderName.trim()
+        : "";
 
-    if (!(file instanceof File)) {
-      return NextResponse.json(
-        { error: "No file uploaded. Provide a .zip or .csv file in the 'file' field." },
-        { status: 400 }
-      );
-    }
-
-    const ext = path.extname(file.name).toLowerCase();
-    if (ext !== ".zip" && ext !== ".csv") {
-      return NextResponse.json(
-        { error: `Unsupported file type "${ext}". Upload a .zip or .csv file.` },
-        { status: 400 }
-      );
-    }
-
-    const buffer = Buffer.from(await file.arrayBuffer());
     const logoLookup = new Map<string, string>();
     let csvText = "";
     let logosCount = 0;
+    let sourceFilename = "";
 
-    if (ext === ".zip") {
-      const zip = await JSZip.loadAsync(buffer);
-      const uploadsDir = path.join(process.cwd(), "public", "uploads", "teams");
-      const usedFilenames = new Set<string>();
+    const uploadsDir = path.join(process.cwd(), "public", "uploads", "teams");
+    const usedFilenames = new Set<string>();
 
-      let preferredCsvEntry: JSZip.JSZipObject | null = null;
-      let fallbackCsvEntry: JSZip.JSZipObject | null = null;
-      const imageEntries: { zipPath: string; entry: JSZip.JSZipObject }[] = [];
+    const saveLogoFile = async (relPath: string, imgBuffer: Buffer) => {
+      await fs.mkdir(uploadsDir, { recursive: true });
+      const normalized = normalizeZipPath(relPath);
+      const rawBase = path.posix.basename(normalized);
+      const baseSanitized = sanitizeLogoFilename(rawBase);
 
-      for (const [zipPath, entry] of Object.entries(zip.files)) {
-        if (entry.dir) continue;
-        const normalized = normalizeZipPath(zipPath);
-        if (normalized.startsWith("__macosx/") || path.posix.basename(normalized).startsWith("._")) {
+      let finalFilename = baseSanitized;
+      if (usedFilenames.has(finalFilename.toLowerCase())) {
+        const parsed = path.parse(baseSanitized);
+        let n = 2;
+        while (
+          usedFilenames.has(`${parsed.name}_${n}${parsed.ext}`.toLowerCase())
+        ) {
+          n++;
+        }
+        finalFilename = `${parsed.name}_${n}${parsed.ext}`;
+      }
+      usedFilenames.add(finalFilename.toLowerCase());
+
+      await fs.writeFile(path.join(uploadsDir, finalFilename), imgBuffer);
+
+      const publicUrl = `/api/media/uploads/teams/${encodeURIComponent(finalFilename)}`;
+      logoLookup.set(normalized, publicUrl);
+
+      // Also index without the top-level folder segment (e.g. "export/logos/a.png" -> "logos/a.png")
+      const slashIdx = normalized.indexOf("/");
+      if (slashIdx > 0) {
+        const withoutTop = normalized.slice(slashIdx + 1);
+        if (withoutTop && !logoLookup.has(withoutTop)) {
+          logoLookup.set(withoutTop, publicUrl);
+        }
+      }
+
+      const lowerBase = path.posix.basename(normalized);
+      if (!logoLookup.has(lowerBase)) {
+        logoLookup.set(lowerBase, publicUrl);
+      }
+      logosCount++;
+    };
+
+    if (folderFiles.length > 0) {
+      // Folder upload mode (multiple files with relative paths)
+      let preferredCsvFile: File | null = null;
+      let fallbackCsvFile: File | null = null;
+      const imageItems: { relPath: string; file: File }[] = [];
+
+      for (let i = 0; i < folderFiles.length; i++) {
+        const f = folderFiles[i];
+        const relRaw = folderPaths[i] || f.name;
+        const normalized = normalizeZipPath(relRaw);
+        const baseName = path.posix.basename(normalized);
+
+        if (normalized.startsWith("__macosx/") || baseName.startsWith("._") || baseName.startsWith(".")) {
           continue;
         }
 
         const entryExt = path.posix.extname(normalized);
         if (entryExt === ".csv") {
-          const baseName = path.posix.basename(normalized);
           if (baseName === "mlbb-teams-roster.csv") {
-            preferredCsvEntry = entry;
-          } else if (!fallbackCsvEntry) {
-            fallbackCsvEntry = entry;
+            preferredCsvFile = f;
+          } else if (!fallbackCsvFile) {
+            fallbackCsvFile = f;
           }
         } else if (IMAGE_EXTS.has(entryExt)) {
-          imageEntries.push({ zipPath, entry });
+          imageItems.push({ relPath: normalized, file: f });
         }
       }
 
-      const csvEntry = preferredCsvEntry ?? fallbackCsvEntry;
-      if (!csvEntry) {
+      const csvFile = preferredCsvFile ?? fallbackCsvFile;
+      if (!csvFile) {
         return NextResponse.json(
-          { error: "No CSV roster file found inside the ZIP archive." },
+          { error: "No CSV roster file found inside the selected folder." },
           { status: 400 }
         );
       }
 
-      if (imageEntries.length > 0) {
-        await fs.mkdir(uploadsDir, { recursive: true });
+      for (const { relPath, file: imgFile } of imageItems) {
+        const imgBuffer = Buffer.from(await imgFile.arrayBuffer());
+        await saveLogoFile(relPath, imgBuffer);
       }
 
-      for (const { zipPath, entry } of imageEntries) {
-        const normalized = normalizeZipPath(zipPath);
-        const rawBase = path.posix.basename(zipPath);
-        const baseSanitized = sanitizeLogoFilename(rawBase);
+      csvText = Buffer.from(await csvFile.arrayBuffer()).toString("utf-8");
+      sourceFilename = folderName || csvFile.name;
+    } else if (singleFile instanceof File) {
+      const ext = path.extname(singleFile.name).toLowerCase();
+      if (ext !== ".zip" && ext !== ".csv") {
+        return NextResponse.json(
+          { error: `Unsupported file type "${ext}". Upload a .zip, .csv, or folder.` },
+          { status: 400 }
+        );
+      }
 
-        let finalFilename = baseSanitized;
-        if (usedFilenames.has(finalFilename.toLowerCase())) {
-          const parsed = path.parse(baseSanitized);
-          let n = 2;
-          while (usedFilenames.has(`${parsed.name}_${n}${parsed.ext}`.toLowerCase())) {
-            n++;
+      const buffer = Buffer.from(await singleFile.arrayBuffer());
+      sourceFilename = singleFile.name;
+
+      if (ext === ".zip") {
+        const zip = await JSZip.loadAsync(buffer);
+
+        let preferredCsvEntry: JSZip.JSZipObject | null = null;
+        let fallbackCsvEntry: JSZip.JSZipObject | null = null;
+        const imageEntries: { zipPath: string; entry: JSZip.JSZipObject }[] = [];
+
+        for (const [zipPath, entry] of Object.entries(zip.files)) {
+          if (entry.dir) continue;
+          const normalized = normalizeZipPath(zipPath);
+          if (
+            normalized.startsWith("__macosx/") ||
+            path.posix.basename(normalized).startsWith("._")
+          ) {
+            continue;
           }
-          finalFilename = `${parsed.name}_${n}${parsed.ext}`;
-        }
-        usedFilenames.add(finalFilename.toLowerCase());
 
-        const imgBuffer = await entry.async("nodebuffer");
-        await fs.writeFile(path.join(uploadsDir, finalFilename), imgBuffer);
-
-        const publicUrl = `/uploads/teams/${finalFilename}`;
-        logoLookup.set(normalized, publicUrl);
-        const lowerBase = path.posix.basename(normalized);
-        if (!logoLookup.has(lowerBase)) {
-          logoLookup.set(lowerBase, publicUrl);
+          const entryExt = path.posix.extname(normalized);
+          if (entryExt === ".csv") {
+            const baseName = path.posix.basename(normalized);
+            if (baseName === "mlbb-teams-roster.csv") {
+              preferredCsvEntry = entry;
+            } else if (!fallbackCsvEntry) {
+              fallbackCsvEntry = entry;
+            }
+          } else if (IMAGE_EXTS.has(entryExt)) {
+            imageEntries.push({ zipPath, entry });
+          }
         }
-        logosCount++;
+
+        const csvEntry = preferredCsvEntry ?? fallbackCsvEntry;
+        if (!csvEntry) {
+          return NextResponse.json(
+            { error: "No CSV roster file found inside the ZIP archive." },
+            { status: 400 }
+          );
+        }
+
+        for (const { zipPath, entry } of imageEntries) {
+          const imgBuffer = await entry.async("nodebuffer");
+          await saveLogoFile(zipPath, imgBuffer);
+        }
+
+        csvText = await csvEntry.async("string");
+      } else {
+        csvText = buffer.toString("utf-8");
       }
-
-      csvText = await csvEntry.async("string");
     } else {
-      csvText = buffer.toString("utf-8");
+      return NextResponse.json(
+        {
+          error:
+            "No file or folder uploaded. Provide a .zip/.csv file in 'file' or folder files in 'files'.",
+        },
+        { status: 400 }
+      );
     }
 
     const teams = parseTeamsFromCsv(csvText, logoLookup);
@@ -431,7 +508,7 @@ export async function POST(request: NextRequest) {
           : null,
       nameDisplay: currentRoster.nameDisplay ?? "ign",
       importedAt: Date.now(),
-      sourceFilename: file.name,
+      sourceFilename,
     };
 
     setSectionState("roster", roster);

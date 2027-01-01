@@ -8,6 +8,7 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  FolderOpen,
   Loader2,
   Play,
   RotateCcw,
@@ -57,6 +58,87 @@ interface FeedbackBanner {
 
 const DEFAULT_TEAM_LOGO = "";
 
+interface FileWithRelPath {
+  file: File;
+  relPath: string;
+}
+
+/**
+ * Recursively collects files (preserving relative folder paths) when a user
+ * drags and drops a directory onto a dropzone.
+ */
+async function collectDroppedFiles(
+  dataTransfer: DataTransfer
+): Promise<{ items: FileWithRelPath[]; rootFolderName: string }> {
+  const results: FileWithRelPath[] = [];
+  let rootFolderName = "";
+
+  const dtItems = Array.from(dataTransfer.items ?? []);
+  const entries = dtItems
+    .map((item) =>
+      typeof item.webkitGetAsEntry === "function"
+        ? item.webkitGetAsEntry()
+        : null
+    )
+    .filter((entry): entry is FileSystemEntry => entry !== null);
+
+  if (entries.length === 0) {
+    for (const file of Array.from(dataTransfer.files ?? [])) {
+      results.push({
+        file,
+        relPath: file.webkitRelativePath || file.name,
+      });
+    }
+    return { items: results, rootFolderName };
+  }
+
+  const walkEntry = async (
+    entry: FileSystemEntry,
+    prefix: string
+  ): Promise<void> => {
+    if (entry.isFile) {
+      const fileEntry = entry as FileSystemFileEntry;
+      await new Promise<void>((resolve) => {
+        fileEntry.file(
+          (file) => {
+            results.push({
+              file,
+              relPath: prefix ? `${prefix}/${file.name}` : file.name,
+            });
+            resolve();
+          },
+          () => resolve()
+        );
+      });
+    } else if (entry.isDirectory) {
+      const dirEntry = entry as FileSystemDirectoryEntry;
+      if (!rootFolderName) rootFolderName = dirEntry.name;
+      const reader = dirEntry.createReader();
+      const nextPrefix = prefix ? `${prefix}/${dirEntry.name}` : dirEntry.name;
+
+      // readEntries returns batches until an empty array is returned
+      while (true) {
+        const batch = await new Promise<FileSystemEntry[]>((resolve) => {
+          reader.readEntries(
+            (entriesBatch) => resolve(entriesBatch),
+            () => resolve([])
+          );
+        });
+        if (batch.length === 0) break;
+        for (const child of batch) {
+          await walkEntry(child, nextPrefix);
+        }
+      }
+    }
+  };
+
+  for (const entry of entries) {
+    await walkEntry(entry, "");
+  }
+
+  return { items: results, rootFolderName };
+}
+
 export function RosterImportController({
   roster,
   onRefresh,
@@ -64,7 +146,9 @@ export function RosterImportController({
   onReloadAssets,
 }: RosterImportControllerProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
   const photoFileInputRef = useRef<HTMLInputElement | null>(null);
+  const photoFolderInputRef = useRef<HTMLInputElement | null>(null);
   const teamPhotoInputRefs = useRef<Record<string, HTMLInputElement | null>>(
     {}
   );
@@ -208,6 +292,67 @@ export function RosterImportController({
     }
   };
 
+  const handleUploadRosterFolder = async (
+    items: FileWithRelPath[],
+    folderName?: string
+  ) => {
+    if (items.length === 0) return;
+    setUploadError(null);
+    setFeedback(null);
+    setUploading(true);
+
+    try {
+      const formData = new FormData();
+      const derivedFolder =
+        folderName ||
+        items[0]?.relPath.split("/").filter(Boolean)[0] ||
+        "imported-folder";
+      formData.append("folderName", derivedFolder);
+
+      for (const item of items) {
+        formData.append("files", item.file);
+        formData.append("paths", item.relPath);
+      }
+
+      const res = await fetch("/api/import-roster", {
+        method: "POST",
+        body: formData,
+      });
+
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        roster?: RosterState;
+        stats?: ImportStats;
+      };
+
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `Import failed (HTTP ${res.status})`);
+      }
+
+      if (payload.stats) {
+        setLastImportStats(payload.stats);
+      }
+
+      if (payload.roster?.teams && payload.roster.teams.length > 0) {
+        setBlueTeamId(payload.roster.teams[0]?.id ?? null);
+        setRedTeamId(payload.roster.teams[1]?.id ?? null);
+      }
+
+      await onRefresh?.();
+      onReloadAssets?.();
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : "Failed to import roster folder."
+      );
+    } finally {
+      setUploading(false);
+      if (folderInputRef.current) {
+        folderInputRef.current.value = "";
+      }
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -215,21 +360,40 @@ export function RosterImportController({
     }
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handleFolderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const list = e.target.files;
+    if (!list || list.length === 0) return;
+    const items: FileWithRelPath[] = Array.from(list).map((file) => ({
+      file,
+      relPath: file.webkitRelativePath || file.name,
+    }));
+    void handleUploadRosterFolder(items);
+  };
+
+  const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) {
-      void handleUploadFile(file);
+    const { items, rootFolderName } = await collectDroppedFiles(e.dataTransfer);
+    if (items.length === 0) return;
+    if (rootFolderName || items.length > 1) {
+      void handleUploadRosterFolder(items, rootFolderName);
+    } else {
+      void handleUploadFile(items[0].file);
     }
   };
 
   const handleUploadPhotos = async (
-    files: FileList | File[],
+    files: FileList | File[] | FileWithRelPath[],
     options?: { teamId?: string; teamName?: string }
   ) => {
-    const fileArray = Array.from(files);
-    if (fileArray.length === 0) return;
+    const normalizedItems: FileWithRelPath[] = Array.from(
+      files as ArrayLike<File | FileWithRelPath>
+    ).map((entry) =>
+      entry instanceof File
+        ? { file: entry, relPath: entry.webkitRelativePath || entry.name }
+        : entry
+    );
+    if (normalizedItems.length === 0) return;
 
     const isTeamScoped = Boolean(options?.teamId);
     if (isTeamScoped && options?.teamId) {
@@ -245,8 +409,9 @@ export function RosterImportController({
       if (options?.teamId) {
         formData.append("teamId", options.teamId);
       }
-      for (const file of fileArray) {
-        formData.append("files", file);
+      for (const item of normalizedItems) {
+        formData.append("files", item.file);
+        formData.append("paths", item.relPath);
       }
 
       const res = await fetch("/api/import-photos", {
@@ -272,7 +437,7 @@ export function RosterImportController({
 
       const stats = payload.stats;
       const matched = stats?.matchedCount ?? 0;
-      const total = stats?.uploadedCount ?? fileArray.length;
+      const total = stats?.uploadedCount ?? normalizedItems.length;
       const matchedTeams = stats?.matchedTeams ?? [];
       const unmatchedFiles = stats?.unmatchedFiles ?? [];
 
@@ -321,6 +486,9 @@ export function RosterImportController({
         if (photoFileInputRef.current) {
           photoFileInputRef.current.value = "";
         }
+        if (photoFolderInputRef.current) {
+          photoFolderInputRef.current.value = "";
+        }
       }
     }
   };
@@ -331,11 +499,12 @@ export function RosterImportController({
     }
   };
 
-  const handlePhotoDrop = (e: React.DragEvent<HTMLDivElement>) => {
+  const handlePhotoDrop = async (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDraggingPhotos(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      void handleUploadPhotos(e.dataTransfer.files);
+    const { items } = await collectDroppedFiles(e.dataTransfer);
+    if (items.length > 0) {
+      void handleUploadPhotos(items);
     }
   };
 
@@ -807,7 +976,7 @@ export function RosterImportController({
 
         {/* 2-Column Full-Area Clickable Drag-and-Drop Cards */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Left Card: Import Teams Roster (.zip / .csv) */}
+          {/* Left Card: Import Teams Roster (.zip / .csv / Folder) */}
           <div
             role="button"
             tabIndex={0}
@@ -828,7 +997,7 @@ export function RosterImportController({
               e.preventDefault();
               setIsDragging(false);
             }}
-            onDrop={handleDrop}
+            onDrop={(e) => void handleDrop(e)}
             className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-5 py-6 text-center transition ${
               isDragging
                 ? "border-white bg-[#111111]"
@@ -841,6 +1010,14 @@ export function RosterImportController({
               accept=".zip,.csv"
               onChange={handleFileChange}
               className="hidden"
+            />
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              onChange={handleFolderChange}
+              className="hidden"
+              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
             />
 
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
@@ -855,22 +1032,45 @@ export function RosterImportController({
               <p className="text-lg font-black uppercase tracking-wider text-white">
                 {uploading
                   ? "Importing teams, players & logos..."
-                  : "Import Teams Roster (.zip / .csv)"}
+                  : "Import Teams Roster (.zip / .csv / Folder)"}
               </p>
               <p className="text-sm text-[#A1A1AA]">
-                Drop <code className="text-[#E4E4E7]">mlbb-teams-export.zip</code>{" "}
-                or a <code className="text-[#E4E4E7]">.csv</code> file to load
-                all teams, roles, and logos.
+                Drop a <code className="text-[#E4E4E7]">folder</code>,{" "}
+                <code className="text-[#E4E4E7]">.zip</code>, or{" "}
+                <code className="text-[#E4E4E7]">.csv</code> to load all teams,
+                roles, and logos.
               </p>
             </div>
 
-            <span className="mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black">
-              <Upload className="h-4 w-4" />
-              {uploading ? "Uploading..." : "Choose .ZIP or .CSV"}
-            </span>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  fileInputRef.current?.click();
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black hover:bg-neutral-200 disabled:opacity-50 transition"
+              >
+                <Upload className="h-4 w-4" />
+                {uploading ? "Uploading..." : "Choose .ZIP / .CSV"}
+              </button>
+              <button
+                type="button"
+                disabled={uploading}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  folderInputRef.current?.click();
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/25 bg-[#111111] px-4 py-2 text-base font-bold text-white hover:border-white/60 hover:bg-white/10 disabled:opacity-50 transition"
+              >
+                <FolderOpen className="h-4 w-4" />
+                Choose Folder
+              </button>
+            </div>
           </div>
 
-          {/* Right Card: Import Player Photos (.zip / images) */}
+          {/* Right Card: Import Player Photos (.zip / images / Folder) */}
           <div
             role="button"
             tabIndex={0}
@@ -891,7 +1091,7 @@ export function RosterImportController({
               e.preventDefault();
               setIsDraggingPhotos(false);
             }}
-            onDrop={handlePhotoDrop}
+            onDrop={(e) => void handlePhotoDrop(e)}
             className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-5 py-6 text-center transition ${
               isDraggingPhotos
                 ? "border-white bg-[#111111]"
@@ -906,6 +1106,14 @@ export function RosterImportController({
               onChange={handlePhotoFileChange}
               className="hidden"
             />
+            <input
+              ref={photoFolderInputRef}
+              type="file"
+              multiple
+              onChange={handlePhotoFileChange}
+              className="hidden"
+              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
+            />
 
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
               {uploadingPhotos ? (
@@ -919,20 +1127,43 @@ export function RosterImportController({
               <p className="text-lg font-black uppercase tracking-wider text-white">
                 {uploadingPhotos
                   ? "Matching & importing player photos..."
-                  : "Import Player Photos (.zip / images)"}
+                  : "Import Player Photos (.zip / Images / Folder)"}
               </p>
               <p className="text-sm text-[#A1A1AA]">
-                Drop a <code className="text-[#E4E4E7]">.zip</code> (
-                <code className="text-[#E4E4E7]">Team/IGN.jpg</code>) or
+                Drop a <code className="text-[#E4E4E7]">folder</code>,{" "}
+                <code className="text-[#E4E4E7]">.zip</code> (
+                <code className="text-[#E4E4E7]">Team/IGN.jpg</code>), or
                 multiple <code className="text-[#E4E4E7]">.jpg/.png/.webp</code>{" "}
                 files.
               </p>
             </div>
 
-            <span className="mt-1 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black">
-              <Camera className="h-4 w-4" />
-              {uploadingPhotos ? "Importing..." : "Choose .ZIP or Photos"}
-            </span>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                disabled={uploadingPhotos}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  photoFileInputRef.current?.click();
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-base font-bold text-black hover:bg-neutral-200 disabled:opacity-50 transition"
+              >
+                <Camera className="h-4 w-4" />
+                {uploadingPhotos ? "Importing..." : "Choose .ZIP / Photos"}
+              </button>
+              <button
+                type="button"
+                disabled={uploadingPhotos}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  photoFolderInputRef.current?.click();
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/25 bg-[#111111] px-4 py-2 text-base font-bold text-white hover:border-white/60 hover:bg-white/10 disabled:opacity-50 transition"
+              >
+                <FolderOpen className="h-4 w-4" />
+                Choose Folder
+              </button>
+            </div>
           </div>
         </div>
 

@@ -468,6 +468,9 @@ export async function POST(request: NextRequest) {
     for (const entry of formData.getAll("file")) {
       if (entry instanceof File) uploadedFiles.push(entry);
     }
+    const relativePaths = formData
+      .getAll("paths")
+      .map((entry) => (typeof entry === "string" ? entry : ""));
 
     if (uploadedFiles.length === 0) {
       return NextResponse.json(
@@ -502,8 +505,12 @@ export async function POST(request: NextRequest) {
     // Collect all extracted/uploaded image items
     const items: ExtractedPhotoItem[] = [];
 
-    for (const file of uploadedFiles) {
-      const ext = path.extname(file.name).toLowerCase();
+    for (let i = 0; i < uploadedFiles.length; i++) {
+      const file = uploadedFiles[i];
+      const relPath = (relativePaths[i] || file.name)
+        .replace(/\\/g, "/")
+        .replace(/^\/+/, "");
+      const ext = path.posix.extname(relPath).toLowerCase();
 
       if (ext === ".zip") {
         const zipBuffer = Buffer.from(await file.arrayBuffer());
@@ -530,12 +537,15 @@ export async function POST(request: NextRequest) {
           });
         }
       } else if (ALLOWED_IMAGE_EXTS.has(ext)) {
-        if (isHiddenOrMacOsPath(file.name)) continue;
+        if (isHiddenOrMacOsPath(relPath)) continue;
+        const parts = relPath.split("/").filter(Boolean);
+        const rawFilename = parts[parts.length - 1] || path.basename(file.name);
+        const folderSegments = parts.slice(0, -1);
         const buffer = Buffer.from(await file.arrayBuffer());
         items.push({
-          sourceLabel: file.name,
-          rawFilename: path.basename(file.name),
-          folderSegments: [],
+          sourceLabel: relPath,
+          rawFilename,
+          folderSegments,
           buffer,
         });
       }
@@ -599,7 +609,7 @@ export async function POST(request: NextRequest) {
       usedSet.add(finalFilename.toLowerCase());
 
       await fs.writeFile(path.join(targetDir, finalFilename), item.buffer);
-      const publicUrl = `/uploads/players/${teamSlug}/${finalFilename}`;
+      const publicUrl = `/api/media/uploads/players/${encodeURIComponent(teamSlug)}/${encodeURIComponent(finalFilename)}`;
       uploadedCount++;
 
       if (match) {
