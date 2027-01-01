@@ -74,14 +74,6 @@ function getSpellIconSrc(spell?: string): string {
   return `/assets/Itemandspell/${encodeURIComponent(spell)}.png`;
 }
 
-function getVerticalIgnSizeClass(name?: string): string {
-  const len = (name ?? "").trim().length;
-  if (len >= 17) return "text-[11px] tracking-[0.02em]";
-  if (len >= 14) return "text-[13px] tracking-[0.03em]";
-  if (len >= 10) return "text-[16px] tracking-[0.04em]";
-  return "text-[21px] tracking-[0.06em]";
-}
-
 function ShowcaseCard({
   slot,
   index,
@@ -158,10 +150,10 @@ function ShowcaseCard({
         </div>
       )}
 
-      {/* Layer 3: Vertical Player Nickname — Gold & top-to-bottom single column (z-30) */}
+      {/* Layer 3: Vertical Player Nickname (z-30) */}
       <div
-        className={`pointer-events-none absolute top-[10px] bottom-[32px] z-30 flex items-start ${
-          isBlue ? "left-[7px]" : "right-[7px]"
+        className={`pointer-events-none absolute top-[14px] bottom-[32px] z-30 flex items-start ${
+          isBlue ? "left-[8px]" : "right-[8px]"
         }`}
       >
         <span
@@ -169,11 +161,9 @@ function ShowcaseCard({
             writingMode: "vertical-lr",
             textOrientation: "upright",
             textShadow:
-              "0 2px 6px rgba(0,0,0,1), 0 0 4px rgba(0,0,0,1), 1px 1px 0 #000, -1px -1px 0 #000",
+              "0 2px 6px rgba(0,0,0,1), 1px 1px 0 #000, -1px -1px 0 #000",
           }}
-          className={`max-h-full overflow-hidden whitespace-nowrap rounded-sm bg-black/45 px-1 py-1 font-display font-extrabold leading-none uppercase text-[#FACC15] ${getVerticalIgnSizeClass(
-            slot.name || `PLAYER ${index + 1}`
-          )}`}
+          className="max-h-full overflow-hidden font-display font-bold text-[22px] leading-none tracking-[0.06em] uppercase text-[#67E8F9]"
         >
           {slot.name || `PLAYER ${index + 1}`}
         </span>

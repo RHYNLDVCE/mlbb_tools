@@ -199,11 +199,23 @@ export function MvpOverlay({ data }: MvpOverlayProps) {
                       </div>
                     )}
                     {laneSrc && (
-                      <div className="absolute left-1.5 top-1.5 flex h-7 w-7 items-center justify-center border border-white/25 bg-black/85 p-1">
-                        <SafeImg
-                          src={laneSrc}
-                          alt={mvp.lane}
-                          className="h-full w-full object-contain"
+                      <div className="absolute left-1.5 top-1.5 flex h-9 w-9 items-center justify-center border border-[#EAB308]/75 bg-[#09090B]/95 p-1.5 shadow-[0_4px_12px_rgba(0,0,0,0.9),inset_0_0_8px_rgba(234,179,8,0.18)]">
+                        <div
+                          role="img"
+                          aria-label={mvp.lane}
+                          className="h-full w-full drop-shadow-[0_1px_4px_rgba(234,179,8,0.55)]"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, #FEF08A 0%, #FACC15 50%, #CA8A04 100%)",
+                            WebkitMaskImage: `url("${laneSrc}")`,
+                            maskImage: `url("${laneSrc}")`,
+                            WebkitMaskSize: "contain",
+                            maskSize: "contain",
+                            WebkitMaskRepeat: "no-repeat",
+                            maskRepeat: "no-repeat",
+                            WebkitMaskPosition: "center",
+                            maskPosition: "center",
+                          }}
                         />
                       </div>
                     )}
