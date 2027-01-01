@@ -345,6 +345,31 @@ export function DraftController({
     });
   };
 
+  const handleResetDraft = () => {
+    setSwapSelection(null);
+    void onUpdate({
+      ...draft,
+      currentPhase: 0,
+      timer: draft.timerDuration,
+      timerRunning: false,
+      timerUpdatedAt: null,
+      blueBans: draft.blueBans.map(() => ({ hero: "", img: "" })),
+      redBans: draft.redBans.map(() => ({ hero: "", img: "" })),
+      bluePicks: draft.bluePicks.map((p) => ({
+        ...p,
+        hero: "",
+        heroImg: "",
+        spell: "",
+      })),
+      redPicks: draft.redPicks.map((p) => ({
+        ...p,
+        hero: "",
+        heroImg: "",
+        spell: "",
+      })),
+    });
+  };
+
   const handleSyncToDownstream = async () => {
     await onUpdateOtherSection("postdraft", {
       ...fullState.postdraft,
@@ -642,8 +667,8 @@ export function DraftController({
             </button>
             <button
               type="button"
-              onClick={() => void onReset()}
-              title="Reset Draft"
+              onClick={handleResetDraft}
+              title="Clear bans, picked heroes & spells and reset phase/timer (keeps teams & players)"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-2.5 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
             >
               <RotateCcw className="h-4 w-4" />
