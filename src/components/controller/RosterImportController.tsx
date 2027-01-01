@@ -974,6 +974,53 @@ export function RosterImportController({
           </div>
         )}
 
+        {/* Hidden file/folder inputs placed OUTSIDE clickable dropzones so programmatic .click() never bubbles */}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".zip,.csv"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+        <input
+          ref={(el) => {
+            folderInputRef.current = el;
+            if (el) {
+              el.webkitdirectory = true;
+              el.setAttribute("webkitdirectory", "");
+              el.setAttribute("directory", "");
+              el.setAttribute("mozdirectory", "");
+            }
+          }}
+          type="file"
+          multiple
+          onChange={handleFolderChange}
+          className="hidden"
+        />
+        <input
+          ref={photoFileInputRef}
+          type="file"
+          accept=".zip,image/*"
+          multiple
+          onChange={handlePhotoFileChange}
+          className="hidden"
+        />
+        <input
+          ref={(el) => {
+            photoFolderInputRef.current = el;
+            if (el) {
+              el.webkitdirectory = true;
+              el.setAttribute("webkitdirectory", "");
+              el.setAttribute("directory", "");
+              el.setAttribute("mozdirectory", "");
+            }
+          }}
+          type="file"
+          multiple
+          onChange={handlePhotoFileChange}
+          className="hidden"
+        />
+
         {/* 2-Column Full-Area Clickable Drag-and-Drop Cards */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Left Card: Import Teams Roster (.zip / .csv / Folder) */}
@@ -1004,29 +1051,6 @@ export function RosterImportController({
                 : "border-white/20 bg-black hover:border-white/45 hover:bg-[#111111]/70"
             }`}
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".zip,.csv"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <input
-              ref={(el) => {
-                folderInputRef.current = el;
-                if (el) {
-                  el.webkitdirectory = true;
-                  el.setAttribute("webkitdirectory", "");
-                  el.setAttribute("directory", "");
-                  el.setAttribute("mozdirectory", "");
-                }
-              }}
-              type="file"
-              multiple
-              onChange={handleFolderChange}
-              className="hidden"
-            />
-
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
               {uploading ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
@@ -1105,30 +1129,6 @@ export function RosterImportController({
                 : "border-white/20 bg-black hover:border-white/45 hover:bg-[#111111]/70"
             }`}
           >
-            <input
-              ref={photoFileInputRef}
-              type="file"
-              accept=".zip,image/*"
-              multiple
-              onChange={handlePhotoFileChange}
-              className="hidden"
-            />
-            <input
-              ref={(el) => {
-                photoFolderInputRef.current = el;
-                if (el) {
-                  el.webkitdirectory = true;
-                  el.setAttribute("webkitdirectory", "");
-                  el.setAttribute("directory", "");
-                  el.setAttribute("mozdirectory", "");
-                }
-              }}
-              type="file"
-              multiple
-              onChange={handlePhotoFileChange}
-              className="hidden"
-            />
-
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
               {uploadingPhotos ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
