@@ -51,6 +51,8 @@ export function HighlightController({
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
   const [previewClip, setPreviewClip] = useState<HighlightClip | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const clips = assets?.highlights ?? [];
   const heroes = assets?.heroes ?? [];
@@ -156,6 +158,58 @@ export function HighlightController({
       currentClip: null,
       timestamp: Date.now(),
     });
+  };
+
+  const handleDeleteClip = async (clip: HighlightClip) => {
+    if (confirmDeleteId !== clip.id) {
+      setConfirmDeleteId(clip.id);
+      return;
+    }
+
+    setDeletingId(clip.id);
+    setUploadErr(null);
+    try {
+      const bucket = clip.source === "upload" ? "uploads" : "highlights";
+      const res = await fetch(
+        `/api/media/${bucket}/${encodeURIComponent(clip.filename)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(err.error || `Delete failed (HTTP ${res.status})`);
+      }
+
+      if (previewClip?.id === clip.id) {
+        setPreviewClip(null);
+      }
+
+      const isCurrent =
+        highlight.currentClip?.filename === clip.filename &&
+        highlight.currentClip?.source === clip.source;
+      const nextQueue = highlight.queue.filter(
+        (q) => !(q.filename === clip.filename && q.source === clip.source)
+      );
+
+      if (isCurrent || nextQueue.length !== highlight.queue.length) {
+        await onUpdate({
+          ...highlight,
+          ...(isCurrent
+            ? { active: false, playing: false, currentClip: null }
+            : {}),
+          queue: nextQueue,
+          timestamp: Date.now(),
+        });
+      }
+
+      onReloadAssets();
+    } catch (err) {
+      setUploadErr(
+        err instanceof Error ? err.message : "Failed to delete clip"
+      );
+    } finally {
+      setDeletingId(null);
+      setConfirmDeleteId(null);
+    }
   };
 
   return (
@@ -552,6 +606,33 @@ export function HighlightController({
                         className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/40 transition"
                       >
                         <ListPlus className="h-4 w-4" /> Queue
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === clip.id}
+                        onClick={() => void handleDeleteClip(clip)}
+                        onBlur={() => {
+                          if (confirmDeleteId === clip.id) {
+                            setConfirmDeleteId(null);
+                          }
+                        }}
+                        title={
+                          confirmDeleteId === clip.id
+                            ? "Click again to permanently delete this clip"
+                            : "Delete clip from server"
+                        }
+                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-2 text-base font-semibold disabled:opacity-50 transition ${
+                          confirmDeleteId === clip.id
+                            ? "border-[#EF4444] bg-[#EF4444] text-white hover:bg-[#DC2626]"
+                            : "border-white/15 bg-[#111111] text-[#A1A1AA] hover:border-[#EF4444]/60 hover:text-[#EF4444]"
+                        }`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        {deletingId === clip.id
+                          ? "Deleting..."
+                          : confirmDeleteId === clip.id
+                            ? "Confirm?"
+                            : ""}
                       </button>
                     </div>
                   </div>

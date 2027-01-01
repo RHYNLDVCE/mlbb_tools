@@ -28,6 +28,32 @@ export const DEFAULT_SCORESIGHT_FIELD_MAP: ScoreSightFieldMap = {
   timer: "timer",
 };
 
+/**
+ * Built-in fallback aliases for common ScoreSight box names & typos
+ * (e.g. "red_turrents" observed in live ScoreSight config).
+ */
+const FIELD_FALLBACK_ALIASES: Record<keyof ScoreSightFieldMap, readonly string[]> = {
+  blueKills: ["blue_kills", "blue_kill", "blue_score"],
+  redKills: ["red_kills", "red_kill", "red_score"],
+  blueGold: ["blue_gold"],
+  redGold: ["red_gold"],
+  blueTurrets: ["blue_turrets", "blue_turrents", "blue_towers", "blue_tower"],
+  redTurrets: ["red_turrets", "red_turrents", "red_towers", "red_tower"],
+  blueTurtles: ["blue_turtles", "blue_turtle"],
+  redTurtles: ["red_turtles", "red_turtle"],
+  blueLords: ["blue_lords", "blue_lord"],
+  redLords: ["red_lords", "red_lord"],
+  timer: ["timer", "time", "match_timer", "game_timer", "clock"],
+};
+
+const REJECTED_SCORESIGHT_STATES = new Set([
+  "failedfilter",
+  "empty",
+  "disabled",
+  "error",
+  "invalid",
+]);
+
 export function normalizeKey(key: string): string {
   return key
     .trim()
@@ -115,11 +141,24 @@ export function extractScoreSightFields(input: unknown): Record<string, string> 
     for (const item of input) {
       if (item && typeof item === "object") {
         const rec = item as Record<string, unknown>;
+        // Respect ScoreSight's built-in accuracy/filter state (skip FailedFilter / Empty frames)
+        if (typeof rec.state === "string") {
+          const normState = rec.state.trim().toLowerCase().replace(/[^a-z]/g, "");
+          if (REJECTED_SCORESIGHT_STATES.has(normState)) {
+            continue;
+          }
+        }
         const name = rec.name ?? rec.label ?? rec.field ?? rec.key ?? rec.id;
         const val = rec.value ?? rec.text ?? rec.result ?? rec.ocr;
-        if (typeof name === "string" && (typeof val === "string" || typeof val === "number")) {
+        if (
+          typeof name === "string" &&
+          (typeof val === "string" || typeof val === "number")
+        ) {
+          const trimmedVal = String(val).trim();
           const norm = normalizeKey(name);
-          if (norm) fields[norm] = String(val).trim();
+          if (norm && trimmedVal !== "") {
+            fields[norm] = trimmedVal;
+          }
         }
       }
     }
@@ -173,11 +212,19 @@ export function parseGoldStat(
   currentGold = 0
 ): { gold: number; goldDisplay: string } | null {
   if (!raw) return null;
-  const cleaned = raw.trim().toLowerCase().replace(/,/g, "");
+  // Convert decimal commas before "k" (e.g. "27,5k" -> "27.5k") before stripping thousands commas ("12,500")
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/(\d+),(\d{1,2})(?=\s*k\b|$)/g, "$1.$2")
+    .replace(/,/g, "");
   if (!cleaned) return null;
 
-  // Explicit "13.5k" / "42.8K" format
-  const kMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*k/);
+  // Explicit "13.5k" / "42.8K" format (reject if noisy letters other than 'k' trail immediately, e.g. "37kN")
+  if (/[^0-9.\sk]/.test(cleaned)) {
+    return null;
+  }
+  const kMatch = cleaned.match(/^(\d+(?:\.\d+)?)\s*k$/);
   if (kMatch) {
     const num = Number.parseFloat(kMatch[1]);
     if (!Number.isFinite(num) || num < 0 || num > 999) return null;
@@ -228,11 +275,12 @@ export function parseGoldStat(
 
 export function parseTimerStat(raw?: string): number | null {
   if (!raw) return null;
-  // Normalize common OCR lookalike characters (O/o -> 0, I/l -> 1)
+  // Treat '|' or '/' as colon separator before normalizing OCR lookalikes (O/o -> 0, I/l -> 1)
   const normalized = raw
     .trim()
+    .replace(/[|/]/g, ":")
     .replace(/[Oo]/g, "0")
-    .replace(/[Il|]/g, "1");
+    .replace(/[Il]/g, "1");
   if (!normalized) return null;
 
   // HH:MM:SS format (e.g. "00:05:23" or "1:02:15")
@@ -267,7 +315,8 @@ export function parseTimerStat(raw?: string): number | null {
 
   // Compact digits without separator:
   // - 1-2 digits (e.g. "5", "05", "30"): seconds in the first minute (00:00..00:59)
-  // - 3-5 digits (e.g. "230" -> 02:30, "0230" -> 02:30, "1230" -> 12:30)
+  // - 3-4 digits (e.g. "230" -> 02:30, "0230" -> 02:30, "1157" -> 11:57)
+  // - 5 digits (e.g. "11157" -> colon ':' between "11" and "57" misread as '1' -> 11:57)
   // - 6 digits (e.g. "000230" -> 00:02:30)
   const compact = normalized.replace(/[^0-9]/g, "");
   if (compact.length >= 1 && compact.length <= 2) {
@@ -276,10 +325,19 @@ export function parseTimerStat(raw?: string): number | null {
       return secs;
     }
   }
-  if (compact.length >= 3 && compact.length <= 5) {
+  if (compact.length >= 3 && compact.length <= 4) {
     const mins = Number.parseInt(compact.slice(0, -2), 10);
     const secs = Number.parseInt(compact.slice(-2), 10);
-    if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 180) {
+    if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 99) {
+      return mins * 60 + secs;
+    }
+  }
+  if (compact.length === 5) {
+    // In MLBB (2-digit MM : 2-digit SS), a 5-digit OCR read like "11157" or "02130"
+    // occurs when the ':' separator is read as a digit ('1', '7', etc.).
+    const mins = Number.parseInt(compact.slice(0, 2), 10);
+    const secs = Number.parseInt(compact.slice(3, 5), 10);
+    if (secs >= 0 && secs < 60 && mins >= 0 && mins <= 59) {
       return mins * 60 + secs;
     }
   }
@@ -307,6 +365,15 @@ export interface ScoreSightApplyResult {
   appliedFields: Record<string, string | number>;
 }
 
+export interface ScoreSightStabilityEntry {
+  value: number;
+  count: number;
+}
+
+export type ScoreSightStabilityTracker = Partial<
+  Record<keyof ScoreSightFieldMap, ScoreSightStabilityEntry>
+>;
+
 export interface ApplyScoreSightOptions {
   /**
    * When true (e.g. manual Sync Now click or post-reset sync), bypasses the
@@ -314,6 +381,14 @@ export interface ApplyScoreSightOptions {
    * accepted directly without deadlocking.
    */
   force?: boolean;
+  /**
+   * Optional per-field consecutive-reading tracker. When ScoreSight outputs
+   * the same non-zero value for `consensusFrames` (default 3) consecutive
+   * polls/webhooks, it self-heals from earlier spikes or mid-game joins
+   * without deadlocking or flickering.
+   */
+  tracker?: ScoreSightStabilityTracker;
+  consensusFrames?: number;
 }
 
 /**
@@ -339,23 +414,75 @@ export function applyScoreSightFields(
   options?: ApplyScoreSightOptions
 ): ScoreSightApplyResult {
   const force = Boolean(options?.force);
+  const tracker = options?.tracker;
+  const consensusFrames = Math.max(2, options?.consensusFrames ?? 3);
+
   const map: ScoreSightFieldMap = {
     ...DEFAULT_SCORESIGHT_FIELD_MAP,
     ...(mappingPatch ?? {}),
   };
 
-  const lookup = (mappedName: string): string | undefined => {
-    const norm = normalizeKey(mappedName);
-    return norm ? fields[norm] : undefined;
+  const lookupField = (fieldKey: keyof ScoreSightFieldMap): string | undefined => {
+    const primaryNorm = normalizeKey(map[fieldKey]);
+    if (primaryNorm && fields[primaryNorm] !== undefined) {
+      return fields[primaryNorm];
+    }
+    // Check common fallback aliases / typos (e.g. red_turrents -> redTurrets)
+    for (const alias of FIELD_FALLBACK_ALIASES[fieldKey]) {
+      if (fields[alias] !== undefined) {
+        return fields[alias];
+      }
+    }
+    return undefined;
+  };
+
+  const recordStreak = (
+    fieldKey: keyof ScoreSightFieldMap,
+    nextVal: number
+  ): number => {
+    if (!tracker) return 1;
+    const prev = tracker[fieldKey];
+    if (prev && prev.value === nextVal) {
+      prev.count += 1;
+      return prev.count;
+    }
+    tracker[fieldKey] = { value: nextVal, count: 1 };
+    return 1;
   };
 
   const shouldAccept = (
+    fieldKey: keyof ScoreSightFieldMap,
     currentVal: number,
     nextVal: number,
-    maxAllowedJump: number
+    maxAllowedJump: number,
+    allowTimerTolerance = false
   ): boolean => {
+    const streak = recordStreak(fieldKey, nextVal);
     if (force) return nextVal !== currentVal;
-    return isValidOcrUpdate(currentVal, nextVal, maxAllowedJump);
+    if (nextVal === currentVal) return false;
+
+    // Fast path: normal small forward progression applies immediately on frame 1
+    if (isValidOcrUpdate(currentVal, nextVal, maxAllowedJump)) {
+      return true;
+    }
+
+    // Timer monotonically advances each second, so a shifting timer won't have
+    // 3 identical values; allow consensus when within +/-2s across frames or
+    // lock-on when starting from 0.
+    if (allowTimerTolerance && currentVal === 0 && nextVal > 0) {
+      return true;
+    }
+
+    // Self-healing consensus path: if ScoreSight stably reports the exact same
+    // non-zero value for `consensusFrames` consecutive updates, accept it so
+    // an earlier OCR spike (e.g. 35 -> 33 kills, 28.4k -> 27.5k gold) or
+    // mid-game start (0 -> 33 kills, 0 -> 7 turrets) automatically recovers.
+    // Never auto-drop a non-zero stat down to 0 without explicit Reset/Sync.
+    if (nextVal > 0 && streak >= consensusFrames) {
+      return true;
+    }
+
+    return false;
   };
 
   let changed = false;
@@ -365,9 +492,9 @@ export function applyScoreSightFields(
   const nextRed = { ...current.red };
   let nextTimer = current.timer;
 
-  const blueKills = parseIntegerStat(lookup(map.blueKills), 250);
+  const blueKills = parseIntegerStat(lookupField("blueKills"), 250);
   if (blueKills !== null) {
-    if (shouldAccept(nextBlue.kills, blueKills, 3)) {
+    if (shouldAccept("blueKills", nextBlue.kills, blueKills, 3)) {
       nextBlue.kills = blueKills;
       appliedFields.blueKills = blueKills;
       changed = true;
@@ -376,9 +503,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const redKills = parseIntegerStat(lookup(map.redKills), 250);
+  const redKills = parseIntegerStat(lookupField("redKills"), 250);
   if (redKills !== null) {
-    if (shouldAccept(nextRed.kills, redKills, 3)) {
+    if (shouldAccept("redKills", nextRed.kills, redKills, 3)) {
       nextRed.kills = redKills;
       appliedFields.redKills = redKills;
       changed = true;
@@ -387,14 +514,17 @@ export function applyScoreSightFields(
     }
   }
 
-  const blueGold = parseGoldStat(lookup(map.blueGold), nextBlue.gold);
+  const blueGold = parseGoldStat(lookupField("blueGold"), nextBlue.gold);
   if (blueGold !== null) {
-    if (
-      force
-        ? blueGold.gold !== nextBlue.gold ||
-          blueGold.goldDisplay !== nextBlue.goldDisplay
-        : isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000)
-    ) {
+    const streak = recordStreak("blueGold", blueGold.gold);
+    const acceptGold = force
+      ? blueGold.gold !== nextBlue.gold ||
+        blueGold.goldDisplay !== nextBlue.goldDisplay
+      : isValidOcrUpdate(nextBlue.gold, blueGold.gold, 4000) ||
+        (blueGold.gold !== nextBlue.gold &&
+          blueGold.gold > 0 &&
+          streak >= consensusFrames);
+    if (acceptGold) {
       nextBlue.gold = blueGold.gold;
       nextBlue.goldDisplay = blueGold.goldDisplay;
       appliedFields.blueGold = blueGold.goldDisplay;
@@ -404,14 +534,17 @@ export function applyScoreSightFields(
     }
   }
 
-  const redGold = parseGoldStat(lookup(map.redGold), nextRed.gold);
+  const redGold = parseGoldStat(lookupField("redGold"), nextRed.gold);
   if (redGold !== null) {
-    if (
-      force
-        ? redGold.gold !== nextRed.gold ||
-          redGold.goldDisplay !== nextRed.goldDisplay
-        : isValidOcrUpdate(nextRed.gold, redGold.gold, 4000)
-    ) {
+    const streak = recordStreak("redGold", redGold.gold);
+    const acceptGold = force
+      ? redGold.gold !== nextRed.gold ||
+        redGold.goldDisplay !== nextRed.goldDisplay
+      : isValidOcrUpdate(nextRed.gold, redGold.gold, 4000) ||
+        (redGold.gold !== nextRed.gold &&
+          redGold.gold > 0 &&
+          streak >= consensusFrames);
+    if (acceptGold) {
       nextRed.gold = redGold.gold;
       nextRed.goldDisplay = redGold.goldDisplay;
       appliedFields.redGold = redGold.goldDisplay;
@@ -421,9 +554,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const blueTurrets = parseIntegerStat(lookup(map.blueTurrets), 15);
+  const blueTurrets = parseIntegerStat(lookupField("blueTurrets"), 15);
   if (blueTurrets !== null) {
-    if (shouldAccept(nextBlue.turrets, blueTurrets, 1)) {
+    if (shouldAccept("blueTurrets", nextBlue.turrets, blueTurrets, 1)) {
       nextBlue.turrets = blueTurrets;
       appliedFields.blueTurrets = blueTurrets;
       changed = true;
@@ -432,9 +565,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const redTurrets = parseIntegerStat(lookup(map.redTurrets), 15);
+  const redTurrets = parseIntegerStat(lookupField("redTurrets"), 15);
   if (redTurrets !== null) {
-    if (shouldAccept(nextRed.turrets, redTurrets, 1)) {
+    if (shouldAccept("redTurrets", nextRed.turrets, redTurrets, 1)) {
       nextRed.turrets = redTurrets;
       appliedFields.redTurrets = redTurrets;
       changed = true;
@@ -443,9 +576,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const blueTurtles = parseIntegerStat(lookup(map.blueTurtles), 15);
+  const blueTurtles = parseIntegerStat(lookupField("blueTurtles"), 15);
   if (blueTurtles !== null) {
-    if (shouldAccept(nextBlue.turtles, blueTurtles, 1)) {
+    if (shouldAccept("blueTurtles", nextBlue.turtles, blueTurtles, 1)) {
       nextBlue.turtles = blueTurtles;
       appliedFields.blueTurtles = blueTurtles;
       changed = true;
@@ -454,9 +587,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const redTurtles = parseIntegerStat(lookup(map.redTurtles), 15);
+  const redTurtles = parseIntegerStat(lookupField("redTurtles"), 15);
   if (redTurtles !== null) {
-    if (shouldAccept(nextRed.turtles, redTurtles, 1)) {
+    if (shouldAccept("redTurtles", nextRed.turtles, redTurtles, 1)) {
       nextRed.turtles = redTurtles;
       appliedFields.redTurtles = redTurtles;
       changed = true;
@@ -465,9 +598,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const blueLords = parseIntegerStat(lookup(map.blueLords), 15);
+  const blueLords = parseIntegerStat(lookupField("blueLords"), 15);
   if (blueLords !== null) {
-    if (shouldAccept(nextBlue.lords, blueLords, 1)) {
+    if (shouldAccept("blueLords", nextBlue.lords, blueLords, 1)) {
       nextBlue.lords = blueLords;
       appliedFields.blueLords = blueLords;
       changed = true;
@@ -476,9 +609,9 @@ export function applyScoreSightFields(
     }
   }
 
-  const redLords = parseIntegerStat(lookup(map.redLords), 15);
+  const redLords = parseIntegerStat(lookupField("redLords"), 15);
   if (redLords !== null) {
-    if (shouldAccept(nextRed.lords, redLords, 1)) {
+    if (shouldAccept("redLords", nextRed.lords, redLords, 1)) {
       nextRed.lords = redLords;
       appliedFields.redLords = redLords;
       changed = true;
@@ -487,7 +620,7 @@ export function applyScoreSightFields(
     }
   }
 
-  const timerSeconds = parseTimerStat(lookup(map.timer));
+  const timerSeconds = parseTimerStat(lookupField("timer"));
   if (timerSeconds !== null) {
     const currentTimerSeconds =
       current.timer.running && typeof current.timer.updatedAt === "number"
@@ -505,14 +638,32 @@ export function applyScoreSightFields(
     const secs = timerSeconds % 60;
     const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 
-    // Allow initial lock-on from 00:00 even if joining mid-game, or force sync,
-    // or normal forward progression up to +15s per frame.
-    const canAcceptTimer =
-      force
-        ? timerSeconds !== currentTimerSeconds || current.timer.running
-        : currentTimerSeconds === 0
-          ? timerSeconds > 0
-          : isValidOcrUpdate(currentTimerSeconds, timerSeconds, 15);
+    // For a ticking timer, track consecutive 1-second progression (e.g. 715 -> 716 -> 717)
+    // so if the overlay timer was way ahead/behind, 3 consecutive clean 1s steps self-heal too!
+    let timerSequentialStreak = 1;
+    if (tracker) {
+      const prevT = tracker.timer;
+      if (
+        prevT &&
+        timerSeconds >= prevT.value &&
+        timerSeconds - prevT.value <= 3
+      ) {
+        prevT.value = timerSeconds;
+        prevT.count += 1;
+        timerSequentialStreak = prevT.count;
+      } else {
+        tracker.timer = { value: timerSeconds, count: 1 };
+      }
+    }
+
+    const canAcceptTimer = force
+      ? timerSeconds !== currentTimerSeconds || current.timer.running
+      : currentTimerSeconds === 0
+        ? timerSeconds > 0
+        : isValidOcrUpdate(currentTimerSeconds, timerSeconds, 15) ||
+          (timerSeconds > 0 &&
+            timerSeconds !== currentTimerSeconds &&
+            timerSequentialStreak >= consensusFrames);
 
     if (canAcceptTimer) {
       nextTimer = {

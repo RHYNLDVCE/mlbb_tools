@@ -164,3 +164,30 @@ export async function GET(request: NextRequest, context: RouteContext) {
     },
   });
 }
+
+export async function DELETE(_request: NextRequest, context: RouteContext) {
+  const { path: segments } = await context.params;
+  const resolved = resolveMediaFile(segments);
+  if (!resolved) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  try {
+    const stat = await fs.promises.stat(resolved.filePath);
+    if (!stat.isFile()) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    await fs.promises.unlink(resolved.filePath);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === "ENOENT") {
+      return NextResponse.json({ error: "File not found" }, { status: 404 });
+    }
+    console.error("[DELETE /api/media] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete file" },
+      { status: 500 }
+    );
+  }
+}

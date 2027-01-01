@@ -7,6 +7,7 @@ import {
   applyScoreSightFields,
   extractScoreSightFields,
   type ScoreSightFieldMap,
+  type ScoreSightStabilityTracker,
 } from "@/lib/scoresight";
 import { syncAfterSectionUpdate } from "@/lib/syncMatchData";
 
@@ -18,6 +19,7 @@ interface ScoreSightWebhookStatus {
   rawFields: Record<string, string>;
   appliedFields: Record<string, string | number>;
   forceNextApply: boolean;
+  tracker: ScoreSightStabilityTracker;
 }
 
 declare global {
@@ -31,7 +33,11 @@ function getWebhookStatus(): ScoreSightWebhookStatus {
       rawFields: {},
       appliedFields: {},
       forceNextApply: false,
+      tracker: {},
     };
+  }
+  if (!globalThis.__scoreSightStatus.tracker) {
+    globalThis.__scoreSightStatus.tracker = {};
   }
   return globalThis.__scoreSightStatus;
 }
@@ -54,12 +60,16 @@ function commitScoreboardIfChanged(
   mapping?: Partial<ScoreSightFieldMap>,
   force = false
 ) {
+  const status = getWebhookStatus();
+  if (force) {
+    status.tracker = {};
+  }
   const current = getSectionState("scoreboard");
   const { nextScoreboard, changed, appliedFields } = applyScoreSightFields(
     current,
     fields,
     mapping,
-    { force }
+    { force, tracker: status.tracker, consensusFrames: 3 }
   );
 
   if (changed) {
