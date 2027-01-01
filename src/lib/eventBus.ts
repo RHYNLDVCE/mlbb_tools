@@ -6,6 +6,14 @@ const EVENT_NAME = "mlbb:state";
 declare global {
   var __mlbbBus: EventEmitter | undefined;
   var __mlbbStateVersion: number | undefined;
+  var __mlbbBootId: string | undefined;
+}
+
+export function getServerBootId(): string {
+  if (!globalThis.__mlbbBootId) {
+    globalThis.__mlbbBootId = String(Date.now());
+  }
+  return globalThis.__mlbbBootId;
 }
 
 export function getStateVersion(): number {

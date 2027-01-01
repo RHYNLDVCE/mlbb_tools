@@ -61,6 +61,7 @@ class RealtimeStore {
   lastUpdated: number | null = null;
 
   private version: string | null = null;
+  private bootId: string | null = null;
   private listeners = new Set<() => void>();
   private started = false;
   private inFlight = false;
@@ -119,6 +120,23 @@ class RealtimeStore {
           : "";
       const res = await fetch(`/api/state${query}`, { cache: "no-store" });
       updateServerClockFromHeaders(res.headers);
+
+      // Automatically reload OBS overlay pages when the server container restarts/rebuilds
+      // so OBS never stays stuck running an outdated cached JS bundle.
+      const nextBootId = res.headers.get("x-server-boot-id");
+      if (nextBootId) {
+        if (
+          this.bootId &&
+          this.bootId !== nextBootId &&
+          typeof window !== "undefined" &&
+          window.location.pathname.startsWith("/overlay")
+        ) {
+          this.bootId = nextBootId;
+          window.location.reload();
+          return;
+        }
+        this.bootId = nextBootId;
+      }
 
       if (res.status === 304) {
         if (!this.connected || this.error) {

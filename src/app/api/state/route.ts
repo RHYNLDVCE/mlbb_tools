@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFullState } from "@/lib/db";
-import { getStateVersion } from "@/lib/eventBus";
+import { getServerBootId, getStateVersion } from "@/lib/eventBus";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -8,6 +8,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   try {
     const currentVersion = String(getStateVersion());
+    const bootId = getServerBootId();
     const clientVersion = request.nextUrl.searchParams.get("v");
     const serverTime = String(Date.now());
 
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest) {
         headers: {
           "Cache-Control": "no-store",
           "X-State-Version": currentVersion,
+          "X-Server-Boot-Id": bootId,
           "X-Server-Time": serverTime,
         },
       });
@@ -27,6 +29,7 @@ export async function GET(request: NextRequest) {
       headers: {
         "Cache-Control": "no-store",
         "X-State-Version": currentVersion,
+        "X-Server-Boot-Id": bootId,
         "X-Server-Time": serverTime,
       },
     });
