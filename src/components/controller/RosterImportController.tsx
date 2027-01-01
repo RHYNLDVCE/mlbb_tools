@@ -1012,12 +1012,19 @@ export function RosterImportController({
               className="hidden"
             />
             <input
-              ref={folderInputRef}
+              ref={(el) => {
+                folderInputRef.current = el;
+                if (el) {
+                  el.webkitdirectory = true;
+                  el.setAttribute("webkitdirectory", "");
+                  el.setAttribute("directory", "");
+                  el.setAttribute("mozdirectory", "");
+                }
+              }}
               type="file"
               multiple
               onChange={handleFolderChange}
               className="hidden"
-              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
             />
 
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
@@ -1107,12 +1114,19 @@ export function RosterImportController({
               className="hidden"
             />
             <input
-              ref={photoFolderInputRef}
+              ref={(el) => {
+                photoFolderInputRef.current = el;
+                if (el) {
+                  el.webkitdirectory = true;
+                  el.setAttribute("webkitdirectory", "");
+                  el.setAttribute("directory", "");
+                  el.setAttribute("mozdirectory", "");
+                }
+              }}
               type="file"
               multiple
               onChange={handlePhotoFileChange}
               className="hidden"
-              {...({ webkitdirectory: "", directory: "" } as Record<string, string>)}
             />
 
             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#111111] text-white">
