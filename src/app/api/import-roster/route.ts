@@ -172,9 +172,19 @@ function parseCsv(input: string): string[][] {
   return rows;
 }
 
+function normalizeLogoStem(raw: string): string {
+  const base = path.posix.basename(raw.replace(/\\/g, "/"));
+  const stem = path.posix.parse(base).name;
+  return stem
+    .toLowerCase()
+    .replace(/[\s_-]*logo$/i, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
 function parseTeamsFromCsv(
   csvText: string,
-  logoLookup: Map<string, string>
+  logoLookup: Map<string, string>,
+  logoStemLookup: Map<string, string>
 ): ImportedTeam[] {
   const rows = parseCsv(csvText);
   if (rows.length < 2) {
@@ -241,21 +251,56 @@ function parseTeamsFromCsv(
       }
       usedTeamIds.add(candidateId);
 
-      // Resolve logo URL from extracted zip map
+      // Resolve logo URL from extracted zip/folder map:
+      // 1. Exact path or filename from CSV "Logo File" column
+      // 2. Same filename stem with different extension (e.g. .jpg -> .png)
+      // 3. Fallback match by team name, tag, or tracking code (even if CSV Logo File is blank/outdated)
       let logoUrl = DEFAULT_TEAM_LOGO;
       if (logoFile) {
         const normalizedPath = normalizeZipPath(logoFile);
         const baseName = path.posix.basename(normalizedPath);
-        const matched = logoLookup.get(normalizedPath) ?? logoLookup.get(baseName);
+        const stemKey = normalizeLogoStem(baseName);
+        const matched =
+          logoLookup.get(normalizedPath) ??
+          logoLookup.get(baseName) ??
+          (stemKey ? logoStemLookup.get(stemKey) : undefined);
         if (matched) {
           logoUrl = matched;
-        } else if (
-          logoFile.startsWith("/") ||
-          logoFile.startsWith("http://") ||
-          logoFile.startsWith("https://")
-        ) {
-          logoUrl = logoFile;
         }
+      }
+
+      if (!logoUrl) {
+        const derivedTag = teamTag || deriveTeamTag(effectiveTeamName);
+        const candidateKeys = [
+          effectiveTeamName,
+          derivedTag,
+          trackingCode,
+        ]
+          .map((v) =>
+            v
+              .toLowerCase()
+              .replace(/[\s_-]*logo$/i, "")
+              .replace(/[^a-z0-9]/g, "")
+          )
+          .filter((k) => k.length >= 2);
+
+        for (const key of candidateKeys) {
+          const matched = logoStemLookup.get(key);
+          if (matched) {
+            logoUrl = matched;
+            break;
+          }
+        }
+      }
+
+      if (
+        !logoUrl &&
+        logoFile &&
+        (logoFile.startsWith("/") ||
+          logoFile.startsWith("http://") ||
+          logoFile.startsWith("https://"))
+      ) {
+        logoUrl = logoFile;
       }
 
       acc = {
@@ -331,6 +376,7 @@ export async function POST(request: NextRequest) {
         : "";
 
     const logoLookup = new Map<string, string>();
+    const logoStemLookup = new Map<string, string>();
     let csvText = "";
     let logosCount = 0;
     let sourceFilename = "";
@@ -374,6 +420,11 @@ export async function POST(request: NextRequest) {
       const lowerBase = path.posix.basename(normalized);
       if (!logoLookup.has(lowerBase)) {
         logoLookup.set(lowerBase, publicUrl);
+      }
+
+      const stemKey = normalizeLogoStem(lowerBase);
+      if (stemKey && !logoStemLookup.has(stemKey)) {
+        logoStemLookup.set(stemKey, publicUrl);
       }
       logosCount++;
     };
@@ -490,7 +541,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const teams = parseTeamsFromCsv(csvText, logoLookup);
+    const teams = parseTeamsFromCsv(csvText, logoLookup, logoStemLookup);
     const playersCount = teams.reduce((sum, t) => sum + t.players.length, 0);
 
     const currentRoster = getSectionState("roster");
