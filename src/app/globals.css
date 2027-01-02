@@ -47,8 +47,8 @@
   --border-strong: rgba(148, 163, 184, 0.48);
   --border-crisp: #DCE0E6;
 
-  /* Semantic accents */
-  --accent-primary: #38BDF8;
+  /* Semantic accents (10% restrained budget) */
+  --accent-primary: #F1F5F9;
   --accent-blue: #3B82F6;
   --accent-red: #EF4444;
   --accent-live: #10B981;
@@ -99,7 +99,7 @@ body {
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid #CBD5E1;
   outline-offset: 2px;
 }
 

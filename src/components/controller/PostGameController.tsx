@@ -32,14 +32,14 @@ interface PostGameControllerProps {
 }
 
 const INPUT_BASE_CLASS =
-  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const INPUT_CLASS = `${INPUT_BASE_CLASS} px-3`;
 
 const COMPACT_NUM_INPUT_CLASS = `${INPUT_BASE_CLASS} px-1 text-center tabular-nums`;
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function PostGameController({
   postgame,
@@ -267,10 +267,10 @@ export function PostGameController({
                 const isSelected = postgame.winner === w;
                 const activeClass =
                   w === "blue"
-                    ? "bg-blue-500/15 border-blue-500/35 text-blue-300"
+                    ? "bg-blue-500/10 border-blue-500/30 text-blue-400"
                     : w === "red"
-                      ? "bg-red-500/15 border-red-500/35 text-red-300"
-                      : "bg-[#222A3A] border-slate-400/25 text-[#F1F5F9]";
+                      ? "bg-red-500/10 border-red-500/30 text-red-400"
+                      : "bg-[#222A3A] border-slate-300/35 text-[#F1F5F9]";
                 return (
                   <button
                     key={w}
@@ -331,16 +331,18 @@ export function PostGameController({
         return (
           <section
             key={side}
-            className={`overflow-hidden rounded-xl border border-slate-400/15 border-t-2 ${
-              isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
-            } bg-[#12161F]`}
+            className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
           >
             {/* Team Totals Row */}
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-400/15 p-5">
+            <div
+              className={`flex flex-wrap items-end justify-between gap-4 border-b border-slate-400/15 p-5 ${
+                isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
+              }`}
+            >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-3">
                   <h3 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
-                    <span className={isBlue ? "text-blue-300" : "text-red-300"}>
+                    <span className={isBlue ? "text-blue-400" : "text-red-400"}>
                       {isBlue ? "Blue team" : "Red team"}
                     </span>
                     <span className="mx-2 text-[#94A3B8]">/</span>
@@ -381,7 +383,7 @@ export function PostGameController({
                           [field]: val,
                         })
                       }
-                      className="min-h-[38px] w-24 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-1.5 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="min-h-[38px] w-24 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-1.5 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                   </div>
                 ))}

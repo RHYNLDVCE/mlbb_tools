@@ -26,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plusJakartaSans.variable} ${chakraPetch.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-background text-foreground selection:bg-accent-primary/25 selection:text-foreground">
+      <body className="min-h-full flex flex-col font-sans bg-background text-foreground selection:bg-slate-300/25 selection:text-foreground">
         {children}
       </body>
     </html>

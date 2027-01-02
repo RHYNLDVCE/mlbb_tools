@@ -35,10 +35,10 @@ const TIMER_PRESETS = [
 ];
 
 const INPUT_CLASS =
-  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function UpcomingController({
   upcoming,
@@ -226,7 +226,7 @@ export function UpcomingController({
                   onChange={(e) =>
                     void onUpdate({ ...upcoming, matchFormat: e.target.value })
                   }
-                  className="min-h-[40px] w-40 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="min-h-[40px] w-40 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 />
                 <div
                   role="group"
@@ -242,10 +242,10 @@ export function UpcomingController({
                         onClick={() =>
                           void onUpdate({ ...upcoming, matchFormat: fmt.value })
                         }
-                        className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                        className={`min-h-[36px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                           active
-                            ? "bg-[#38BDF8] text-[#0B0D11]"
-                            : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                            ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                            : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                         }`}
                       >
                         {fmt.label}
@@ -262,7 +262,7 @@ export function UpcomingController({
         <section className="rounded-xl border border-slate-400/15 bg-[#12161F] lg:col-span-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 px-5 py-4">
             <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#38BDF8]" />
+              <Clock className="h-4 w-4 text-[#CBD5E1]" />
               <h2 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
                 Countdown timer
               </h2>
@@ -271,7 +271,7 @@ export function UpcomingController({
               aria-live="polite"
               className={`rounded-lg border px-3.5 py-1 font-display text-lg font-bold tabular-nums transition-colors duration-150 ease-out ${
                 upcoming.timer.running
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  ? "border-slate-300/35 bg-[#222A3A] text-emerald-400"
                   : "border-slate-400/25 bg-[#191F2B] text-[#F1F5F9]"
               }`}
             >
@@ -290,7 +290,7 @@ export function UpcomingController({
                 className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   upcoming.timer.running
                     ? "border border-slate-400/25 bg-[#191F2B] text-[#F1F5F9] hover:bg-[#222A3A]"
-                    : "bg-[#38BDF8] text-[#0B0D11] hover:bg-sky-300"
+                    : "bg-[#F1F5F9] text-[#0B0D11] hover:bg-white"
                 }`}
               >
                 {upcoming.timer.running ? (
@@ -324,10 +324,10 @@ export function UpcomingController({
                     onClick={() =>
                       void onUpdate({ ...upcoming, timerFormat: fmt })
                     }
-                    className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                    className={`min-h-[36px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                       upcoming.timerFormat === fmt
-                        ? "bg-[#38BDF8] text-[#0B0D11]"
-                        : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                        ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                        : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                     }`}
                   >
                     {fmt === "mmss" ? "MM:SS" : "Minutes"}
@@ -353,10 +353,10 @@ export function UpcomingController({
                         key={p.sec}
                         type="button"
                         onClick={() => handleResetTimer(p.sec)}
-                        className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                        className={`min-h-[36px] rounded-md border px-3 py-1.5 text-sm font-medium tabular-nums transition-colors duration-150 ease-out ${FOCUS_RING} ${
                           upcoming.timer.duration === p.sec
-                            ? "bg-[#38BDF8] text-[#0B0D11]"
-                            : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                            ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                            : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                         }`}
                       >
                         {p.label}
@@ -380,7 +380,7 @@ export function UpcomingController({
                     min={0}
                     value={upcoming.timer.duration}
                     onValueChange={(duration) => handleResetTimer(duration)}
-                    className="min-h-[40px] w-28 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="min-h-[40px] w-28 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   />
                 </div>
               </div>
@@ -407,20 +407,18 @@ export function UpcomingController({
               className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
             >
               <div
-                className={`flex items-center justify-between border-b px-5 py-3.5 ${
-                  isT1
-                    ? "border-blue-500/30 bg-blue-500/10"
-                    : "border-red-500/30 bg-red-500/10"
+                className={`flex items-center justify-between border-b border-slate-400/15 px-5 py-3.5 ${
+                  isT1 ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
                 }`}
               >
                 <h2
                   className={`font-display text-lg font-semibold tracking-tight ${
-                    isT1 ? "text-blue-300" : "text-red-300"
+                    isT1 ? "text-blue-400" : "text-red-400"
                   }`}
                 >
                   {isT1 ? "Team 1 (Blue side)" : "Team 2 (Red side)"}
                 </h2>
-                <span className="text-[13px] font-medium text-[#CBD5E1]">
+                <span className="text-[13px] font-medium text-[#94A3B8]">
                   {isT1 ? "Left slot" : "Right slot"}
                 </span>
               </div>

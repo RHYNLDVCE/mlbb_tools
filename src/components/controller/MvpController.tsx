@@ -30,10 +30,10 @@ interface MvpControllerProps {
 }
 
 const INPUT_CLASS =
-  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function MvpController({
   mvp,
@@ -138,7 +138,7 @@ export function MvpController({
                 onClick={() => void onUpdate({ ...mvp, visible: true })}
                 className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   mvp.visible
-                    ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                     : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
@@ -151,7 +151,7 @@ export function MvpController({
                 onClick={() => void onUpdate({ ...mvp, visible: false })}
                 className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   !mvp.visible
-                    ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                     : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
@@ -191,7 +191,7 @@ export function MvpController({
                 <div className="flex items-center justify-between">
                   <span
                     className={`text-[13px] font-medium ${
-                      isBlue ? "text-blue-300" : "text-red-300"
+                      isBlue ? "text-blue-400" : "text-red-400"
                     }`}
                   >
                     {isBlue ? "Blue team" : "Red team"} ({team.name})
@@ -210,7 +210,7 @@ export function MvpController({
                         onClick={() => loadFromPostgamePlayer(side, p)}
                         className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                           isLoaded
-                            ? "border-amber-500/45 bg-amber-500/15 text-amber-300"
+                            ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                             : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
                         }`}
                       >
@@ -259,8 +259,8 @@ export function MvpController({
                     className={`min-h-[34px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                       isSelected
                         ? s === "blue"
-                          ? "border-blue-500/35 bg-blue-500/15 text-blue-300"
-                          : "border-red-500/35 bg-red-500/15 text-red-300"
+                          ? "border-blue-500/30 bg-blue-500/10 text-blue-400"
+                          : "border-red-500/30 bg-red-500/10 text-red-400"
                         : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                     }`}
                   >

@@ -70,7 +70,7 @@ function getShortPhaseCode(phase: DraftPhaseDefinition): string {
 }
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function DraftController({
   draft,
@@ -485,7 +485,7 @@ export function DraftController({
               title="Tournament name"
               aria-label="Tournament name"
               placeholder="Tournament"
-              className={`h-9 w-56 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none 2xl:w-64 ${FOCUS_RING}`}
+              className={`h-9 w-56 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none 2xl:w-64 ${FOCUS_RING}`}
             />
             <input
               type="text"
@@ -496,10 +496,10 @@ export function DraftController({
               title="Match format (e.g. BO3, BO5)"
               aria-label="Match format"
               placeholder="BO3"
-              className={`h-9 w-28 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-center text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+              className={`h-9 w-28 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-center text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
             />
             <div
-              className="flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 transition-colors duration-150 ease-out hover:border-slate-400/40 focus-within:border-sky-400/80 focus-within:ring-2 focus-within:ring-sky-400/80"
+              className="flex h-9 cursor-pointer items-center gap-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 transition-colors duration-150 ease-out hover:border-slate-400/40 focus-within:border-slate-300/60 focus-within:ring-2 focus-within:ring-slate-300/70"
               onClick={focusFieldControl}
               title="Game number"
             >
@@ -531,7 +531,7 @@ export function DraftController({
               title={`Hero voice lines: ${draft.playVoiceLines ? "On" : "Off"}`}
               className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 draft.playVoiceLines
-                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20"
+                  ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9] hover:bg-[#2A3346]"
                   : "border-slate-400/25 bg-[#191F2B] text-[#94A3B8] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
               }`}
             >
@@ -549,7 +549,7 @@ export function DraftController({
             <div
               className={`flex h-9 min-w-[68px] items-center justify-center rounded-lg border px-3 font-display text-lg font-bold tabular-nums transition-colors duration-150 ease-out ${
                 draft.timerRunning
-                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+                  ? "border-slate-300/35 bg-[#191F2B] text-emerald-400"
                   : "border-slate-400/25 bg-[#0B0D11] text-[#F1F5F9]"
               }`}
             >
@@ -563,7 +563,7 @@ export function DraftController({
                 onClick={handleTimerToggle}
                 className={`inline-flex cursor-pointer items-center gap-1.5 px-3 text-sm font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   draft.timerRunning
-                    ? "bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                    ? "bg-[#222A3A] text-[#F1F5F9] hover:bg-[#2A3346]"
                     : "text-[#F1F5F9] hover:bg-[#222A3A]"
                 }`}
               >
@@ -655,7 +655,7 @@ export function DraftController({
                   ? "Advance controller to Post-Draft showcase"
                   : "Advance draft phase, reset and start timer"
               }
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#F1F5F9] px-3.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
             >
               <FastForward className="h-4 w-4" />
               {isFinalPhase ? "Proceed to post-draft" : "Force next phase"}
@@ -679,7 +679,7 @@ export function DraftController({
               title="Sync teams, picks, and bans to Post-Draft, Scoreboard, and Postgame"
               className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 syncMsg
-                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+                  ? "border-slate-300/35 bg-[#222A3A] text-emerald-400"
                   : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
               }`}
             >
@@ -708,18 +708,26 @@ export function DraftController({
                 ? "Adjustment phase"
                 : "Click or press Enter to open hero picker for this phase"
             }
-            className={`flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border border-l-[3px] px-3 text-left transition-colors duration-150 ease-out ${FOCUS_RING} ${
+            className={`flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border px-3 text-left transition-colors duration-150 ease-out ${FOCUS_RING} ${
               currentPhaseDef.side === "blue"
-                ? "border-blue-500/30 border-l-[#3B82F6] bg-blue-500/10 hover:bg-blue-500/15"
+                ? "border-slate-400/25 bg-blue-500/[0.06] hover:bg-blue-500/10"
                 : currentPhaseDef.side === "red"
-                  ? "border-red-500/30 border-l-[#EF4444] bg-red-500/10 hover:bg-red-500/15"
-                  : "border-slate-400/25 border-l-emerald-400 bg-[#191F2B] hover:bg-[#222A3A]"
+                  ? "border-slate-400/25 bg-red-500/[0.06] hover:bg-red-500/10"
+                  : "border-slate-400/25 bg-[#191F2B] hover:bg-[#222A3A]"
             }`}
           >
             <span className="font-display text-[13px] font-semibold tabular-nums text-[#94A3B8]">
               {draft.currentPhase + 1}/{DRAFT_PHASES.length}
             </span>
-            <span className="whitespace-nowrap text-sm font-semibold text-[#F1F5F9]">
+            <span
+              className={`whitespace-nowrap text-sm font-semibold ${
+                currentPhaseDef.side === "blue"
+                  ? "text-blue-400"
+                  : currentPhaseDef.side === "red"
+                    ? "text-red-400"
+                    : "text-[#F1F5F9]"
+              }`}
+            >
               {currentPhaseDef.label}
             </span>
             {currentPhaseDef.action !== "adjustment" && (
@@ -751,16 +759,16 @@ export function DraftController({
                     const isPast = idx < draft.currentPhase;
                     const activePhaseClasses =
                       phase.side === "blue"
-                        ? "border-[#3B82F6] bg-[#3B82F6] text-white"
+                        ? "border-blue-400/45 bg-blue-500/15 text-blue-300"
                         : phase.side === "red"
-                          ? "border-[#EF4444] bg-[#EF4444] text-white"
-                          : "border-emerald-500 bg-emerald-500 text-[#0B0D11]";
-                    const sideIndicator =
+                          ? "border-red-400/45 bg-red-500/15 text-red-300"
+                          : "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]";
+                    const upcomingTextClass =
                       phase.side === "blue"
-                        ? "border-b-[#3B82F6]"
+                        ? "text-blue-400/85"
                         : phase.side === "red"
-                          ? "border-b-[#EF4444]"
-                          : "border-b-emerald-400";
+                          ? "text-red-400/85"
+                          : "text-[#CBD5E1]";
 
                     return (
                       <button
@@ -772,8 +780,8 @@ export function DraftController({
                           isCurrent
                             ? activePhaseClasses
                             : isPast
-                              ? `border-slate-400/15 bg-[#0B0D11] text-[#94A3B8] hover:bg-[#191F2B] hover:text-[#F1F5F9]`
-                              : `border-slate-400/20 border-b-2 ${sideIndicator} bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]`
+                              ? "border-slate-400/15 bg-[#0B0D11] text-[#94A3B8] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
+                              : `border-slate-400/20 bg-[#191F2B] ${upcomingTextClass} hover:bg-[#222A3A] hover:text-[#F1F5F9]`
                         }`}
                       >
                         {getShortPhaseCode(phase)}
@@ -796,11 +804,11 @@ export function DraftController({
           const picks = isBlue ? draft.bluePicks : draft.redPicks;
 
           const activeBanSlotClass = isBlue
-            ? "!border-[#3B82F6] !bg-blue-500/25 ring-2 ring-[#3B82F6]"
-            : "!border-[#EF4444] !bg-red-500/25 ring-2 ring-[#EF4444]";
+            ? "!border-blue-400/60 !bg-blue-500/15 ring-1 ring-blue-400/60"
+            : "!border-red-400/60 !bg-red-500/15 ring-1 ring-red-400/60";
           const activePickRowClass = isBlue
-            ? "bg-blue-500/15 ring-1 ring-inset ring-[#3B82F6]"
-            : "bg-red-500/15 ring-1 ring-inset ring-[#EF4444]";
+            ? "bg-blue-500/[0.08] ring-1 ring-inset ring-blue-400/45"
+            : "bg-red-500/[0.08] ring-1 ring-inset ring-red-400/45";
 
           const isSideActive =
             currentPhaseDef.side === side || currentPhaseDef.side === "both";
@@ -877,29 +885,29 @@ export function DraftController({
           return (
             <section
               key={side}
-              className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
-                isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-              }`}
+              className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
             >
               {/* Team Header Strip */}
               <div
-                className={`border-b px-4 py-3 ${
-                  isBlue
-                    ? "border-blue-500/20 bg-blue-500/10"
-                    : "border-red-500/20 bg-red-500/10"
+                className={`border-b border-slate-400/15 px-4 py-3 ${
+                  isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
                 }`}
               >
                 <div className="mb-2.5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
                     <h3
                       className={`font-display text-lg font-semibold ${
-                        isBlue ? "text-blue-300" : "text-red-300"
+                        isBlue ? "text-blue-400" : "text-red-400"
                       }`}
                     >
                       {isBlue ? "Blue side" : "Red side"}
                     </h3>
                     {isSideActive && (
-                      <span className="text-[13px] font-semibold text-emerald-400">
+                      <span
+                        className={`text-[13px] font-semibold ${
+                          isBlue ? "text-blue-300" : "text-red-300"
+                        }`}
+                      >
                         {currentPhaseDef.action === "adjustment"
                           ? "Adjusting roster"
                           : "Active turn"}
@@ -926,7 +934,7 @@ export function DraftController({
                     onChange={(e) => updateTeam({ name: e.target.value })}
                     placeholder={isBlue ? "Blue team name" : "Red team name"}
                     aria-label={isBlue ? "Blue team name" : "Red team name"}
-                    className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                   <input
                     type="text"
@@ -935,7 +943,7 @@ export function DraftController({
                     placeholder="Tag"
                     title="Team tag"
                     aria-label={`${isBlue ? "Blue" : "Red"} team tag`}
-                    className={`h-10 w-20 shrink-0 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 w-20 shrink-0 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                   <div className="inline-flex h-10 shrink-0 items-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
                     <button
@@ -1067,7 +1075,7 @@ export function DraftController({
                         key={idx}
                         className={`flex flex-wrap items-center gap-1.5 px-3 py-2 transition-colors duration-150 ease-out sm:flex-nowrap ${
                           isSwapSelected
-                            ? "bg-amber-500/15 ring-1 ring-inset ring-amber-400/70"
+                            ? "bg-[#222A3A] ring-1 ring-inset ring-slate-300/50"
                             : isTargetedPick
                               ? activePickRowClass
                               : "hover:bg-[#191F2B]/50"
@@ -1076,11 +1084,11 @@ export function DraftController({
                         <span
                           className={`inline-flex h-8 w-7 shrink-0 items-center justify-center rounded-md font-display text-sm font-bold tabular-nums ${
                             isSwapSelected
-                              ? "bg-amber-400 text-[#0B0D11]"
+                              ? "bg-[#F1F5F9] text-[#0B0D11]"
                               : isTargetedPick
                                 ? isBlue
-                                  ? "bg-[#3B82F6] text-white"
-                                  : "bg-[#EF4444] text-white"
+                                  ? "bg-blue-500/20 text-blue-300"
+                                  : "bg-red-500/20 text-red-300"
                                 : "bg-[#191F2B] text-[#94A3B8]"
                           }`}
                           title={
@@ -1105,9 +1113,9 @@ export function DraftController({
                             }
                             className={`inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
                               isSwapSelected
-                                ? "border-amber-300 bg-amber-400 text-[#0B0D11]"
+                                ? "border-[#F1F5F9] bg-[#F1F5F9] text-[#0B0D11]"
                                 : isSwapTarget
-                                  ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                                  ? "border-slate-300/40 bg-[#222A3A] text-[#F1F5F9] hover:bg-[#2A3346]"
                                   : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
                             }`}
                           >
@@ -1147,11 +1155,11 @@ export function DraftController({
                           }
                           placeholder={`Player ${idx + 1}`}
                           aria-label={`${isBlue ? "Blue" : "Red"} player ${idx + 1} name`}
-                          className={`h-9 min-w-[92px] flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                          className={`h-9 min-w-[92px] flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                         />
 
                         <div
-                          className="flex h-9 w-[108px] shrink-0 items-center gap-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-1.5 transition-colors duration-150 ease-out hover:border-slate-400/40 focus-within:border-sky-400/80 focus-within:ring-2 focus-within:ring-sky-400/80"
+                          className="flex h-9 w-[108px] shrink-0 items-center gap-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-1.5 transition-colors duration-150 ease-out hover:border-slate-400/40 focus-within:border-slate-300/60 focus-within:ring-2 focus-within:ring-slate-300/70"
                           title={
                             selectedSpell
                               ? `Battle spell: ${selectedSpell}`

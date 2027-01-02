@@ -33,10 +33,10 @@ interface ScheduleControllerProps {
 }
 
 const INPUT_CLASS =
-  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function ScheduleController({
   schedule,
@@ -117,7 +117,7 @@ export function ScheduleController({
             <button
               type="button"
               onClick={handleAddMatch}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#38BDF8] px-4 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 ${FOCUS_RING}`}
+              className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#F1F5F9] px-4 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white ${FOCUS_RING}`}
             >
               <Plus className="h-4 w-4" />
               Add match
@@ -200,10 +200,10 @@ export function ScheduleController({
                 onClick={() =>
                   void onUpdate({ ...schedule, layout: "horizontal" })
                 }
-                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   schedule.layout === "horizontal"
-                    ? "bg-[#38BDF8] text-[#0B0D11]"
-                    : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
                 <Columns className="h-4 w-4" /> Horizontal
@@ -213,10 +213,10 @@ export function ScheduleController({
                 onClick={() =>
                   void onUpdate({ ...schedule, layout: "vertical" })
                 }
-                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   schedule.layout === "vertical"
-                    ? "bg-[#38BDF8] text-[#0B0D11]"
-                    : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
                 <Rows className="h-4 w-4" /> Vertical
@@ -284,7 +284,7 @@ export function ScheduleController({
                         updateItem(item.id, { time: e.target.value })
                       }
                       placeholder="14:00"
-                      className="min-h-[38px] w-24 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="min-h-[38px] w-24 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                   </div>
 
@@ -303,10 +303,10 @@ export function ScheduleController({
                           status: e.target.value as ScheduleItem["status"],
                         })
                       }
-                      className={`min-h-[38px] cursor-pointer rounded-lg border bg-[#191F2B] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out hover:bg-[#222A3A] ${FOCUS_RING} ${
+                      className={`min-h-[38px] cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out hover:bg-[#222A3A] ${FOCUS_RING} ${
                         item.status === "live"
-                          ? "border-emerald-500/40 text-emerald-300"
-                          : "border-slate-400/25 text-[#F1F5F9]"
+                          ? "text-emerald-400"
+                          : "text-[#F1F5F9]"
                       }`}
                     >
                       <option value="upcoming">Upcoming</option>
@@ -323,7 +323,7 @@ export function ScheduleController({
                     title={item.show ? "Hide from overlay" : "Show on overlay"}
                     className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                       item.show
-                        ? "border-sky-400/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20"
+                        ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9] hover:bg-[#283144]"
                         : "border-slate-400/25 bg-[#191F2B] text-[#94A3B8] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
                     }`}
                   >
@@ -373,9 +373,9 @@ export function ScheduleController({
               {/* Team A vs Team B Matchup */}
               <div className="grid grid-cols-1 items-start gap-5 p-5 md:grid-cols-11">
                 {/* Team 1 (Blue / Left) */}
-                <div className="space-y-3 border-l-2 border-l-[#3B82F6] pl-3.5 md:col-span-5">
+                <div className="space-y-3 md:col-span-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-semibold text-blue-300">
+                    <span className="text-[13px] font-semibold text-blue-400">
                       Team A (Left)
                     </span>
                   </div>
@@ -430,7 +430,7 @@ export function ScheduleController({
                       onChange={(e) =>
                         updateItem(item.id, { score1: e.target.value })
                       }
-                      className="min-h-[40px] w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-2 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="min-h-[40px] w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-2 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                   </div>
 
@@ -451,9 +451,9 @@ export function ScheduleController({
                 </div>
 
                 {/* Team 2 (Red / Right) */}
-                <div className="space-y-3 border-l-2 border-l-[#EF4444] pl-3.5 md:col-span-5 md:border-l-0 md:border-r-2 md:border-r-[#EF4444] md:pl-0 md:pr-3.5">
+                <div className="space-y-3 md:col-span-5">
                   <div className="flex items-center justify-between md:justify-end">
-                    <span className="text-[13px] font-semibold text-red-300">
+                    <span className="text-[13px] font-semibold text-red-400">
                       Team B (Right)
                     </span>
                   </div>
@@ -498,7 +498,7 @@ export function ScheduleController({
                       onChange={(e) =>
                         updateItem(item.id, { score2: e.target.value })
                       }
-                      className="min-h-[40px] w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-2 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="min-h-[40px] w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-2 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                     <input
                       type="text"

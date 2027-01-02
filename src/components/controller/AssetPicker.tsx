@@ -212,7 +212,7 @@ export function ImageUploadInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
         />
         <input
           ref={inputRef}
@@ -227,7 +227,7 @@ export function ImageUploadInput({
           disabled={uploading}
           aria-label={uploading ? "Uploading image" : "Upload image"}
           title="Upload image"
-          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
         >
           <Upload className="h-4 w-4 text-[#94A3B8]" />
           {!compact && <span>{uploading ? "Uploading..." : "Upload"}</span>}
@@ -291,7 +291,7 @@ export function LogoUploadButton({
         disabled={uploading}
         aria-label={uploading ? "Uploading logo" : title}
         title={uploading ? "Uploading logo..." : title}
-        className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+        className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
       >
         {hasValidImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -426,12 +426,12 @@ export function HeroPickerButton({
     }
   };
 
-  const borderClass =
+  const surfaceClass =
     accent === "blue"
-      ? "border-slate-400/25 border-l-2 border-l-[#3B82F6] hover:border-slate-400/40 hover:border-l-[#3B82F6]"
+      ? "border-slate-400/25 bg-blue-500/[0.06] hover:border-slate-400/40 hover:bg-blue-500/[0.10]"
       : accent === "red"
-        ? "border-slate-400/25 border-l-2 border-l-[#EF4444] hover:border-slate-400/40 hover:border-l-[#EF4444]"
-        : "border-slate-400/25 hover:border-slate-400/40";
+        ? "border-slate-400/25 bg-red-500/[0.06] hover:border-slate-400/40 hover:bg-red-500/[0.10]"
+        : "border-slate-400/25 bg-[#191F2B] hover:border-slate-400/40 hover:bg-[#222A3A]";
 
   const isBan = size === "ban";
   const sizeClasses = isBan
@@ -460,7 +460,7 @@ export function HeroPickerButton({
           setHighlightedIndex(0);
           setOpen(true);
         }}
-        className={`flex w-full cursor-pointer items-center rounded-lg border bg-[#191F2B] text-left transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${borderClass} ${sizeClasses} ${className}`}
+        className={`flex w-full cursor-pointer items-center rounded-lg border text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${surfaceClass} ${sizeClasses} ${className}`}
       >
         <div
           className={`flex shrink-0 items-center justify-center overflow-hidden rounded border border-slate-400/15 bg-[#12161F] ${imgClasses}`}
@@ -518,7 +518,7 @@ export function HeroPickerButton({
                     e.stopPropagation();
                     setOpen(false);
                   }}
-                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -537,7 +537,7 @@ export function HeroPickerButton({
                       setHighlightedIndex(0);
                     }}
                     placeholder="Search hero name..."
-                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   />
                   {query && (
                     <button
@@ -581,9 +581,9 @@ export function HeroPickerButton({
                         aria-selected={isHighlighted}
                         onMouseEnter={() => setHighlightedIndex(idx)}
                         onClick={() => handleSelectHero(hero)}
-                        className={`flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                        className={`flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                           isHighlighted
-                            ? "border-[#38BDF8]/50 bg-[#222A3A] text-[#F1F5F9]"
+                            ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                             : isSelected
                               ? "border-slate-400/25 bg-[#191F2B] text-[#F1F5F9]"
                               : "border-transparent bg-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
@@ -602,7 +602,7 @@ export function HeroPickerButton({
                         {isSelected && (
                           <Check
                             aria-label="Selected"
-                            className="h-4 w-4 shrink-0 text-[#38BDF8]"
+                            className="h-4 w-4 shrink-0 text-[#F1F5F9]"
                           />
                         )}
                       </button>
@@ -623,7 +623,7 @@ export function HeroPickerButton({
                       onSelect({ name: "", img: "" });
                       setOpen(false);
                     }}
-                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     Clear
                   </button>
@@ -783,7 +783,7 @@ export function ItemPickerButton({
         }}
         title={selectedItem || `Item slot ${(slotIndex ?? 0) + 1}`}
         aria-label={selectedItem || `Select item for slot ${(slotIndex ?? 0) + 1}`}
-        className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+        className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
       >
         {selectedObj ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -833,7 +833,7 @@ export function ItemPickerButton({
                         e.stopPropagation();
                         handleSelectItem("");
                       }}
-                      className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     >
                       Clear slot
                     </button>
@@ -845,7 +845,7 @@ export function ItemPickerButton({
                       e.stopPropagation();
                       setOpen(false);
                     }}
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -865,7 +865,7 @@ export function ItemPickerButton({
                       setHighlightedIndex(0);
                     }}
                     placeholder="Search item..."
-                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   />
                   {query && (
                     <button
@@ -909,11 +909,11 @@ export function ItemPickerButton({
                         aria-selected={isHighlighted}
                         onMouseEnter={() => setHighlightedIndex(idx)}
                         onClick={() => handleSelectItem(item.name)}
-                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                           isHighlighted
-                            ? "border-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
+                            ? "border-slate-300/45 bg-[#222A3A] text-[#F1F5F9]"
                             : isSelected
-                              ? "border-[#38BDF8]/50 bg-[#191F2B] text-[#F1F5F9]"
+                              ? "border-slate-300/30 bg-[#191F2B] text-[#F1F5F9]"
                               : "border-slate-400/15 bg-[#0B0D11]/60 text-[#CBD5E1] hover:border-slate-400/35 hover:bg-[#191F2B]"
                         }`}
                       >
@@ -952,7 +952,7 @@ export function ItemPickerButton({
                       e.stopPropagation();
                       handleSelectItem("");
                     }}
-                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     Clear
                   </button>
@@ -994,7 +994,7 @@ export function LaneSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value as LaneRole)}
-      className={`w-full cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+      className={`w-full cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
         compact ? "h-10 px-2.5 text-sm" : "h-10 px-3 text-sm"
       } ${className}`}
     >
@@ -1092,7 +1092,7 @@ export function PlayerPhotoPicker({
           title={
             value ? `Player photo (${value})` : "Select or upload player photo"
           }
-          className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+          className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
         >
           {hasValidImage ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -1112,7 +1112,7 @@ export function PlayerPhotoPicker({
             type="button"
             data-picker-trigger="photo"
             onClick={() => setOpen(true)}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <ImageIcon className="h-4 w-4 text-[#94A3B8]" />
             <span>Gallery</span>
@@ -1121,7 +1121,7 @@ export function PlayerPhotoPicker({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <Upload className="h-4 w-4 text-[#94A3B8]" />
             <span>{uploading ? "Uploading..." : "Upload"}</span>
@@ -1159,7 +1159,7 @@ export function PlayerPhotoPicker({
                       fileRef.current?.click();
                     }}
                     disabled={uploading}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <Upload className="h-4 w-4 text-[#94A3B8]" />
                     <span>{uploading ? "Uploading..." : "Upload photo"}</span>
@@ -1171,7 +1171,7 @@ export function PlayerPhotoPicker({
                       e.stopPropagation();
                       setOpen(false);
                     }}
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -1187,7 +1187,7 @@ export function PlayerPhotoPicker({
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Filter by player or team folder..."
-                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   />
                   {query && (
                     <button
@@ -1206,7 +1206,7 @@ export function PlayerPhotoPicker({
                   value={value}
                   onChange={(e) => onChange(e.target.value)}
                   placeholder="Or paste custom photo URL..."
-                  className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 />
                 {uploadError && (
                   <p role="alert" className="text-[13px] text-[#FCA5A5]">
@@ -1233,9 +1233,9 @@ export function PlayerPhotoPicker({
                           onChange(p.img);
                           setOpen(false);
                         }}
-                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2.5 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2.5 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                           isSelected
-                            ? "border-[#38BDF8] bg-[#222A3A]"
+                            ? "border-slate-300/45 bg-[#222A3A]"
                             : "border-slate-400/15 bg-[#0B0D11]/60 hover:border-slate-400/35 hover:bg-[#191F2B]"
                         }`}
                       >

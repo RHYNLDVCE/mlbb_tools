@@ -80,10 +80,10 @@ const LANE_SHORT_LABELS: Record<LaneRole, string> = {
 };
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const INPUT_CLASS =
-  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 function getTeamSlotLanes(team: ImportedTeam | null): LaneRole[] {
   if (!team) return [];
@@ -822,21 +822,19 @@ export function RosterImportController({
       <div className="flex flex-col">
         {/* Colored Side Header Strip */}
         <div
-          className={`flex items-center justify-between gap-2 border-b px-5 py-3 ${
-            isBlue
-              ? "border-blue-500/30 bg-blue-500/10"
-              : "border-red-500/30 bg-red-500/10"
+          className={`flex items-center justify-between gap-2 border-b border-slate-400/15 px-5 py-3 ${
+            isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
           }`}
         >
           <h3
             className={`font-display text-lg font-semibold tracking-tight ${
-              isBlue ? "text-blue-300" : "text-red-300"
+              isBlue ? "text-blue-400" : "text-red-400"
             }`}
           >
             {isBlue ? "Blue side team" : "Red side team"}
           </h3>
           {selectedTeam && (
-            <span className="text-[13px] font-medium tabular-nums text-emerald-400">
+            <span className="text-[13px] font-medium tabular-nums text-[#94A3B8]">
               {startersReady} starters ready
             </span>
           )}
@@ -948,7 +946,7 @@ export function RosterImportController({
                         >
                           <span
                             className={`w-12 shrink-0 text-[13px] font-semibold tabular-nums ${
-                              isBlue ? "text-blue-300" : "text-red-300"
+                              isBlue ? "text-blue-400" : "text-red-400"
                             }`}
                           >
                             {LANE_SHORT_LABELS[slotLane]}
@@ -1032,8 +1030,8 @@ export function RosterImportController({
       role="status"
       className={`flex flex-wrap items-start justify-between gap-3 rounded-lg border px-4 py-3 ${
         banner.type === "success"
-          ? "border-emerald-500/35 bg-emerald-500/10 text-[#F1F5F9]"
-          : "border-red-500/35 bg-red-500/10 text-red-200"
+          ? "border-slate-400/20 bg-[#191F2B] text-[#F1F5F9]"
+          : "border-red-500/30 bg-red-500/[0.06] text-red-200"
       }`}
     >
       <div className="min-w-0 flex-1 space-y-1">
@@ -1138,8 +1136,8 @@ export function RosterImportController({
               role="status"
               className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 ${
                 systemBanner.type === "success"
-                  ? "border-emerald-500/35 bg-emerald-500/10 text-[#F1F5F9]"
-                  : "border-red-500/35 bg-red-500/10 text-red-200"
+                  ? "border-slate-400/20 bg-[#191F2B] text-[#F1F5F9]"
+                  : "border-red-500/30 bg-red-500/[0.06] text-red-200"
               }`}
             >
               <div className="flex items-center gap-2.5 text-sm font-medium">
@@ -1156,7 +1154,7 @@ export function RosterImportController({
                   <button
                     type="button"
                     onClick={() => onGoToPhase(systemBanner.actionPhase!)}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 ${FOCUS_RING}`}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#F1F5F9] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white ${FOCUS_RING}`}
                   >
                     {systemBanner.actionLabel}
                     <ArrowRight className="h-4 w-4" />
@@ -1247,11 +1245,11 @@ export function RosterImportController({
               onDrop={(e) => void handleDrop(e)}
               className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-5 py-6 text-center transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 isDragging
-                  ? "border-sky-400 bg-sky-500/10"
+                  ? "border-slate-300/60 bg-[#222A3A]"
                   : "border-slate-400/25 bg-[#191F2B]/60 hover:border-slate-400/45 hover:bg-[#191F2B]"
               }`}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#191F2B] text-[#38BDF8]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#191F2B] text-[#CBD5E1]">
                 {uploading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
@@ -1279,7 +1277,7 @@ export function RosterImportController({
                     e.stopPropagation();
                     fileInputRef.current?.click();
                   }}
-                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 disabled:opacity-50 ${FOCUS_RING}`}
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#F1F5F9] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white disabled:opacity-50 ${FOCUS_RING}`}
                 >
                   <Upload className="h-4 w-4" />
                   {uploading ? "Uploading..." : "Choose ZIP or CSV"}
@@ -1323,11 +1321,11 @@ export function RosterImportController({
               onDrop={(e) => void handlePhotoDrop(e)}
               className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-5 py-6 text-center transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 isDraggingPhotos
-                  ? "border-sky-400 bg-sky-500/10"
+                  ? "border-slate-300/60 bg-[#222A3A]"
                   : "border-slate-400/25 bg-[#191F2B]/60 hover:border-slate-400/45 hover:bg-[#191F2B]"
               }`}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#191F2B] text-[#38BDF8]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#191F2B] text-[#CBD5E1]">
                 {uploadingPhotos ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
@@ -1395,7 +1393,7 @@ export function RosterImportController({
 
           {/* Import Summary Strip */}
           {roster.teams.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-400/20 bg-[#191F2B] px-4 py-3">
               <div className="flex items-center gap-2.5 text-sm font-medium text-[#F1F5F9] tabular-nums">
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                 <span>
@@ -1449,10 +1447,10 @@ export function RosterImportController({
                 <button
                   type="button"
                   onClick={() => setNameDisplay("ign")}
-                  className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  className={`min-h-[36px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                     nameDisplay === "ign"
-                      ? "bg-[#38BDF8] text-[#0B0D11]"
-                      : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                      ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                      : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                   }`}
                 >
                   IGN
@@ -1460,10 +1458,10 @@ export function RosterImportController({
                 <button
                   type="button"
                   onClick={() => setNameDisplay("fullName")}
-                  className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  className={`min-h-[36px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                     nameDisplay === "fullName"
-                      ? "bg-[#38BDF8] text-[#0B0D11]"
-                      : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                      ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                      : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                   }`}
                 >
                   Full name
@@ -1485,7 +1483,7 @@ export function RosterImportController({
                 type="button"
                 onClick={() => void handleApplyMatch()}
                 disabled={applyingMatch || (!blueTeamId && !redTeamId)}
-                className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#38BDF8] px-5 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 disabled:opacity-40 ${FOCUS_RING}`}
+                className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#F1F5F9] px-5 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white disabled:opacity-40 ${FOCUS_RING}`}
               >
                 {applyingMatch ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1516,8 +1514,8 @@ export function RosterImportController({
                 role="status"
                 className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 ${
                   feedback.type === "success"
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-[#F1F5F9]"
-                    : "border-red-500/35 bg-red-500/10 text-red-200"
+                    ? "border-slate-400/20 bg-[#191F2B] text-[#F1F5F9]"
+                    : "border-red-500/30 bg-red-500/[0.06] text-red-200"
                 }`}
               >
                 <div className="flex items-center gap-2.5 text-sm font-medium">
@@ -1533,7 +1531,7 @@ export function RosterImportController({
                   <button
                     type="button"
                     onClick={() => onGoToPhase(feedback.actionPhase!)}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#38BDF8] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 ${FOCUS_RING}`}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#F1F5F9] px-3.5 py-1.5 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white ${FOCUS_RING}`}
                   >
                     {feedback.actionLabel}
                     <ArrowRight className="h-4 w-4" />
@@ -1550,7 +1548,7 @@ export function RosterImportController({
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-baseline gap-2.5">
-              <Users className="h-4 w-4 self-center text-[#38BDF8]" />
+              <Users className="h-4 w-4 self-center text-[#CBD5E1]" />
               <h2 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
                 Imported teams
               </h2>
@@ -1571,7 +1569,7 @@ export function RosterImportController({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by team or tag..."
-                className="min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] py-2 pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] py-2 pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               />
               {searchQuery && (
                 <button
@@ -1609,13 +1607,7 @@ export function RosterImportController({
                 return (
                   <article
                     key={team.id}
-                    className={`flex flex-col justify-between gap-4 rounded-xl border bg-[#12161F] p-4 transition-colors duration-150 ease-out ${
-                      isSelectedBlue
-                        ? "border-blue-500/50"
-                        : isSelectedRed
-                        ? "border-red-500/50"
-                        : "border-slate-400/15 hover:border-slate-400/30"
-                    }`}
+                    className="flex flex-col justify-between gap-4 rounded-xl border border-slate-400/15 bg-[#12161F] p-4 transition-colors duration-150 ease-out hover:border-slate-400/30"
                   >
                     {/* Hidden Per-Team Photo Upload Input */}
                     <input
@@ -1692,10 +1684,10 @@ export function RosterImportController({
                         <button
                           type="button"
                           onClick={() => setBlueTeamId(team.id)}
-                          className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                          className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                             isSelectedBlue
-                              ? "bg-[#3B82F6] text-white"
-                              : "text-blue-300 hover:bg-blue-500/10"
+                              ? "border-blue-500/35 bg-blue-500/15 text-blue-300"
+                              : "border-transparent text-[#94A3B8] hover:text-blue-300"
                           }`}
                         >
                           <Shield className="h-3.5 w-3.5" />
@@ -1704,10 +1696,10 @@ export function RosterImportController({
                         <button
                           type="button"
                           onClick={() => setRedTeamId(team.id)}
-                          className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                          className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-md border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                             isSelectedRed
-                              ? "bg-[#EF4444] text-white"
-                              : "text-red-300 hover:bg-red-500/10"
+                              ? "border-red-500/35 bg-red-500/15 text-red-300"
+                              : "border-transparent text-[#94A3B8] hover:text-red-300"
                           }`}
                         >
                           <Shield className="h-3.5 w-3.5" />

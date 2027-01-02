@@ -268,21 +268,19 @@ export function ScoreSightSyncPanel({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+          className="flex cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
         >
-          <ScanText className="h-5 w-5 text-[#38BDF8]" />
+          <ScanText className="h-5 w-5 text-[#CBD5E1]" />
           <h3 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
             ScoreSight OCR sync
           </h3>
           {syncing && config.mode !== "webhook" ? (
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#10B981]">
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-              <span>Auto-syncing</span>
+            <span className="text-[13px] font-medium text-[#10B981]">
+              Auto-syncing
             </span>
           ) : config.mode === "webhook" && lastSyncAt ? (
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#10B981]">
-              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-              <span>Webhook active</span>
+            <span className="text-[13px] font-medium text-[#10B981]">
+              Webhook active
             </span>
           ) : (
             <span className="text-[13px] font-medium text-[#94A3B8]">Idle</span>
@@ -300,7 +298,7 @@ export function ScoreSightSyncPanel({
             onClick={() => void pollOnce(true, true)}
             disabled={busy}
             title="Force-accept the latest values from ScoreSight (bypasses jump and decrease guards)"
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
             <span>Sync now</span>
@@ -312,10 +310,10 @@ export function ScoreSightSyncPanel({
                 setExpanded(true);
                 setSyncing((prev) => !prev);
               }}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                 syncing
                   ? "border border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5] hover:bg-[#EF4444]/25"
-                  : "bg-[#38BDF8] text-[#0B0D11] hover:bg-[#38BDF8]/90"
+                  : "bg-[#F1F5F9] text-[#0B0D11] hover:bg-[#FFFFFF]"
               }`}
             >
               <Radio className="h-4 w-4" />
@@ -351,10 +349,10 @@ export function ScoreSightSyncPanel({
                     setError(null);
                     setConfig((prev) => ({ ...prev, mode: tab.id }));
                   }}
-                  className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                  className={`h-8 cursor-pointer rounded-md border px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                     config.mode === tab.id
-                      ? "bg-[#222A3A] text-[#F1F5F9]"
-                      : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                      ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                      : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                   }`}
                 >
                   {tab.label}
@@ -382,7 +380,7 @@ export function ScoreSightSyncPanel({
                       intervalMs: Number(e.target.value) || 1000,
                     }))
                   }
-                  className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm font-medium tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm font-medium tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 >
                   <option value={500}>0.5s</option>
                   <option value={1000}>1.0s</option>
@@ -410,7 +408,7 @@ export function ScoreSightSyncPanel({
                   setConfig((prev) => ({ ...prev, url: e.target.value }))
                 }
                 placeholder="http://localhost:18099/json"
-                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm tabular-nums text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm tabular-nums text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               />
               <p className="text-[13px] text-[#94A3B8]">
                 Enable ScoreSight HTTP server output, paste its URL here, and
@@ -435,7 +433,7 @@ export function ScoreSightSyncPanel({
                   setConfig((prev) => ({ ...prev, filePath: e.target.value }))
                 }
                 placeholder="/home/user/scoresight/output.csv"
-                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               />
               <p className="text-[13px] text-[#94A3B8]">
                 Point to the local .csv or .json file written by ScoreSight on
@@ -458,12 +456,12 @@ export function ScoreSightSyncPanel({
                   type="text"
                   readOnly
                   value={webhookUrl}
-                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 />
                 <button
                   type="button"
                   onClick={() => void copyWebhookUrl()}
-                  className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 >
                   {copied ? (
                     <Check className="h-4 w-4 text-[#10B981]" />
@@ -531,7 +529,7 @@ export function ScoreSightSyncPanel({
                 type="button"
                 aria-expanded={showMapping}
                 onClick={() => setShowMapping((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               >
                 <SlidersHorizontal className="h-4 w-4 text-[#94A3B8]" />
                 <span>ScoreSight box name mapping</span>
@@ -550,7 +548,7 @@ export function ScoreSightSyncPanel({
                       mapping: { ...DEFAULT_SCORESIGHT_FIELD_MAP },
                     }))
                   }
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset names</span>
@@ -591,7 +589,7 @@ export function ScoreSightSyncPanel({
                           },
                         }))
                       }
-                      className="h-9 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="h-9 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                   </div>
                 ))}

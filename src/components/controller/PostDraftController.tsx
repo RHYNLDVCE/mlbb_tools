@@ -26,7 +26,7 @@ interface PostDraftControllerProps {
 }
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function PostDraftController({
   postdraft,
@@ -69,7 +69,7 @@ export function PostDraftController({
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, title: e.target.value })
                 }
-                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
 
@@ -83,7 +83,7 @@ export function PostDraftController({
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, subtitle: e.target.value })
                 }
-                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
 
@@ -95,7 +95,7 @@ export function PostDraftController({
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, showLanes: e.target.checked })
                 }
-                className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
+                className="h-4 w-4 cursor-pointer accent-[#F1F5F9]"
               />
             </label>
 
@@ -110,7 +110,7 @@ export function PostDraftController({
                     showPlayerPhotos: e.target.checked,
                   })
                 }
-                className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
+                className="h-4 w-4 cursor-pointer accent-[#F1F5F9]"
               />
             </label>
           </div>
@@ -119,7 +119,7 @@ export function PostDraftController({
             <button
               type="button"
               onClick={() => void handleSyncFromDraft()}
-              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#38BDF8] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 ${FOCUS_RING}`}
+              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#F1F5F9] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white ${FOCUS_RING}`}
             >
               <RefreshCw className="h-4 w-4" />
               Sync from draft
@@ -174,21 +174,17 @@ export function PostDraftController({
           return (
             <section
               key={side}
-              className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
-                isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-              }`}
+              className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
             >
               {/* Team Header */}
               <div
-                className={`flex items-center justify-between border-b px-5 py-3.5 ${
-                  isBlue
-                    ? "border-blue-500/20 bg-blue-500/10"
-                    : "border-red-500/20 bg-red-500/10"
+                className={`flex items-center justify-between border-b border-slate-400/15 px-5 py-3.5 ${
+                  isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
                 }`}
               >
                 <h3
                   className={`font-display text-lg font-semibold ${
-                    isBlue ? "text-blue-300" : "text-red-300"
+                    isBlue ? "text-blue-400" : "text-red-400"
                   }`}
                 >
                   {isBlue ? "Blue team showcase" : "Red team showcase"}
@@ -208,7 +204,7 @@ export function PostDraftController({
                     type="text"
                     value={team.name}
                     onChange={(e) => updateTeam({ name: e.target.value })}
-                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <ImageUploadInput
@@ -263,7 +259,7 @@ export function PostDraftController({
                             }
                             placeholder={`Player ${idx + 1}`}
                             aria-label={`${isBlue ? "Blue" : "Red"} player ${idx + 1} name`}
-                            className={`h-10 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                            className={`h-10 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                           />
                           <HeroPickerButton
                             heroes={heroes}
@@ -288,7 +284,7 @@ export function PostDraftController({
                               updatePick(idx, { spell: e.target.value })
                             }
                             aria-label={`${isBlue ? "Blue" : "Red"} Player ${idx + 1} Battle Spell`}
-                            className={`h-10 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                            className={`h-10 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                           >
                             <option
                               value=""
@@ -317,7 +313,7 @@ export function PostDraftController({
                             }
                             placeholder="/assets/player/..."
                             aria-label={`${isBlue ? "Blue" : "Red"} player ${idx + 1} photo path`}
-                            className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#CBD5E1] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                            className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#CBD5E1] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                           />
                           <PlayerPhotoPicker
                             assets={assets}

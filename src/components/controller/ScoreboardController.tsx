@@ -42,7 +42,7 @@ const DEFAULT_LANES: readonly LaneRole[] = [
 ];
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 function normalizeSixItems(items?: string[]): string[] {
   return Array.from({ length: 6 }, (_, i) =>
@@ -270,7 +270,7 @@ export function ScoreboardController({
                 onClick={() => void handleResetValues()}
                 disabled={resettingValues}
                 title="Reset kills, turrets, turtles, lords, gold, and timer (keeps teams and players), then auto-sync ScoreSight"
-                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 text-sm font-medium text-amber-200 transition-colors duration-150 ease-out hover:border-amber-400/60 hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
               >
                 <RotateCcw
                   className={`h-4 w-4 ${resettingValues ? "animate-spin" : ""}`}
@@ -302,7 +302,7 @@ export function ScoreboardController({
                     gameNumber,
                   })
                 }
-                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
@@ -315,7 +315,7 @@ export function ScoreboardController({
                 onChange={(e) =>
                   void onUpdate({ ...scoreboard, matchFormat: e.target.value })
                 }
-                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
           </div>
@@ -333,7 +333,7 @@ export function ScoreboardController({
             <div
               className={`rounded-lg border px-3.5 py-1 font-display text-lg font-bold tabular-nums transition-colors duration-150 ease-out ${
                 scoreboard.timer.running
-                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+                  ? "border-slate-300/35 bg-[#191F2B] text-emerald-400"
                   : "border-slate-400/25 bg-[#0B0D11] text-[#F1F5F9]"
               }`}
             >
@@ -348,8 +348,8 @@ export function ScoreboardController({
               onClick={handleToggleTimer}
               className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 scoreboard.timer.running
-                  ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
-                  : "bg-[#38BDF8] text-[#0B0D11] hover:bg-sky-300"
+                  ? "border border-slate-300/35 bg-[#222A3A] text-[#F1F5F9] hover:bg-[#2A3346]"
+                  : "bg-[#F1F5F9] text-[#0B0D11] hover:bg-white"
               }`}
             >
               {scoreboard.timer.running ? (
@@ -396,7 +396,7 @@ export function ScoreboardController({
                 value={customMin}
                 onChange={(e) => setCustomMin(e.target.value)}
                 aria-label="Timer minutes"
-                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                 placeholder="MM"
               />
               <span className="font-display text-sm font-bold text-[#94A3B8]">
@@ -409,7 +409,7 @@ export function ScoreboardController({
                 value={customSec}
                 onChange={(e) => setCustomSec(e.target.value)}
                 aria-label="Timer seconds"
-                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                 placeholder="SS"
               />
               <button
@@ -500,21 +500,17 @@ export function ScoreboardController({
           return (
             <section
               key={side}
-              className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
-                isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-              }`}
+              className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
             >
               {/* Team Header & Series Score */}
               <div
-                className={`flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5 ${
-                  isBlue
-                    ? "border-blue-500/20 bg-blue-500/10"
-                    : "border-red-500/20 bg-red-500/10"
+                className={`flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/15 px-5 py-3.5 ${
+                  isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
                 }`}
               >
                 <h3
                   className={`font-display text-lg font-semibold ${
-                    isBlue ? "text-blue-300" : "text-red-300"
+                    isBlue ? "text-blue-400" : "text-red-400"
                   }`}
                 >
                   {isBlue ? "Blue side stats" : "Red side stats"}
@@ -559,7 +555,7 @@ export function ScoreboardController({
                     type="text"
                     value={team.name}
                     onChange={(e) => updateTeam({ name: e.target.value })}
-                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <ImageUploadInput
@@ -606,7 +602,7 @@ export function ScoreboardController({
                     step={100}
                     value={stats.gold}
                     onValueChange={(gold) => updateStats({ gold })}
-                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <div className="cursor-pointer" onClick={focusFieldControl}>
@@ -619,7 +615,7 @@ export function ScoreboardController({
                     onChange={(e) =>
                       updateStats({ goldDisplay: e.target.value })
                     }
-                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
               </div>
@@ -651,7 +647,7 @@ export function ScoreboardController({
                   },
                 })
               }
-              className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
+              className="h-4 w-4 cursor-pointer accent-[#F1F5F9]"
             />
             Visible on overlay
           </label>
@@ -686,7 +682,7 @@ export function ScoreboardController({
                   },
                 })
               }
-              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
             />
           </div>
           <div className="cursor-pointer" onClick={focusFieldControl}>
@@ -705,7 +701,7 @@ export function ScoreboardController({
                   },
                 })
               }
-              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
             />
           </div>
           <div className="grid grid-cols-3 gap-2.5">
@@ -728,7 +724,7 @@ export function ScoreboardController({
                     },
                   })
                 }
-                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
@@ -809,20 +805,16 @@ export function ScoreboardController({
             return (
               <section
                 key={side}
-                className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
-                  isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-                }`}
+                className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
               >
                 <div
-                  className={`flex items-center justify-between gap-2 border-b px-5 py-3.5 ${
-                    isBlue
-                      ? "border-blue-500/20 bg-blue-500/10"
-                      : "border-red-500/20 bg-red-500/10"
+                  className={`flex items-center justify-between gap-2 border-b border-slate-400/15 px-5 py-3.5 ${
+                    isBlue ? "bg-blue-500/[0.06]" : "bg-red-500/[0.06]"
                   }`}
                 >
                   <h4
                     className={`truncate font-display text-lg font-semibold ${
-                      isBlue ? "text-blue-300" : "text-red-300"
+                      isBlue ? "text-blue-400" : "text-red-400"
                     }`}
                   >
                     {isBlue ? "Blue" : "Red"}: {team.name}
@@ -880,7 +872,7 @@ export function ScoreboardController({
                               aria-label={`${isBlue ? "Blue" : "Red"} Player ${
                                 idx + 1
                               } Name`}
-                              className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                              className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                             />
                           </div>
                           <div
@@ -949,7 +941,7 @@ export function ScoreboardController({
                                 aria-label={`${
                                   isBlue ? "Blue" : "Red"
                                 } Player ${idx + 1} Battle Spell`}
-                                className={`h-10 min-w-0 flex-1 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                                className={`h-10 min-w-0 flex-1 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-slate-300/60 focus:outline-none ${FOCUS_RING}`}
                               >
                                 <option
                                   value=""

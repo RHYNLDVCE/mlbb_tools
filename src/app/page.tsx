@@ -38,7 +38,7 @@ export default function BroadcastHubPage() {
 
           <Link
             href="/controller"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg bg-accent-primary px-5 py-2.5 text-sm font-semibold text-[#0B0D11] hover:bg-sky-300 transition-colors duration-150 ease-out"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-lg bg-[#F1F5F9] px-5 py-2.5 text-sm font-semibold text-[#0B0D11] hover:bg-white transition-colors duration-150 ease-out"
           >
             <Sliders className="h-4 w-4" aria-hidden="true" />
             Open Broadcast Controller
@@ -51,7 +51,7 @@ export default function BroadcastHubPage() {
           className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-surface-1 px-5 py-4 lg:flex-row lg:items-center lg:justify-between"
         >
           <div className="flex items-start gap-3.5">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-accent-primary">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-foreground-secondary">
               <Radio className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="space-y-1">

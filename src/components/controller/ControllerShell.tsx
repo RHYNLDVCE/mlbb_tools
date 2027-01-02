@@ -73,7 +73,7 @@ function LivePreviewFrame({ src }: LivePreviewFrameProps) {
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-[720px] aspect-video overflow-hidden rounded-lg border border-slate-400/15 bg-[#0B0D11]"
+      className="relative aspect-video w-full max-w-[720px] overflow-hidden rounded-lg border border-slate-400/15 bg-[#0B0D11]"
     >
       <iframe
         key={src}
@@ -196,7 +196,7 @@ export function ControllerShell() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#0B0D11] text-[#CBD5E1]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#38BDF8] border-t-transparent" />
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#CBD5E1] border-t-transparent" />
           <p className="text-sm font-medium text-[#94A3B8]">
             Connecting to MLBB broadcast engine...
           </p>
@@ -221,7 +221,7 @@ export function ControllerShell() {
           <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
             >
               <Home className="h-4 w-4 text-[#94A3B8]" />
               <span>Hub</span>
@@ -232,21 +232,16 @@ export function ControllerShell() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
-            {/* Calm SSE Status Indicator */}
+            {/* SSE Connection Status (Clean typography, zero status dots) */}
             <div
               role="status"
               aria-live="polite"
               title="Real-time SSE connection status"
-              className="inline-flex items-center gap-2 text-[13px] font-medium"
+              className={`text-[13px] font-medium ${
+                connected ? "text-[#CBD5E1]" : "text-[#F87171]"
+              }`}
             >
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  connected ? "bg-[#10B981]" : "bg-[#EF4444]"
-                }`}
-              />
-              <span className={connected ? "text-[#CBD5E1]" : "text-[#EF4444]"}>
-                {connected ? "SSE connected" : "SSE reconnecting"}
-              </span>
+              {connected ? "SSE connected" : "SSE reconnecting"}
             </div>
 
             {/* Consolidated Overlay URL Actions */}
@@ -255,7 +250,7 @@ export function ControllerShell() {
                 type="button"
                 onClick={() => void copyUrl("live", "/overlay/live")}
                 title="Copy /overlay/live URL"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300/70"
               >
                 {copiedKey === "live" ? (
                   <Check className="h-4 w-4 text-[#10B981]" />
@@ -270,7 +265,7 @@ export function ControllerShell() {
                   type="button"
                   onClick={() => void copyUrl("phase", activeMeta.overlayPath)}
                   title={`Copy ${activeMeta.overlayPath} URL`}
-                  className="hidden h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80 sm:inline-flex"
+                  className="hidden h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300/70 sm:inline-flex"
                 >
                   {copiedKey === "phase" ? (
                     <Check className="h-4 w-4 text-[#10B981]" />
@@ -289,7 +284,7 @@ export function ControllerShell() {
                 href="/overlay/live"
                 target="_blank"
                 title="Open /overlay/live in a new tab"
-                className="inline-flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80"
+                className="inline-flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-300/70"
               >
                 <ExternalLink className="h-4 w-4 text-[#94A3B8]" />
                 <span>Open live</span>
@@ -301,9 +296,9 @@ export function ControllerShell() {
               type="button"
               aria-pressed={showPreview}
               onClick={() => setShowPreview((p) => !p)}
-              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                 showPreview
-                  ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8] hover:bg-[#38BDF8]/25"
+                  ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                   : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9]"
               }`}
             >
@@ -336,7 +331,7 @@ export function ControllerShell() {
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {/* Left Sidebar: Setup + 8 Broadcast Phases */}
         <aside className="flex w-full shrink-0 flex-col border-b border-slate-400/15 bg-[#12161F] p-3 lg:w-60 lg:overflow-y-auto lg:border-b-0 lg:border-r">
-          <div className="mb-1.5 px-2 text-[13px] font-medium text-[#94A3B8]">
+          <div className="mb-1.5 px-2.5 text-[13px] font-medium text-[#94A3B8]">
             Setup
           </div>
           <nav aria-label="Setup navigation" className="mb-4">
@@ -344,16 +339,16 @@ export function ControllerShell() {
               type="button"
               onClick={() => setActiveTab("roster")}
               aria-current={activeTab === "roster" ? "page" : undefined}
-              className={`flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+              className={`flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                 activeTab === "roster"
-                  ? "border-l-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
-                  : "border-l-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
+                  ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                  : "border-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
                 <Users
                   className={`h-4 w-4 shrink-0 ${
-                    activeTab === "roster" ? "text-[#38BDF8]" : "text-[#94A3B8]"
+                    activeTab === "roster" ? "text-[#F1F5F9]" : "text-[#94A3B8]"
                   }`}
                 />
                 <span className="truncate">Team import</span>
@@ -366,8 +361,8 @@ export function ControllerShell() {
             </button>
           </nav>
 
-          <div className="mb-1.5 flex items-center justify-between px-2 text-[13px] font-medium text-[#94A3B8]">
-            <span>Broadcast phases</span>
+          <div className="mb-1.5 px-2.5 text-[13px] font-medium text-[#94A3B8]">
+            Broadcast phases
           </div>
           <nav
             aria-label="Broadcast phases"
@@ -382,17 +377,16 @@ export function ControllerShell() {
                   type="button"
                   onClick={() => setActiveTab(meta.phase)}
                   aria-current={isSelected ? "page" : undefined}
-                  className={`flex min-h-[38px] cursor-pointer items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                  className={`flex min-h-[38px] cursor-pointer items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                     isSelected
-                      ? "border-l-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
-                      : "border-l-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
+                      ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                      : "border-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
                   }`}
                 >
                   <span className="truncate">{meta.label}</span>
                   {isLive && (
-                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#10B981]">
-                      <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-                      <span>On air</span>
+                    <span className="shrink-0 text-[13px] font-semibold text-[#10B981]">
+                      On air
                     </span>
                   )}
                 </button>
@@ -417,7 +411,7 @@ export function ControllerShell() {
               <button
                 type="button"
                 onClick={() => void sequenceGoto({ phase: activeTab })}
-                className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#10B981]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#F1F5F9] px-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               >
                 <Radio className="h-4 w-4" />
                 <span>Switch {activeMeta.shortLabel} on air</span>
@@ -455,10 +449,10 @@ export function ControllerShell() {
                     role="tab"
                     aria-selected={previewTarget === "live"}
                     onClick={() => setPreviewTarget("live")}
-                    className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                    className={`h-8 cursor-pointer rounded-md border px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                       previewTarget === "live"
-                        ? "bg-[#222A3A] text-[#F1F5F9]"
-                        : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                        ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                        : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                     }`}
                   >
                     On air (/overlay/live)
@@ -469,10 +463,10 @@ export function ControllerShell() {
                       role="tab"
                       aria-selected={previewTarget === "tab"}
                       onClick={() => setPreviewTarget("tab")}
-                      className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                      className={`h-8 cursor-pointer rounded-md border px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                         previewTarget === "tab"
-                          ? "bg-[#222A3A] text-[#F1F5F9]"
-                          : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                          ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
+                          : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                       }`}
                     >
                       Viewing ({activeMeta.overlayPath})
@@ -501,7 +495,7 @@ export function ControllerShell() {
               <Link
                 href={activeMeta.overlayPath}
                 target="_blank"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               >
                 <ExternalLink className="h-4 w-4 text-[#94A3B8]" />
                 <span>Open {activeMeta.overlayPath}</span>

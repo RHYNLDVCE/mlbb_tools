@@ -153,7 +153,7 @@ export function SequentialControllerBar({
           <button
             type="button"
             onClick={() => setManageOpen(true)}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <ListOrdered className="h-4 w-4 text-[#94A3B8]" />
             <span>Manage</span>
@@ -176,24 +176,21 @@ export function SequentialControllerBar({
                   disabled={!step.enabled}
                   aria-current={isActive ? "step" : undefined}
                   onClick={() => void onGoto({ stepId: step.id })}
-                  className={`flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                  className={`flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                     isActive
-                      ? "cursor-pointer border-[#10B981]/50 bg-[#10B981]/15 text-[#F1F5F9]"
+                      ? "cursor-pointer border-slate-300/45 bg-[#222A3A] text-[#F1F5F9]"
                       : step.enabled
                         ? "cursor-pointer border-slate-400/15 bg-[#12161F] text-[#CBD5E1] hover:border-slate-400/35 hover:bg-[#191F2B] hover:text-[#F1F5F9]"
                         : "cursor-not-allowed border-transparent bg-transparent text-[#94A3B8]/50 line-through"
                   }`}
                 >
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 shrink-0 rounded-full bg-[#10B981]"
-                    />
-                  ) : (
-                    <span className="text-[13px] tabular-nums text-[#94A3B8]">
-                      {index + 1}.
-                    </span>
-                  )}
+                  <span
+                    className={`text-[13px] tabular-nums ${
+                      isActive ? "text-[#10B981] font-semibold" : "text-[#94A3B8]"
+                    }`}
+                  >
+                    {index + 1}.
+                  </span>
                   <span className={isActive ? "font-semibold" : undefined}>
                     {step.label}
                   </span>
@@ -215,7 +212,7 @@ export function SequentialControllerBar({
             type="button"
             disabled={busy || enabledSteps.length === 0}
             onClick={() => void handlePrev()}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Prev</span>
@@ -225,7 +222,7 @@ export function SequentialControllerBar({
             disabled={busy || enabledSteps.length === 0}
             onClick={() => void handleNext()}
             title={nextStep ? `Switch on air to: ${nextStep.label}` : "Next phase"}
-            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#38BDF8]/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#F1F5F9] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#FFFFFF] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
           >
             <span>Next phase</span>
             <ArrowRight className="h-4 w-4" />
@@ -261,7 +258,7 @@ export function SequentialControllerBar({
                   <button
                     type="button"
                     onClick={() => void handleResetDefault()}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <RotateCcw className="h-4 w-4" />
                     <span>Reset default</span>
@@ -270,7 +267,7 @@ export function SequentialControllerBar({
                     type="button"
                     aria-label="Close sequence manager"
                     onClick={() => setManageOpen(false)}
-                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -291,7 +288,7 @@ export function SequentialControllerBar({
                       id="sequence-new-phase"
                       value={newPhase}
                       onChange={(e) => setNewPhase(e.target.value as PhaseType)}
-                      className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     >
                       {PHASE_META_LIST.map((m) => (
                         <option key={m.phase} value={m.phase}>
@@ -313,13 +310,13 @@ export function SequentialControllerBar({
                       value={newLabel}
                       onChange={(e) => setNewLabel(e.target.value)}
                       placeholder={PHASE_META_MAP[newPhase].label}
-                      className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                      className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => void handleAddStep()}
-                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#38BDF8] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#38BDF8]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#F1F5F9] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Add phase</span>
@@ -336,10 +333,14 @@ export function SequentialControllerBar({
                     <div
                       key={step.id}
                       className={`flex items-center gap-3 py-2.5 ${
-                        isActive ? "bg-[#10B981]/5 -mx-6 px-6" : ""
+                        isActive ? "bg-[#222A3A]/60 -mx-6 px-6" : ""
                       }`}
                     >
-                      <span className="w-6 text-center text-sm font-medium tabular-nums text-[#94A3B8]">
+                      <span
+                        className={`w-6 text-center text-sm font-medium tabular-nums ${
+                          isActive ? "text-[#10B981]" : "text-[#94A3B8]"
+                        }`}
+                      >
                         {idx + 1}
                       </span>
 
@@ -350,7 +351,7 @@ export function SequentialControllerBar({
                         onChange={(e) =>
                           void handleRenameStep(step.id, e.target.value)
                         }
-                        className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                        className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                       />
 
                       <span className="shrink-0 text-[13px] font-medium text-[#94A3B8]">
@@ -365,7 +366,7 @@ export function SequentialControllerBar({
                             step.enabled ? "Disable step" : "Enable step"
                           }
                           title={step.enabled ? "Disable step" : "Enable step"}
-                          className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                          className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70 ${
                             step.enabled
                               ? "text-[#F1F5F9] hover:bg-[#222A3A]"
                               : "text-[#94A3B8]/50 hover:bg-[#222A3A] hover:text-[#CBD5E1]"
@@ -382,7 +383,7 @@ export function SequentialControllerBar({
                           disabled={idx === 0}
                           aria-label="Move step up"
                           onClick={() => void handleMoveStep(idx, -1)}
-                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                         >
                           <ArrowUp className="h-4 w-4" />
                         </button>
@@ -391,7 +392,7 @@ export function SequentialControllerBar({
                           disabled={idx === sequence.steps.length - 1}
                           aria-label="Move step down"
                           onClick={() => void handleMoveStep(idx, 1)}
-                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                         >
                           <ArrowDown className="h-4 w-4" />
                         </button>
@@ -400,7 +401,7 @@ export function SequentialControllerBar({
                           disabled={sequence.steps.length <= 1}
                           aria-label="Remove step"
                           onClick={() => void handleRemoveStep(step.id)}
-                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#EF4444]/15 hover:text-[#EF4444] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#EF4444]/15 hover:text-[#EF4444] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -42,10 +42,10 @@ interface HighlightControllerProps {
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 const INPUT_CLASS =
-  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 const FOCUS_RING =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70";
 
 export function HighlightController({
   highlight,
@@ -242,7 +242,7 @@ export function HighlightController({
               }
               className={`inline-flex min-h-[34px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 highlight.mode === "video"
-                  ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                  ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                   : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
               }`}
             >
@@ -262,7 +262,7 @@ export function HighlightController({
               }
               className={`inline-flex min-h-[34px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 highlight.mode === "spotlight"
-                  ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                  ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                   : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
               }`}
             >
@@ -290,7 +290,7 @@ export function HighlightController({
                 }
                 className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   highlight.active
-                    ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                     : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
@@ -309,7 +309,7 @@ export function HighlightController({
                 }
                 className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                   !highlight.active
-                    ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                    ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                     : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                 }`}
               >
@@ -480,7 +480,7 @@ export function HighlightController({
                       onClick={() => void onUpdate({ ...highlight, speed: spd })}
                       className={`min-h-[32px] rounded-md border px-1.5 py-1 text-sm font-medium tabular-nums transition-colors duration-150 ease-out ${FOCUS_RING} ${
                         isSelected
-                          ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                          ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                           : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                       }`}
                     >
@@ -631,7 +631,7 @@ export function HighlightController({
                       key={clip.id}
                       className={`flex flex-wrap items-center justify-between gap-3 py-3 px-2 transition-colors duration-150 ease-out ${
                         isPlayingNow
-                          ? "bg-emerald-500/[0.06]"
+                          ? "bg-[#191F2B]/70"
                           : "hover:bg-[#191F2B]/50"
                       }`}
                     >
@@ -653,7 +653,7 @@ export function HighlightController({
                           title="Preview this clip in the controller before playing live"
                           className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                             isPreviewing
-                              ? "border-sky-400/40 bg-sky-400/10 text-sky-300"
+                              ? "border-slate-300/35 bg-[#222A3A] text-[#F1F5F9]"
                               : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
                           }`}
                         >
@@ -665,7 +665,7 @@ export function HighlightController({
                             setPreviewClip(clip);
                             playClipNow(clip);
                           }}
-                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-300 transition-colors duration-150 ease-out hover:bg-emerald-500/25 ${FOCUS_RING}`}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300/35 bg-[#222A3A] px-3 py-1.5 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#F1F5F9] hover:text-[#0B0D11] ${FOCUS_RING}`}
                         >
                           <Play className="h-4 w-4" /> Play
                         </button>
@@ -869,7 +869,7 @@ export function HighlightController({
                     },
                   })
                 }
-                className="w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                className="w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300/70"
               />
             </div>
           </div>
