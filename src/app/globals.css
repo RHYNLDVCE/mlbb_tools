@@ -25,37 +25,63 @@
 }
 
 :root {
-  /* 60% Primary — Matte Black & Obsidian */
-  --background: #000000;
+  /* Refined Broadcast Console - Obsidian Slate */
+  --background: #0B0D11;
+  --surface-1: #12161F;
+  --surface-2: #191F2B;
+  --surface-3: #222A3A;
+
+  /* Legacy surface aliases preserved for overlays */
   --surface-obsidian: #09090b;
   --surface-matte: #111113;
 
-  /* 30% Secondary — Soft Matte Platinum Off-White & Crisp Neutrals */
-  --foreground: #DCE0E6;
-  --foreground-secondary: #C8CDD6;
-  --foreground-muted: #949BA6;
-  --muted-foreground: #949BA6;
-  --border-subtle: rgba(220, 224, 230, 0.2);
-  --border-strong: rgba(220, 224, 230, 0.45);
+  /* Foreground typography */
+  --foreground: #F1F5F9;
+  --foreground-secondary: #CBD5E1;
+  --foreground-muted: #94A3B8;
+  --muted-foreground: #94A3B8;
+
+  /* Structural borders */
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-default: rgba(148, 163, 184, 0.28);
+  --border-strong: rgba(148, 163, 184, 0.48);
   --border-crisp: #DCE0E6;
 
-  /* 10% Accent — Minimal Precision Team Indicators */
-  --accent-blue: #3b82f6;
-  --accent-red: #ef4444;
+  /* Semantic accents */
+  --accent-primary: #38BDF8;
+  --accent-blue: #3B82F6;
+  --accent-red: #EF4444;
+  --accent-live: #10B981;
+  --accent-warning: #F59E0B;
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-white: #DCE0E6;
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
   --color-surface-obsidian: var(--surface-obsidian);
   --color-surface-matte: var(--surface-matte);
+
+  --color-foreground: var(--foreground);
+  --color-foreground-secondary: var(--foreground-secondary);
+  --color-foreground-muted: var(--foreground-muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-white: #DCE0E6;
+
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent-primary: var(--accent-primary);
   --color-accent-blue: var(--accent-blue);
   --color-accent-red: var(--accent-red);
+  --color-accent-live: var(--accent-live);
+  --color-accent-warning: var(--accent-warning);
+
   --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
   --font-display: var(--font-display), system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-sans), system-ui, -apple-system, sans-serif;
   --font-esports: var(--font-display), system-ui, sans-serif;
 }
 
@@ -70,4 +96,45 @@ body {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.28);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

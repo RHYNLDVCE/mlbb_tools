@@ -41,6 +41,9 @@ const DEFAULT_LANES: readonly LaneRole[] = [
   "roam",
 ];
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
 function normalizeSixItems(items?: string[]): string[] {
   return Array.from({ length: 6 }, (_, i) =>
     typeof items?.[i] === "string" ? items[i] : ""
@@ -245,49 +248,50 @@ export function ScoreboardController({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top Bar: Match Info & Live Timer */}
+    <div className="space-y-5 font-sans text-[#F1F5F9]">
+      {/* Top Bar: Match Info & Live Match Timer */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-              Match Details
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-400/15 pb-3.5">
+            <h3 className="font-display text-lg font-semibold text-[#F1F5F9]">
+              Match details
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleSyncTeams}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/50 transition"
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] ${FOCUS_RING}`}
               >
                 <RefreshCw className="h-4 w-4" />
-                Sync Draft Teams
+                Sync draft teams
               </button>
               <button
                 type="button"
                 onClick={() => void handleResetValues()}
                 disabled={resettingValues}
-                title="Reset kills, turrets, turtles, lords, gold, and timer (keeps teams & players), then auto-sync ScoreSight"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-base font-semibold text-amber-200 hover:border-amber-300 hover:bg-amber-500/20 disabled:opacity-50 transition"
+                title="Reset kills, turrets, turtles, lords, gold, and timer (keeps teams and players), then auto-sync ScoreSight"
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 text-sm font-medium text-amber-200 transition-colors duration-150 ease-out hover:border-amber-400/60 hover:bg-amber-500/20 disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
               >
                 <RotateCcw
                   className={`h-4 w-4 ${resettingValues ? "animate-spin" : ""}`}
                 />
-                Reset Values
+                Reset values
               </button>
               <button
                 type="button"
                 onClick={() => void onReset()}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+                className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/15 bg-transparent px-3 text-sm font-medium text-[#94A3B8] transition-colors duration-150 ease-out hover:border-red-500/45 hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
               >
                 <RotateCcw className="h-4 w-4" />
-                Reset All
+                Reset all
               </button>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+
+          <div className="mt-4 grid grid-cols-2 gap-4">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Game #
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Game number
               </label>
               <NumberInput
                 min={1}
@@ -298,12 +302,12 @@ export function ScoreboardController({
                     gameNumber,
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Format
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Match format
               </label>
               <input
                 type="text"
@@ -311,103 +315,113 @@ export function ScoreboardController({
                 onChange={(e) =>
                   void onUpdate({ ...scoreboard, matchFormat: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Match Timer */}
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-7 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-5 w-5 text-white" />
-              <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-                In-Game Match Timer
+        {/* In-Game Match Timer */}
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-3.5">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#94A3B8]" />
+              <h3 className="font-display text-lg font-semibold text-[#F1F5F9]">
+                In-game match timer
               </h3>
             </div>
             <div
-              className={`rounded-lg border px-4 py-1.5 font-mono text-2xl font-bold tracking-wider ${
+              className={`rounded-lg border px-3.5 py-1 font-display text-lg font-bold tabular-nums transition-colors duration-150 ease-out ${
                 scoreboard.timer.running
-                  ? "border-white bg-white text-black"
-                  : "border-white/20 bg-black text-white"
+                  ? "border-emerald-500/45 bg-emerald-500/15 text-emerald-300"
+                  : "border-slate-400/25 bg-[#0B0D11] text-[#F1F5F9]"
               }`}
             >
               {formatSecondsMMSS(liveSec)}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            {/* Primary Timer CTA */}
             <button
               type="button"
               onClick={handleToggleTimer}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2.5 text-[17px] font-semibold transition ${
+              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 scoreboard.timer.running
-                  ? "border border-white/25 bg-[#111111] text-white hover:border-white/50"
-                  : "bg-white text-black hover:bg-neutral-200"
+                  ? "border border-emerald-500/45 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                  : "bg-[#38BDF8] text-[#0B0D11] hover:bg-sky-300"
               }`}
             >
               {scoreboard.timer.running ? (
                 <>
-                  <Pause className="h-4 w-4" /> Pause
+                  <Pause className="h-4 w-4" /> Pause timer
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4" /> Start
+                  <Play className="h-4 w-4" /> Start timer
                 </>
               )}
             </button>
-            <button
-              type="button"
-              onClick={handleResetTimer}
-              className="min-h-[42px] rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/40 transition"
-            >
-              Reset 00:00
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAdjustTimer(10)}
-              className="min-h-[42px] rounded-lg border border-white/15 bg-black px-3 py-2 text-base font-medium text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
-            >
-              +10s
-            </button>
-            <button
-              type="button"
-              onClick={() => handleAdjustTimer(60)}
-              className="min-h-[42px] rounded-lg border border-white/15 bg-black px-3 py-2 text-base font-medium text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
-            >
-              +1m
-            </button>
 
-            <div className="ml-auto flex items-center gap-2">
+            {/* Connected Quick Adjustments */}
+            <div className="inline-flex h-10 overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
+              <button
+                type="button"
+                onClick={handleResetTimer}
+                className={`cursor-pointer px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+              >
+                Reset 00:00
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAdjustTimer(10)}
+                className={`cursor-pointer border-l border-slate-400/20 px-3 font-display text-sm font-semibold tabular-nums text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+              >
+                +10s
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAdjustTimer(60)}
+                className={`cursor-pointer border-l border-slate-400/20 px-3 font-display text-sm font-semibold tabular-nums text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+              >
+                +1m
+              </button>
+            </div>
+
+            {/* Custom MM:SS Set */}
+            <div className="ml-auto flex items-center gap-1.5">
               <input
                 type="number"
                 min={0}
                 value={customMin}
                 onChange={(e) => setCustomMin(e.target.value)}
-                className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-black px-2.5 py-2 text-center font-mono text-base text-white"
+                aria-label="Timer minutes"
+                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                 placeholder="MM"
               />
-              <span className="text-base font-bold text-[#A1A1AA]">:</span>
+              <span className="font-display text-sm font-bold text-[#94A3B8]">
+                :
+              </span>
               <input
                 type="number"
                 min={0}
                 max={59}
                 value={customSec}
                 onChange={(e) => setCustomSec(e.target.value)}
-                className="min-h-[44px] w-16 rounded-lg border border-white/15 bg-black px-2.5 py-2 text-center font-mono text-base text-white"
+                aria-label="Timer seconds"
+                className={`h-10 w-16 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2 text-center font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                 placeholder="SS"
               />
               <button
                 type="button"
                 onClick={handleSetTimer}
-                className="min-h-[44px] rounded-lg bg-white px-4 py-2 text-[17px] font-semibold text-black hover:bg-neutral-200 transition"
+                className={`h-10 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] ${FOCUS_RING}`}
               >
                 Set
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
       {/* ScoreSight OCR Live Sync Panel */}
@@ -455,25 +469,27 @@ export function ScoreboardController({
             value: number;
             onDelta: (next: number) => void;
           }) => (
-            <div className="flex flex-col items-center rounded-lg border border-white/15 bg-black p-3">
-              <span className="text-sm font-bold uppercase tracking-wider text-[#A1A1AA]">
+            <div className="flex flex-col items-center justify-between gap-2.5 px-3 py-3.5">
+              <span className="text-[13px] font-medium text-[#94A3B8]">
                 {label}
               </span>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="inline-flex h-10 items-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
                 <button
                   type="button"
                   onClick={() => onDelta(Math.max(0, value - 1))}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-lg font-bold text-white hover:border-white/40 transition"
+                  aria-label={`Decrease ${isBlue ? "Blue" : "Red"} ${label.toLowerCase()}`}
+                  className={`flex h-full w-10 cursor-pointer items-center justify-center text-sm font-bold text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
                 >
                   -
                 </button>
-                <span className="w-10 text-center font-mono text-2xl font-bold text-white">
+                <span className="w-10 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9]">
                   {value}
                 </span>
                 <button
                   type="button"
                   onClick={() => onDelta(value + 1)}
-                  className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-lg font-bold text-white hover:border-white/40 transition"
+                  aria-label={`Increase ${isBlue ? "Blue" : "Red"} ${label.toLowerCase()}`}
+                  className={`flex h-full w-10 cursor-pointer items-center justify-center text-sm font-bold text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
                 >
                   +
                 </button>
@@ -482,56 +498,72 @@ export function ScoreboardController({
           );
 
           return (
-            <div
+            <section
               key={side}
-              className={`rounded-xl border border-white/15 border-t-2 ${
-                isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
-              } bg-[#0A0A0A] p-5 space-y-4`}
+              className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
+                isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
+              }`}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
-                <h3 className="text-xl font-bold uppercase tracking-wider text-white">
-                  {isBlue ? "Blue Side Stats" : "Red Side Stats"}
+              {/* Team Header & Series Score */}
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3.5 ${
+                  isBlue
+                    ? "border-blue-500/20 bg-blue-500/10"
+                    : "border-red-500/20 bg-red-500/10"
+                }`}
+              >
+                <h3
+                  className={`font-display text-lg font-semibold ${
+                    isBlue ? "text-blue-300" : "text-red-300"
+                  }`}
+                >
+                  {isBlue ? "Blue side stats" : "Red side stats"}
                 </h3>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Series
+                <div className="flex items-center gap-2.5">
+                  <span className="text-[13px] font-medium text-[#CBD5E1]">
+                    Series score
                   </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateTeam({ score: Math.max(0, team.score - 1) })
-                    }
-                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-base font-bold text-white hover:border-white/40 transition"
-                  >
-                    -
-                  </button>
-                  <span className="w-9 text-center font-mono text-xl font-bold text-white">
-                    {team.score}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => updateTeam({ score: team.score + 1 })}
-                    className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15 bg-[#111111] text-base font-bold text-white hover:border-white/40 transition"
-                  >
-                    +
-                  </button>
+                  <div className="inline-flex h-10 items-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateTeam({ score: Math.max(0, team.score - 1) })
+                      }
+                      aria-label={`Decrease ${isBlue ? "Blue" : "Red"} series score`}
+                      className={`flex h-full w-9 cursor-pointer items-center justify-center text-sm font-bold text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+                    >
+                      -
+                    </button>
+                    <span className="w-9 text-center font-display text-lg font-bold tabular-nums text-[#F1F5F9]">
+                      {team.score}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateTeam({ score: team.score + 1 })}
+                      aria-label={`Increase ${isBlue ? "Blue" : "Red"} series score`}
+                      className={`flex h-full w-9 cursor-pointer items-center justify-center text-sm font-bold text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Team Identity */}
+              <div className="grid grid-cols-1 gap-4 border-b border-slate-400/15 px-5 py-4 sm:grid-cols-2">
                 <div className="cursor-pointer" onClick={focusFieldControl}>
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Team Name
+                  <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                    Team name
                   </label>
                   <input
                     type="text"
                     value={team.name}
                     onChange={(e) => updateTeam({ name: e.target.value })}
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-semibold text-white"
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <ImageUploadInput
-                  label="Team Logo"
+                  label="Team logo"
                   value={team.logo}
                   onChange={(url) => updateTeam({ logo: url })}
                   category="logo"
@@ -539,7 +571,8 @@ export function ScoreboardController({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {/* Objective Counters (Flat Divider Grid) */}
+              <div className="grid grid-cols-2 divide-y divide-slate-400/15 border-b border-slate-400/15 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                 <StatCounter
                   label="Kills"
                   value={stats.kills}
@@ -562,22 +595,23 @@ export function ScoreboardController({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              {/* Gold Controls */}
+              <div className="grid grid-cols-2 gap-4 px-5 py-4">
                 <div className="cursor-pointer" onClick={focusFieldControl}>
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Gold (Exact Number)
+                  <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                    Gold (exact number)
                   </label>
                   <NumberInput
                     min={0}
                     step={100}
                     value={stats.gold}
                     onValueChange={(gold) => updateStats({ gold })}
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <div className="cursor-pointer" onClick={focusFieldControl}>
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Gold Display (e.g. 42.5k)
+                  <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                    Gold display (e.g. 42.5k)
                   </label>
                   <input
                     type="text"
@@ -585,49 +619,47 @@ export function ScoreboardController({
                     onChange={(e) =>
                       updateStats({ goldDisplay: e.target.value })
                     }
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-lg font-bold text-white"
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 font-display text-sm font-bold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
               </div>
-            </div>
+            </section>
           );
         })}
       </div>
 
       {/* Right-Side Banner Controls */}
-      <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-3">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="h-5 w-5 text-white" />
-            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-              Right-Side Banner
+      <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-3.5">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#94A3B8]" />
+            <h3 className="font-display text-lg font-semibold text-[#F1F5F9]">
+              Right-side banner
             </h3>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex min-h-[42px] items-center gap-2.5 text-base font-semibold text-[#E4E4E7] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={scoreboard.leftBanner.visible}
-                onChange={(e) =>
-                  void onUpdate({
-                    ...scoreboard,
-                    leftBanner: {
-                      ...scoreboard.leftBanner,
-                      visible: e.target.checked,
-                      position: "under-minimap",
-                    },
-                  })
-                }
-                className="accent-white h-4 w-4"
-              />
-              Visible
-            </label>
-          </div>
+          <label className="flex h-9 cursor-pointer items-center gap-2.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A]">
+            <input
+              type="checkbox"
+              checked={scoreboard.leftBanner.visible}
+              onChange={(e) =>
+                void onUpdate({
+                  ...scoreboard,
+                  leftBanner: {
+                    ...scoreboard.leftBanner,
+                    visible: e.target.checked,
+                    position: "under-minimap",
+                  },
+                })
+              }
+              className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
+            />
+            Visible on overlay
+          </label>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <ImageUploadInput
-            label="Banner Image / Logo"
+            label="Banner image or logo"
             value={scoreboard.leftBanner.imageUrl}
             onChange={(url) =>
               void onUpdate({
@@ -639,7 +671,7 @@ export function ScoreboardController({
             onUploaded={onReloadAssets}
           />
           <div className="cursor-pointer" onClick={focusFieldControl}>
-            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+            <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
               Title
             </label>
             <input
@@ -654,11 +686,11 @@ export function ScoreboardController({
                   },
                 })
               }
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
             />
           </div>
           <div className="cursor-pointer" onClick={focusFieldControl}>
-            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+            <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
               Subtitle
             </label>
             <input
@@ -673,7 +705,7 @@ export function ScoreboardController({
                   },
                 })
               }
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+              className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
             />
           </div>
           <div className="grid grid-cols-3 gap-2.5">
@@ -681,8 +713,8 @@ export function ScoreboardController({
               className="col-span-2 cursor-pointer"
               onClick={focusFieldControl}
             >
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Sponsor Tag
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Sponsor tag
               </label>
               <input
                 type="text"
@@ -696,11 +728,11 @@ export function ScoreboardController({
                     },
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Accent
               </label>
               <input
@@ -715,23 +747,23 @@ export function ScoreboardController({
                     },
                   })
                 }
-                className="h-11 w-full cursor-pointer rounded-lg border border-white/15 bg-black p-1"
+                className={`h-10 w-full cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] p-1 ${FOCUS_RING}`}
               />
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Live Player Loadouts (Blue 5 & Red 5) */}
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/15 bg-[#0A0A0A] px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <Users className="h-5 w-5 text-white" />
-            <h3 className="text-xl font-bold uppercase tracking-wider text-white">
-              Live Player Loadouts (Blue 5 &amp; Red 5)
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-[#94A3B8]" />
+            <h3 className="font-display text-lg font-semibold text-[#F1F5F9]">
+              Live player loadouts
             </h3>
           </div>
-          <p className="text-sm font-medium text-[#A1A1AA]">
+          <p className="text-[13px] text-[#94A3B8]">
             Changes sync automatically to Draft, Post-Draft, Postgame, and MVP
             overlays.
           </p>
@@ -761,7 +793,6 @@ export function ScoreboardController({
                     }
                   : p
               );
-              // Updating scoreboard syncs player spell/hero/name/lane globally across Draft, Post-Draft, Postgame & MVP
               void onUpdate(
                 isBlue
                   ? {
@@ -776,31 +807,33 @@ export function ScoreboardController({
             };
 
             return (
-              <div
+              <section
                 key={side}
-                className={`rounded-xl border border-white/15 border-t-2 ${
-                  isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
-                } bg-[#0A0A0A] p-5 space-y-3.5`}
+                className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
+                  isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
+                }`}
               >
-                <div className="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={`rounded-sm px-2.5 py-0.5 text-sm font-bold uppercase tracking-wider text-white ${
-                        isBlue ? "bg-[#3B82F6]" : "bg-[#EF4444]"
-                      }`}
-                    >
-                      {isBlue ? "BLUE" : "RED"}
-                    </span>
-                    <h4 className="truncate text-xl font-bold uppercase tracking-wider text-white">
-                      {team.name}
-                    </h4>
-                  </div>
-                  <span className="rounded-sm border border-white/15 bg-[#111111] px-2.5 py-0.5 text-sm font-bold uppercase text-[#A1A1AA]">
-                    5 Players
+                <div
+                  className={`flex items-center justify-between gap-2 border-b px-5 py-3.5 ${
+                    isBlue
+                      ? "border-blue-500/20 bg-blue-500/10"
+                      : "border-red-500/20 bg-red-500/10"
+                  }`}
+                >
+                  <h4
+                    className={`truncate font-display text-lg font-semibold ${
+                      isBlue ? "text-blue-300" : "text-red-300"
+                    }`}
+                  >
+                    {isBlue ? "Blue" : "Red"}: {team.name}
+                  </h4>
+                  <span className="shrink-0 text-[13px] font-medium text-[#94A3B8]">
+                    5 players
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                {/* Flat Divider-Separated Player Loadout Rows */}
+                <div className="divide-y divide-slate-400/15">
                   {players.map((player, idx) => {
                     const takenLanes = players
                       .filter((_, i) => i !== idx)
@@ -826,11 +859,7 @@ export function ScoreboardController({
                     return (
                       <div
                         key={`${side}-player-${idx}`}
-                        className={`rounded-xl border border-white/15 border-l-2 ${
-                          isBlue
-                            ? "border-l-[#3B82F6]"
-                            : "border-l-[#EF4444]"
-                        } bg-black p-3.5 space-y-3`}
+                        className="space-y-3 px-5 py-4 transition-colors duration-150 ease-out hover:bg-[#191F2B]/35"
                       >
                         {/* Row 1: Player Name + Lane */}
                         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
@@ -838,7 +867,7 @@ export function ScoreboardController({
                             className="flex cursor-pointer items-center gap-2 sm:col-span-8"
                             onClick={focusFieldControl}
                           >
-                            <span className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#111111] font-mono text-sm font-bold text-[#A1A1AA]">
+                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-400/20 bg-[#0B0D11] font-display text-sm font-bold tabular-nums text-[#94A3B8]">
                               P{idx + 1}
                             </span>
                             <input
@@ -851,7 +880,7 @@ export function ScoreboardController({
                               aria-label={`${isBlue ? "Blue" : "Red"} Player ${
                                 idx + 1
                               } Name`}
-                              className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base font-semibold text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                              className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                             />
                           </div>
                           <div
@@ -867,12 +896,12 @@ export function ScoreboardController({
                         </div>
 
                         {/* Row 2: Hero Picker + Battle Spell */}
-                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div
-                            className="cursor-pointer space-y-1"
+                            className="cursor-pointer space-y-1.5"
                             onClick={focusFieldControl}
                           >
-                            <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                            <label className="block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                               Hero
                             </label>
                             <HeroPickerButton
@@ -891,14 +920,14 @@ export function ScoreboardController({
                           </div>
 
                           <div
-                            className="cursor-pointer space-y-1"
+                            className="cursor-pointer space-y-1.5"
                             onClick={focusFieldControl}
                           >
-                            <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                              Battle Spell
+                            <label className="block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                              Battle spell
                             </label>
                             <div className="flex items-center gap-2">
-                              <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#111111]">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-400/20 bg-[#0B0D11]">
                                 {spellPreviewUrl ? (
                                   // eslint-disable-next-line @next/next/no-img-element
                                   <img
@@ -907,8 +936,8 @@ export function ScoreboardController({
                                     className="h-full w-full object-cover"
                                   />
                                 ) : (
-                                  <span className="text-sm font-semibold text-neutral-500">
-                                    --
+                                  <span className="text-[13px] font-medium text-[#94A3B8]">
+                                    -
                                   </span>
                                 )}
                               </div>
@@ -920,11 +949,20 @@ export function ScoreboardController({
                                 aria-label={`${
                                   isBlue ? "Blue" : "Red"
                                 } Player ${idx + 1} Battle Spell`}
-                                className="min-h-[44px] min-w-0 flex-1 cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                                className={`h-10 min-w-0 flex-1 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                               >
-                                <option value="">No Spell</option>
+                                <option
+                                  value=""
+                                  className="bg-[#12161F] text-[#94A3B8]"
+                                >
+                                  No spell
+                                </option>
                                 {spells.map((s) => (
-                                  <option key={s.name} value={s.name}>
+                                  <option
+                                    key={s.name}
+                                    value={s.name}
+                                    className="bg-[#12161F] text-[#F1F5F9]"
+                                  >
                                     {s.name}
                                   </option>
                                 ))}
@@ -935,10 +973,10 @@ export function ScoreboardController({
 
                         {/* Row 3: 6 Item Slots */}
                         <div className="space-y-1.5">
-                          <span className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                            Items (6 Slots)
+                          <span className="block text-[13px] font-medium text-[#94A3B8]">
+                            Items (6 slots)
                           </span>
-                          <div className="grid grid-cols-6 gap-2 w-fit">
+                          <div className="grid w-fit grid-cols-6 gap-2">
                             {player.items.map((itemName, itemIdx) => (
                               <ItemPickerButton
                                 key={itemIdx}
@@ -958,7 +996,7 @@ export function ScoreboardController({
                     );
                   })}
                 </div>
-              </div>
+              </section>
             );
           })}
         </div>

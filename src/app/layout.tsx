@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Chakra_Petch,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Chakra_Petch, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -18,24 +14,19 @@ const chakraPetch = Chakra_Petch({
   weight: ["500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-});
-
 export const metadata: Metadata = {
-  title: "MLBB Tools Rhyn — Broadcast Suite",
-  description: "Real-time MLBB esports broadcast overlays and sequential controller",
+  title: "MLBB Tools Rhyn | Broadcast Suite",
+  description:
+    "Real-time MLBB esports broadcast overlays and sequential controller.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${chakraPetch.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${chakraPetch.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans bg-background text-foreground">
+      <body className="min-h-full flex flex-col font-sans bg-background text-foreground selection:bg-accent-primary/25 selection:text-foreground">
         {children}
       </body>
     </html>

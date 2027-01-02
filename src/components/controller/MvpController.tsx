@@ -29,6 +29,12 @@ interface MvpControllerProps {
   onReloadAssets: () => void;
 }
 
+const INPUT_CLASS =
+  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
 export function MvpController({
   mvp,
   postgame,
@@ -108,40 +114,56 @@ export function MvpController({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 font-sans">
       {/* Quick-Select from Postgame */}
-      <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-4">
           <div className="flex items-center gap-2.5">
-            <Crown className="h-5 w-5 text-white" />
-            <h3 className="text-xl font-bold uppercase tracking-wider text-white">
-              Quick-Select MVP from Postgame
-            </h3>
+            <Crown className="h-5 w-5 text-amber-400" />
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+              Quick-select MVP from postgame
+            </h2>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => void onUpdate({ ...mvp, visible: !mvp.visible })}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-4 py-2.5 text-[17px] font-semibold transition ${
-                mvp.visible
-                  ? "border-white bg-white text-black hover:bg-neutral-200"
-                  : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-              }`}
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Connected Visibility Toggle */}
+            <div
+              role="group"
+              aria-label="MVP overlay visibility"
+              className="inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-1"
             >
-              {mvp.visible ? (
-                <>
-                  <Eye className="h-4 w-4" /> Visible
-                </>
-              ) : (
-                <>
-                  <EyeOff className="h-4 w-4" /> Hidden
-                </>
-              )}
-            </button>
+              <button
+                type="button"
+                aria-pressed={mvp.visible}
+                onClick={() => void onUpdate({ ...mvp, visible: true })}
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  mvp.visible
+                    ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                }`}
+              >
+                <Eye className="h-4 w-4" />
+                Visible
+              </button>
+              <button
+                type="button"
+                aria-pressed={!mvp.visible}
+                onClick={() => void onUpdate({ ...mvp, visible: false })}
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  !mvp.visible
+                    ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                }`}
+              >
+                <EyeOff className="h-4 w-4" />
+                Hidden
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={handleClearMvp}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
             >
               <Trash2 className="h-4 w-4" />
               Clear MVP
@@ -149,80 +171,110 @@ export function MvpController({
             <button
               type="button"
               onClick={() => void onReset()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
             >
               <RotateCcw className="h-4 w-4" />
-              Reset Default
+              Reset default
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {(["blue", "red"] as const).map((side) => {
-            const team = side === "blue" ? postgame.blueTeam : postgame.redTeam;
+        <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-0 md:divide-x md:divide-slate-400/15">
+          {(["blue", "red"] as const).map((side, sideIdx) => {
+            const isBlue = side === "blue";
+            const team = isBlue ? postgame.blueTeam : postgame.redTeam;
             return (
               <div
                 key={side}
-                className={`flex flex-wrap items-center gap-2 rounded-lg border border-white/15 border-l-2 ${
-                  side === "blue" ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-                } bg-black p-3`}
+                className={sideIdx === 0 ? "md:pr-5 space-y-2.5" : "md:pl-5 space-y-2.5"}
               >
-                <span
-                  className={`mr-1 text-sm font-bold uppercase ${
-                    side === "blue" ? "text-[#3B82F6]" : "text-[#EF4444]"
-                  }`}
-                >
-                  {side}:
-                </span>
-                {team.players.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => loadFromPostgamePlayer(side, p)}
-                    className="min-h-[42px] rounded-lg border border-white/15 bg-[#111111] px-3 py-1.5 text-base font-semibold text-[#E4E4E7] hover:border-white/50 hover:text-white transition"
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`text-[13px] font-medium ${
+                      isBlue ? "text-blue-300" : "text-red-300"
+                    }`}
                   >
-                    {p.name} {p.hero ? `(${p.hero})` : ""}
-                  </button>
-                ))}
+                    {isBlue ? "Blue team" : "Red team"} ({team.name})
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {team.players.map((p) => {
+                    const isLoaded =
+                      mvp.side === side &&
+                      Boolean(mvp.playerName) &&
+                      mvp.playerName === p.name;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => loadFromPostgamePlayer(side, p)}
+                        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                          isLoaded
+                            ? "border-amber-500/45 bg-amber-500/15 text-amber-300"
+                            : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                        }`}
+                      >
+                        {isLoaded && <Crown className="h-3.5 w-3.5 text-amber-400" />}
+                        <span>{p.name}</span>
+                        {p.hero && (
+                          <span className="text-[13px] text-[#94A3B8]">
+                            ({p.hero})
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Manual MVP Editor */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Identity & Visuals */}
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-5 space-y-4">
-          <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-            Player Identity &amp; Visuals
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-5 space-y-4">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+            Player identity &amp; visuals
           </h3>
 
-          <div className="grid grid-cols-2 gap-3">
-            {(["blue", "red"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                onClick={() => void onUpdate({ ...mvp, side: s })}
-                className={`inline-flex min-h-[44px] items-center justify-center rounded-lg border border-l-4 px-3.5 py-2 text-base font-bold uppercase transition ${
-                  s === "blue" ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
-                } ${
-                  mvp.side === s
-                    ? s === "blue"
-                      ? "border-[#3B82F6] bg-white text-black"
-                      : "border-[#EF4444] bg-white text-black"
-                    : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-                }`}
-              >
-                {s} Side Accent
-              </button>
-            ))}
+          <div>
+            <label className="mb-1.5 block text-[13px] font-medium text-[#94A3B8]">
+              Side accent
+            </label>
+            <div
+              role="group"
+              aria-label="Side accent"
+              className="grid grid-cols-2 rounded-lg border border-slate-400/25 bg-[#191F2B] p-1"
+            >
+              {(["blue", "red"] as const).map((s) => {
+                const isSelected = mvp.side === s;
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => void onUpdate({ ...mvp, side: s })}
+                    className={`min-h-[34px] rounded-md border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                      isSelected
+                        ? s === "blue"
+                          ? "border-blue-500/35 bg-blue-500/15 text-blue-300"
+                          : "border-red-500/35 bg-red-500/15 text-red-300"
+                        : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                    }`}
+                  >
+                    {s === "blue" ? "Blue side" : "Red side"}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Player Nickname
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Player nickname
               </label>
               <input
                 type="text"
@@ -230,12 +282,12 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, playerName: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-bold text-white"
+                className={`${INPUT_CLASS} font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Team Name
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Team name
               </label>
               <input
                 type="text"
@@ -243,15 +295,15 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, teamName: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Badge Text
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Badge text
               </label>
               <input
                 type="text"
@@ -259,11 +311,11 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, badge: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Title
               </label>
               <input
@@ -272,14 +324,14 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, title: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Hero
               </label>
               <HeroPickerButton
@@ -293,7 +345,7 @@ export function MvpController({
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Lane
               </label>
               <div className="pt-0.5">
@@ -305,60 +357,67 @@ export function MvpController({
             </div>
           </div>
 
-          <ImageUploadInput
-            label="Team Logo"
-            value={mvp.teamLogo}
-            onChange={(url) => void onUpdate({ ...mvp, teamLogo: url })}
-            category="logo"
-            onUploaded={onReloadAssets}
-          />
+          <div className="border-t border-slate-400/15 pt-4 space-y-4">
+            <ImageUploadInput
+              label="Team logo"
+              value={mvp.teamLogo}
+              onChange={(url) => void onUpdate({ ...mvp, teamLogo: url })}
+              category="logo"
+              onUploaded={onReloadAssets}
+            />
 
-          <div className="space-y-2 cursor-pointer" onClick={focusFieldControl}>
-            <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Player Cutout Photo
-            </label>
-            <div className="flex items-center gap-3">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-white/15 bg-black flex items-end justify-center">
-                {mvp.playerPhoto && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={mvp.playerPhoto}
-                    alt={mvp.playerName}
-                    className="h-full w-full object-contain object-bottom"
+            <div className="space-y-2 cursor-pointer" onClick={focusFieldControl}>
+              <label className="block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Player cutout photo
+              </label>
+              <div className="flex items-center gap-3">
+                <div className="flex h-16 w-16 shrink-0 items-end justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
+                  {mvp.playerPhoto && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={mvp.playerPhoto}
+                      alt={mvp.playerName}
+                      className="h-full w-full object-contain object-bottom"
+                    />
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <input
+                    type="text"
+                    value={mvp.playerPhoto}
+                    onChange={(e) =>
+                      void onUpdate({ ...mvp, playerPhoto: e.target.value })
+                    }
+                    className={`${INPUT_CLASS} text-[#CBD5E1]`}
                   />
-                )}
-              </div>
-              <div className="min-w-0 flex-1 space-y-2">
-                <input
-                  type="text"
-                  value={mvp.playerPhoto}
-                  onChange={(e) =>
-                    void onUpdate({ ...mvp, playerPhoto: e.target.value })
-                  }
-                  className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3 py-2 text-base text-[#E4E4E7]"
-                />
-                <PlayerPhotoPicker
-                  assets={assets}
-                  value={mvp.playerPhoto}
-                  onChange={(url) =>
-                    void onUpdate({ ...mvp, playerPhoto: url })
-                  }
-                  onUploaded={onReloadAssets}
-                />
+                  <PlayerPhotoPicker
+                    assets={assets}
+                    value={mvp.playerPhoto}
+                    onChange={(url) =>
+                      void onUpdate({ ...mvp, playerPhoto: url })
+                    }
+                    onUploaded={onReloadAssets}
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Right: Stats & Build */}
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-7 space-y-5">
-          <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-            Combat Stats &amp; Build
-          </h3>
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-7 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+              Combat stats &amp; build
+            </h3>
+            <span className="text-sm font-semibold tabular-nums text-[#CBD5E1]">
+              KDA {mvp.kills}/{mvp.deaths}/{mvp.assists}
+            </span>
+          </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Level
               </label>
               <NumberInput
@@ -371,48 +430,48 @@ export function MvpController({
                     level,
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Kills
               </label>
               <NumberInput
                 min={0}
                 value={mvp.kills}
                 onValueChange={(kills) => updateKdaField("kills", kills)}
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Deaths
               </label>
               <NumberInput
                 min={0}
                 value={mvp.deaths}
                 onValueChange={(deaths) => updateKdaField("deaths", deaths)}
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-[#E4E4E7]"
+                className={`${INPUT_CLASS} tabular-nums text-[#CBD5E1]`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Assists
               </label>
               <NumberInput
                 min={0}
                 value={mvp.assists}
                 onValueChange={(assists) => updateKdaField("assists", assists)}
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-[#E4E4E7]"
+                className={`${INPUT_CLASS} tabular-nums text-[#CBD5E1]`}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Gold Earned
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Gold earned
               </label>
               <NumberInput
                 min={0}
@@ -424,12 +483,12 @@ export function MvpController({
                     gold,
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Hero Damage
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Hero damage
               </label>
               <NumberInput
                 min={0}
@@ -441,12 +500,12 @@ export function MvpController({
                     damage,
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Kill Participation
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Kill participation
               </label>
               <input
                 type="text"
@@ -454,22 +513,22 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, killParticipation: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-3 border-t border-slate-400/15 pt-4 sm:grid-cols-2">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Battle Spell
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Battle spell
               </label>
               <select
                 value={mvp.spell}
                 onChange={(e) =>
                   void onUpdate({ ...mvp, spell: e.target.value })
                 }
-                className="min-h-[44px] w-full cursor-pointer rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={`${INPUT_CLASS} cursor-pointer`}
               >
                 <option value="">None</option>
                 {spells.map((s) => (
@@ -480,7 +539,7 @@ export function MvpController({
               </select>
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Emblem
               </label>
               <select
@@ -488,7 +547,7 @@ export function MvpController({
                 onChange={(e) =>
                   void onUpdate({ ...mvp, emblem: e.target.value })
                 }
-                className="min-h-[44px] w-full cursor-pointer rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={`${INPUT_CLASS} cursor-pointer`}
               >
                 {emblems.map((emb) => (
                   <option key={emb} value={emb}>
@@ -499,16 +558,16 @@ export function MvpController({
             </div>
           </div>
 
-          <div>
-            <label className="mb-2.5 block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              6-Slot Item Build
+          <div className="border-t border-slate-400/15 pt-4">
+            <label className="mb-2.5 block text-[13px] font-medium text-[#94A3B8]">
+              6-slot item build
             </label>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
               {mvp.items.map((itemName, idx) => (
                 <div
                   key={idx}
                   onClick={focusFieldControl}
-                  className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-1.5 transition hover:bg-white/5"
+                  className="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg p-1.5 transition-colors duration-150 ease-out hover:bg-[#191F2B]"
                 >
                   <ItemPickerButton
                     items={items}
@@ -520,14 +579,14 @@ export function MvpController({
                       void onUpdate({ ...mvp, items: copy });
                     }}
                   />
-                  <span className="max-w-[76px] truncate text-sm text-[#A1A1AA]">
+                  <span className="max-w-full truncate text-[13px] text-[#94A3B8]">
                     {itemName || `Slot ${idx + 1}`}
                   </span>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

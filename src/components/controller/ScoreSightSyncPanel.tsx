@@ -43,17 +43,17 @@ const FIELD_MAPPING_ROWS: {
   label: string;
   side?: "blue" | "red";
 }[] = [
-  { key: "blueKills", label: "Blue Kills", side: "blue" },
-  { key: "redKills", label: "Red Kills", side: "red" },
-  { key: "blueGold", label: "Blue Gold", side: "blue" },
-  { key: "redGold", label: "Red Gold", side: "red" },
-  { key: "blueTurrets", label: "Blue Turrets", side: "blue" },
-  { key: "redTurrets", label: "Red Turrets", side: "red" },
-  { key: "blueTurtles", label: "Blue Turtles", side: "blue" },
-  { key: "redTurtles", label: "Red Turtles", side: "red" },
-  { key: "blueLords", label: "Blue Lords", side: "blue" },
-  { key: "redLords", label: "Red Lords", side: "red" },
-  { key: "timer", label: "Match Timer" },
+  { key: "blueKills", label: "Blue kills", side: "blue" },
+  { key: "redKills", label: "Red kills", side: "red" },
+  { key: "blueGold", label: "Blue gold", side: "blue" },
+  { key: "redGold", label: "Red gold", side: "red" },
+  { key: "blueTurrets", label: "Blue turrets", side: "blue" },
+  { key: "redTurrets", label: "Red turrets", side: "red" },
+  { key: "blueTurtles", label: "Blue turtles", side: "blue" },
+  { key: "redTurtles", label: "Red turtles", side: "red" },
+  { key: "blueLords", label: "Blue lords", side: "blue" },
+  { key: "redLords", label: "Red lords", side: "red" },
+  { key: "timer", label: "Match timer" },
 ];
 
 interface ScoreSightSyncPanelProps {
@@ -186,7 +186,9 @@ export function ScoreSightSyncPanel({
         params.set("url", config.url.trim());
       } else {
         if (!config.filePath.trim()) {
-          setError("Enter the path to ScoreSight's exported CSV or JSON file.");
+          setError(
+            "Enter the path to ScoreSight's exported CSV or JSON file."
+          );
           return;
         }
         params.set("file", config.filePath.trim());
@@ -218,7 +220,9 @@ export function ScoreSightSyncPanel({
         setLastRawKeys(Object.keys(json.fields ?? {}));
       } catch (err) {
         setError(
-          err instanceof Error ? err.message : "Failed to connect to ScoreSight"
+          err instanceof Error
+            ? err.message
+            : "Failed to connect to ScoreSight"
         );
       } finally {
         setBusy(false);
@@ -254,36 +258,39 @@ export function ScoreSightSyncPanel({
   const appliedEntries = Object.entries(lastApplied);
 
   return (
-    <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-4 space-y-3">
+    <section
+      aria-label="ScoreSight OCR sync"
+      className="space-y-3 rounded-xl border border-slate-400/15 bg-[#12161F] p-4"
+    >
       {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
+          aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="flex cursor-pointer items-center gap-2.5 text-left"
+          className="flex cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
         >
-          <ScanText className="h-5 w-5 text-white" />
-          <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-            ScoreSight OCR Sync
+          <ScanText className="h-5 w-5 text-[#38BDF8]" />
+          <h3 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
+            ScoreSight OCR sync
           </h3>
           {syncing && config.mode !== "webhook" ? (
-            <span className="inline-flex items-center gap-1.5 rounded bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 text-xs font-black uppercase tracking-wider text-emerald-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              AUTO-SYNCING
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#10B981]">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+              <span>Auto-syncing</span>
             </span>
           ) : config.mode === "webhook" && lastSyncAt ? (
-            <span className="inline-flex items-center gap-1.5 rounded bg-white/10 border border-white/25 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
-              WEBHOOK READY
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#10B981]">
+              <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+              <span>Webhook active</span>
             </span>
           ) : (
-            <span className="rounded border border-white/15 bg-black px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
-              IDLE
-            </span>
+            <span className="text-[13px] font-medium text-[#94A3B8]">Idle</span>
           )}
           {expanded ? (
-            <ChevronUp className="h-4 w-4 text-[#A1A1AA]" />
+            <ChevronUp className="h-4 w-4 text-[#94A3B8]" />
           ) : (
-            <ChevronDown className="h-4 w-4 text-[#A1A1AA]" />
+            <ChevronDown className="h-4 w-4 text-[#94A3B8]" />
           )}
         </button>
 
@@ -293,10 +300,10 @@ export function ScoreSightSyncPanel({
             onClick={() => void pollOnce(true, true)}
             disabled={busy}
             title="Force-accept the latest values from ScoreSight (bypasses jump and decrease guards)"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-sm font-semibold text-white hover:border-white/40 hover:bg-white/10 disabled:opacity-50 transition"
+            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
           >
             <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
-            Sync Now
+            <span>Sync now</span>
           </button>
           {config.mode !== "webhook" && (
             <button
@@ -305,57 +312,69 @@ export function ScoreSightSyncPanel({
                 setExpanded(true);
                 setSyncing((prev) => !prev);
               }}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-bold uppercase tracking-wider transition ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                 syncing
-                  ? "border border-[#EF4444]/60 bg-[#EF4444]/20 text-[#FCA5A5] hover:bg-[#EF4444]/30"
-                  : "bg-white text-black hover:bg-neutral-200"
+                  ? "border border-[#EF4444]/40 bg-[#EF4444]/15 text-[#FCA5A5] hover:bg-[#EF4444]/25"
+                  : "bg-[#38BDF8] text-[#0B0D11] hover:bg-[#38BDF8]/90"
               }`}
             >
               <Radio className="h-4 w-4" />
-              {syncing ? "Stop OCR Sync" : "Start OCR Sync"}
+              <span>{syncing ? "Stop OCR sync" : "Start OCR sync"}</span>
             </button>
           )}
         </div>
       </div>
 
       {expanded && (
-        <div className="space-y-3 border-t border-white/15 pt-3">
-          {/* Mode Tabs */}
-          <div className="flex flex-wrap items-center gap-2">
-            {(
-              [
-                { id: "url", label: "HTTP JSON Poll" },
-                { id: "file", label: "Local CSV / JSON File" },
-                { id: "webhook", label: "Webhook (Push)" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setSyncing(false);
-                  setError(null);
-                  setConfig((prev) => ({ ...prev, mode: tab.id }));
-                }}
-                className={`h-9 rounded-lg border px-3 text-sm font-bold uppercase tracking-wider transition ${
-                  config.mode === tab.id
-                    ? "border-white bg-white text-black"
-                    : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+        <div className="space-y-4 border-t border-slate-400/15 pt-3.5">
+          {/* Segmented Mode Control + Poll Interval */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="tablist"
+              aria-label="ScoreSight input mode"
+              className="inline-flex flex-wrap items-center rounded-lg border border-slate-400/25 bg-[#0B0D11] p-0.5"
+            >
+              {(
+                [
+                  { id: "url", label: "HTTP JSON poll" },
+                  { id: "file", label: "Local CSV / JSON file" },
+                  { id: "webhook", label: "Webhook push" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={config.mode === tab.id}
+                  onClick={() => {
+                    setSyncing(false);
+                    setError(null);
+                    setConfig((prev) => ({ ...prev, mode: tab.id }));
+                  }}
+                  className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                    config.mode === tab.id
+                      ? "bg-[#222A3A] text-[#F1F5F9]"
+                      : "text-[#94A3B8] hover:text-[#F1F5F9]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
 
             {config.mode !== "webhook" && (
               <div
-                className="ml-auto flex cursor-pointer items-center gap-2"
+                className="flex cursor-pointer items-center gap-2"
                 onClick={focusFieldControl}
               >
-                <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  Poll Every
-                </span>
+                <label
+                  htmlFor="scoresight-poll-interval"
+                  className="text-[13px] font-medium text-[#CBD5E1]"
+                >
+                  Poll interval
+                </label>
                 <select
+                  id="scoresight-poll-interval"
                   value={config.intervalMs}
                   onChange={(e) =>
                     setConfig((prev) => ({
@@ -363,7 +382,7 @@ export function ScoreSightSyncPanel({
                       intervalMs: Number(e.target.value) || 1000,
                     }))
                   }
-                  className="h-9 cursor-pointer rounded-lg border border-white/15 bg-black px-2.5 text-sm font-semibold text-white focus:border-white/50 focus:outline-none"
+                  className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm font-medium tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 >
                   <option value={500}>0.5s</option>
                   <option value={1000}>1.0s</option>
@@ -377,133 +396,149 @@ export function ScoreSightSyncPanel({
           {/* Mode-Specific Source Configuration */}
           {config.mode === "url" && (
             <div className="space-y-1.5" onClick={focusFieldControl}>
-              <label className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                ScoreSight Local HTTP JSON / CSV URL
+              <label
+                htmlFor="scoresight-url"
+                className="block text-[13px] font-medium text-[#CBD5E1]"
+              >
+                ScoreSight local HTTP JSON or CSV URL
               </label>
               <input
+                id="scoresight-url"
                 type="text"
                 value={config.url}
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, url: e.target.value }))
                 }
                 placeholder="http://localhost:18099/json"
-                className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm tabular-nums text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               />
-              <p className="text-xs text-[#949BA6]">
-                Enable ScoreSight&apos;s HTTP Server output, paste its URL here,
-                and click <strong>Start OCR Sync</strong>.
+              <p className="text-[13px] text-[#94A3B8]">
+                Enable ScoreSight HTTP server output, paste its URL here, and
+                select Start OCR sync.
               </p>
             </div>
           )}
 
           {config.mode === "file" && (
             <div className="space-y-1.5" onClick={focusFieldControl}>
-              <label className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                ScoreSight Exported CSV / JSON File Path
+              <label
+                htmlFor="scoresight-file"
+                className="block text-[13px] font-medium text-[#CBD5E1]"
+              >
+                ScoreSight exported CSV or JSON file path
               </label>
               <input
+                id="scoresight-file"
                 type="text"
                 value={config.filePath}
                 onChange={(e) =>
                   setConfig((prev) => ({ ...prev, filePath: e.target.value }))
                 }
                 placeholder="/home/user/scoresight/output.csv"
-                className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               />
-              <p className="text-xs text-[#949BA6]">
-                Point to the local <code>.csv</code> or <code>.json</code> file
-                written by ScoreSight on this machine.
+              <p className="text-[13px] text-[#94A3B8]">
+                Point to the local .csv or .json file written by ScoreSight on
+                this machine.
               </p>
             </div>
           )}
 
           {config.mode === "webhook" && (
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                ScoreSight Outbound Webhook URL (HTTP POST)
+              <label
+                htmlFor="scoresight-webhook"
+                className="block text-[13px] font-medium text-[#CBD5E1]"
+              >
+                ScoreSight outbound webhook URL (HTTP POST)
               </label>
               <div className="flex items-center gap-2">
                 <input
+                  id="scoresight-webhook"
                   type="text"
                   readOnly
                   value={webhookUrl}
-                  className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-3.5 py-2 font-mono text-base text-white"
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 />
                 <button
                   type="button"
                   onClick={() => void copyWebhookUrl()}
-                  className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-lg border border-white/25 bg-[#111111] px-3.5 text-sm font-bold text-white hover:border-white/50 hover:bg-white/10 transition"
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-emerald-400" />
+                    <Check className="h-4 w-4 text-[#10B981]" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 text-[#94A3B8]" />
                   )}
-                  {copied ? "Copied" : "Copy"}
+                  <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
               </div>
-              <p className="text-xs text-[#949BA6]">
-                In ScoreSight, set the HTTP / Webhook POST destination to this
-                URL using the box names below (e.g. <code>blue_kills</code>,{" "}
-                <code>red_kills</code>, <code>blue_gold</code>,{" "}
-                <code>timer</code>). Updates push automatically to all overlays.
+              <p className="text-[13px] text-[#94A3B8]">
+                In ScoreSight, set the HTTP POST destination to this URL using
+                the box names below (for example blue_kills, red_kills,
+                blue_gold, timer). Updates push automatically to all overlays.
               </p>
             </div>
           )}
 
-          {/* Error or Live Status Strip */}
+          {/* Error Feedback */}
           {error && (
-            <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-3.5 py-2 text-sm text-[#FCA5A5]">
+            <div
+              role="alert"
+              className="rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 px-3.5 py-2.5 text-sm text-[#FCA5A5]"
+            >
               {error}
             </div>
           )}
 
+          {/* Live Readout (Divider-separated, no nested card) */}
           {lastSyncAt && (
-            <div className="rounded-lg border border-white/10 bg-black px-3.5 py-2.5 space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                <span>
-                  Last Read: {new Date(lastSyncAt).toLocaleTimeString()}
+            <div className="space-y-2 border-t border-slate-400/15 pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#94A3B8]">
+                <span className="font-medium tabular-nums text-[#CBD5E1]">
+                  Last read: {new Date(lastSyncAt).toLocaleTimeString()}
                 </span>
                 {lastRawKeys.length > 0 && (
-                  <span className="truncate font-mono text-[11px] text-[#949BA6]">
+                  <span className="truncate">
                     Detected keys: {lastRawKeys.join(", ")}
                   </span>
                 )}
               </div>
               {appliedEntries.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5">
+                <dl className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] tabular-nums">
                   {appliedEntries.map(([k, v]) => (
-                    <span
-                      key={k}
-                      className="rounded border border-white/15 bg-[#111111] px-2 py-0.5 font-mono text-xs text-white"
-                    >
-                      {k}: <strong>{String(v)}</strong>
-                    </span>
+                    <div key={k} className="inline-flex items-baseline gap-1.5">
+                      <dt className="text-[#94A3B8]">{k}:</dt>
+                      <dd className="font-semibold text-[#F1F5F9]">
+                        {String(v)}
+                      </dd>
+                    </div>
                   ))}
-                </div>
+                </dl>
               ) : (
-                <p className="text-xs text-[#A1A1AA]">
+                <p className="text-[13px] text-[#94A3B8]">
                   Connected, but no fields matched your box names yet. Check
-                  Field Mapping below.
+                  field mapping below.
                 </p>
               )}
             </div>
           )}
 
           {/* Collapsible Field Mapping */}
-          <div className="border-t border-white/10 pt-2.5">
+          <div className="border-t border-slate-400/15 pt-3">
             <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
+                aria-expanded={showMapping}
                 onClick={() => setShowMapping((prev) => !prev)}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold uppercase tracking-wider text-[#E4E4E7] hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               >
-                <SlidersHorizontal className="h-4 w-4 text-[#A1A1AA]" />
-                ScoreSight Box Name Mapping
+                <SlidersHorizontal className="h-4 w-4 text-[#94A3B8]" />
+                <span>ScoreSight box name mapping</span>
                 {showMapping ? (
-                  <ChevronUp className="h-4 w-4 text-[#A1A1AA]" />
+                  <ChevronUp className="h-4 w-4 text-[#94A3B8]" />
                 ) : (
-                  <ChevronDown className="h-4 w-4 text-[#A1A1AA]" />
+                  <ChevronDown className="h-4 w-4 text-[#94A3B8]" />
                 )}
               </button>
               {showMapping && (
@@ -515,16 +550,16 @@ export function ScoreSightSyncPanel({
                       mapping: { ...DEFAULT_SCORESIGHT_FIELD_MAP },
                     }))
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#111111] px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] hover:border-white/40 hover:text-white"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset Names
+                  <span>Reset names</span>
                 </button>
               )}
             </div>
 
             {showMapping && (
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {FIELD_MAPPING_ROWS.map((row) => (
                   <div
                     key={row.key}
@@ -532,17 +567,19 @@ export function ScoreSightSyncPanel({
                     onClick={focusFieldControl}
                   >
                     <label
-                      className={`block cursor-pointer text-xs font-bold uppercase tracking-wider ${
+                      htmlFor={`scoresight-map-${row.key}`}
+                      className={`block cursor-pointer text-[13px] font-medium ${
                         row.side === "blue"
-                          ? "text-[#93C5FD]"
+                          ? "text-[#60A5FA]"
                           : row.side === "red"
-                            ? "text-[#FCA5A5]"
-                            : "text-[#A1A1AA]"
+                            ? "text-[#F87171]"
+                            : "text-[#CBD5E1]"
                       }`}
                     >
                       {row.label}
                     </label>
                     <input
+                      id={`scoresight-map-${row.key}`}
                       type="text"
                       value={config.mapping[row.key]}
                       onChange={(e) =>
@@ -554,7 +591,7 @@ export function ScoreSightSyncPanel({
                           },
                         }))
                       }
-                      className="h-9 w-full rounded-lg border border-white/15 bg-black px-2.5 font-mono text-sm text-white focus:border-white/50 focus:outline-none"
+                      className="h-9 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                     />
                   </div>
                 ))}
@@ -563,6 +600,6 @@ export function ScoreSightSyncPanel({
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

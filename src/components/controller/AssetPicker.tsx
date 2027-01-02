@@ -2,8 +2,13 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Image as ImageIcon, Search, Upload, X } from "lucide-react";
-import type { AssetsManifest, HeroAsset, LaneRole, NamedAsset } from "@/types/tournament";
+import { Check, Image as ImageIcon, Search, Upload, X } from "lucide-react";
+import type {
+  AssetsManifest,
+  HeroAsset,
+  LaneRole,
+  NamedAsset,
+} from "@/types/tournament";
 import { uploadAssetFile } from "./types";
 
 export function focusFieldControl(e: React.MouseEvent<HTMLElement>) {
@@ -158,6 +163,8 @@ export function ImageUploadInput({
 }: ImageUploadInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasValidImage = Boolean(value && failedSrc !== value);
   const [err, setErr] = useState<string | null>(null);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -178,24 +185,26 @@ export function ImageUploadInput({
   };
 
   return (
-    <div className="space-y-1.5 cursor-pointer" onClick={focusFieldControl}>
+    <div className="cursor-pointer space-y-1.5" onClick={focusFieldControl}>
       {label && (
-        <label className="block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+        <label className="block cursor-pointer text-[13px] font-medium text-[#CBD5E1]">
           {label}
         </label>
       )}
       <div className="flex items-center gap-2">
         {value && !compact && (
-          <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md border border-white/15 bg-[#111111] flex items-center justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={value}
-              alt=""
-              className="h-full w-full object-contain"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.opacity = "0.2";
-              }}
-            />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-400/15 bg-[#12161F]">
+            {hasValidImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={value}
+                alt=""
+                className="h-full w-full object-contain"
+                onError={() => setFailedSrc(value)}
+              />
+            ) : (
+              <ImageIcon className="h-4 w-4 text-[#94A3B8]" />
+            )}
           </div>
         )}
         <input
@@ -203,7 +212,7 @@ export function ImageUploadInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
         />
         <input
           ref={inputRef}
@@ -216,14 +225,19 @@ export function ImageUploadInput({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
+          aria-label={uploading ? "Uploading image" : "Upload image"}
           title="Upload image"
-          className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-medium text-white hover:border-white/40 hover:bg-white/10 disabled:opacity-50"
+          className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
         >
-          <Upload className="h-4 w-4" />
-          {!compact && (uploading ? "..." : "Upload")}
+          <Upload className="h-4 w-4 text-[#94A3B8]" />
+          {!compact && <span>{uploading ? "Uploading..." : "Upload"}</span>}
         </button>
       </div>
-      {err && <p className="text-sm text-[#EF4444]">{err}</p>}
+      {err && (
+        <p role="alert" className="text-[13px] text-[#FCA5A5]">
+          {err}
+        </p>
+      )}
     </div>
   );
 }
@@ -245,6 +259,8 @@ export function LogoUploadButton({
 }: LogoUploadButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasValidImage = Boolean(value && failedSrc !== value);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -273,24 +289,23 @@ export function LogoUploadButton({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
+        aria-label={uploading ? "Uploading logo" : title}
         title={uploading ? "Uploading logo..." : title}
-        className="group relative flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-white/20 bg-[#111111] transition hover:border-white/60 disabled:opacity-50"
+        className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
       >
-        {value ? (
+        {hasValidImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={value}
             alt="Team logo"
             className="h-full w-full object-contain p-1"
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.opacity = "0.2";
-            }}
+            onError={() => setFailedSrc(value)}
           />
         ) : (
-          <Upload className="h-4 w-4 text-[#A1A1AA] group-hover:text-white" />
+          <Upload className="h-4 w-4 text-[#94A3B8] group-hover:text-[#F1F5F9]" />
         )}
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/65 opacity-0 transition group-hover:opacity-100">
-          <Upload className="h-4 w-4 text-white" />
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#0B0D11]/70 opacity-0 transition-opacity duration-150 ease-out group-hover:opacity-100">
+          <Upload className="h-4 w-4 text-[#F1F5F9]" />
         </span>
       </button>
     </>
@@ -319,7 +334,7 @@ export function HeroPickerButton({
   onSelect,
   size = "md",
   compact = false,
-  placeholder = "Pick Hero",
+  placeholder = "Pick hero",
   accent = "neutral",
   className = "",
   buttonRef,
@@ -387,7 +402,9 @@ export function HeroPickerButton({
     if (e.key === "ArrowUp") {
       e.preventDefault();
       if (filtered.length > 0) {
-        setHighlightedIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+        setHighlightedIndex(
+          (prev) => (prev - 1 + filtered.length) % filtered.length
+        );
       }
       return;
     }
@@ -411,23 +428,23 @@ export function HeroPickerButton({
 
   const borderClass =
     accent === "blue"
-      ? "border-white/15 border-l-2 border-l-[#3B82F6] hover:border-white/40"
+      ? "border-slate-400/25 border-l-2 border-l-[#3B82F6] hover:border-slate-400/40 hover:border-l-[#3B82F6]"
       : accent === "red"
-        ? "border-white/15 border-l-2 border-l-[#EF4444] hover:border-white/40"
-        : "border-white/15 hover:border-white/40";
+        ? "border-slate-400/25 border-l-2 border-l-[#EF4444] hover:border-slate-400/40 hover:border-l-[#EF4444]"
+        : "border-slate-400/25 hover:border-slate-400/40";
 
   const isBan = size === "ban";
   const sizeClasses = isBan
-    ? "h-11 gap-2 px-2 py-1 text-base"
+    ? "h-10 gap-2 px-2 py-1 text-sm"
     : compact || size === "sm"
-      ? "h-10 gap-2 px-2.5 py-1 text-base"
-      : "min-h-[42px] gap-2.5 px-3.5 py-2 text-base";
+      ? "h-10 gap-2 px-2.5 py-1 text-sm"
+      : "min-h-[40px] gap-2.5 px-3 py-1.5 text-sm";
 
   const imgClasses = isBan
     ? "h-7 w-7"
     : compact || size === "sm"
       ? "h-7 w-7"
-      : "h-8 w-8";
+      : "h-7 w-7";
 
   const activeIndex =
     filtered.length === 0 ? -1 : Math.min(highlightedIndex, filtered.length - 1);
@@ -443,10 +460,10 @@ export function HeroPickerButton({
           setHighlightedIndex(0);
           setOpen(true);
         }}
-        className={`flex w-full cursor-pointer items-center rounded-lg border bg-black text-left transition ${borderClass} ${sizeClasses} ${className}`}
+        className={`flex w-full cursor-pointer items-center rounded-lg border bg-[#191F2B] text-left transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${borderClass} ${sizeClasses} ${className}`}
       >
         <div
-          className={`shrink-0 overflow-hidden rounded bg-[#111111] border border-white/15 flex items-center justify-center ${imgClasses}`}
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded border border-slate-400/15 bg-[#12161F] ${imgClasses}`}
         >
           {selectedImg ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -456,12 +473,12 @@ export function HeroPickerButton({
               className="h-full w-full object-cover object-top"
             />
           ) : (
-            <ImageIcon className="h-4 w-4 text-[#A1A1AA]" />
+            <ImageIcon className="h-4 w-4 text-[#94A3B8]" />
           )}
         </div>
         <span
-          className={`truncate font-semibold ${
-            selectedHero ? "text-white" : "text-neutral-500"
+          className={`truncate font-medium ${
+            selectedHero ? "text-[#F1F5F9]" : "text-[#94A3B8]"
           }`}
         >
           {selectedHero || placeholder}
@@ -473,7 +490,7 @@ export function HeroPickerButton({
         createPortal(
           <div
             data-picker-modal="true"
-            className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-[#0B0D11]/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(false);
@@ -482,14 +499,17 @@ export function HeroPickerButton({
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Select Hero"
+              aria-label="Select hero"
               onKeyDown={handleKeyDown}
-              className="flex h-[580px] max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/20 bg-[#0A0A0A] shadow-2xl"
+              className="flex h-[580px] max-h-[80vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-slate-400/25 bg-[#12161F] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/15 px-4 py-3">
-                <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-                  Select Hero ({filtered.length})
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/15 px-4 py-3">
+                <h3 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
+                  Select hero{" "}
+                  <span className="font-sans text-sm font-medium tabular-nums text-[#94A3B8]">
+                    ({filtered.length})
+                  </span>
                 </h3>
                 <button
                   type="button"
@@ -498,15 +518,15 @@ export function HeroPickerButton({
                     e.stopPropagation();
                     setOpen(false);
                   }}
-                  className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-1.5 text-[#A1A1AA] hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="shrink-0 border-b border-white/15 p-3">
+              <div className="shrink-0 border-b border-slate-400/15 p-3">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -517,8 +537,22 @@ export function HeroPickerButton({
                       setHighlightedIndex(0);
                     }}
                     placeholder="Search hero name..."
-                    className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black py-2 pl-10 pr-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setQuery("");
+                        setHighlightedIndex(0);
+                        searchInputRef.current?.focus();
+                      }}
+                      className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -528,7 +562,7 @@ export function HeroPickerButton({
                 className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2"
               >
                 {filtered.length === 0 ? (
-                  <div className="py-10 text-center text-base text-[#A1A1AA]">
+                  <div className="py-10 text-center text-sm text-[#94A3B8]">
                     No heroes found for &ldquo;{query.trim()}&rdquo;
                   </div>
                 ) : (
@@ -547,12 +581,12 @@ export function HeroPickerButton({
                         aria-selected={isHighlighted}
                         onMouseEnter={() => setHighlightedIndex(idx)}
                         onClick={() => handleSelectHero(hero)}
-                        className={`flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                        className={`flex w-full shrink-0 cursor-pointer items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                           isHighlighted
-                            ? "border-white bg-white text-black"
+                            ? "border-[#38BDF8]/50 bg-[#222A3A] text-[#F1F5F9]"
                             : isSelected
-                              ? "border-white/30 bg-[#141414] text-white"
-                              : "border-transparent bg-transparent text-white hover:bg-white/10"
+                              ? "border-slate-400/25 bg-[#191F2B] text-[#F1F5F9]"
+                              : "border-transparent bg-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -560,44 +594,26 @@ export function HeroPickerButton({
                           src={hero.img}
                           alt={hero.name}
                           loading="lazy"
-                          className={`h-10 w-10 shrink-0 rounded object-cover object-top border ${
-                            isHighlighted ? "border-black/20" : "border-white/15"
-                          }`}
+                          className="h-9 w-9 shrink-0 rounded border border-slate-400/15 object-cover object-top"
                         />
-                        <span
-                          className={`min-w-0 flex-1 truncate text-base font-medium ${
-                            isHighlighted ? "font-semibold text-black" : "text-white"
-                          }`}
-                        >
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium">
                           {hero.name}
                         </span>
-                        <div className="flex shrink-0 items-center gap-1.5">
-                          {isSelected && (
-                            <span
-                              className={`rounded border px-1.5 py-0.5 text-sm font-bold uppercase tracking-wider ${
-                                isHighlighted
-                                  ? "border-black/30 bg-black/10 text-black"
-                                  : "border-white/25 bg-white/10 text-white"
-                              }`}
-                            >
-                              SELECTED
-                            </span>
-                          )}
-                          {isHighlighted && (
-                            <span className="rounded border border-black/30 bg-black px-1.5 py-0.5 text-sm font-bold uppercase tracking-wider text-white">
-                              ENTER
-                            </span>
-                          )}
-                        </div>
+                        {isSelected && (
+                          <Check
+                            aria-label="Selected"
+                            className="h-4 w-4 shrink-0 text-[#38BDF8]"
+                          />
+                        )}
                       </button>
                     );
                   })
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/15 bg-[#080808] px-4 py-2.5">
-                <span className="text-sm text-[#A1A1AA]">
-                  ↑↓ Navigate • Enter Select • Esc Close
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-400/15 bg-[#0B0D11]/60 px-4 py-2.5">
+                <span className="text-[13px] text-[#94A3B8]">
+                  Arrow keys to navigate, Enter to select, Esc to close
                 </span>
                 {selectedHero && (
                   <button
@@ -607,7 +623,7 @@ export function HeroPickerButton({
                       onSelect({ name: "", img: "" });
                       setOpen(false);
                     }}
-                    className="cursor-pointer rounded-md border border-white/15 bg-[#111111] px-2.5 py-1 text-sm font-semibold uppercase tracking-wider text-[#E4E4E7] transition hover:border-[#EF4444]/60 hover:text-[#EF4444]"
+                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   >
                     Clear
                   </button>
@@ -729,8 +745,7 @@ export function ItemPickerButton({
         setHighlightedIndex((current - 1 + filtered.length) % filtered.length);
       } else {
         const col = current % cols;
-        const lastRowStart =
-          Math.floor((filtered.length - 1) / cols) * cols;
+        const lastRowStart = Math.floor((filtered.length - 1) / cols) * cols;
         const candidate = lastRowStart + col;
         setHighlightedIndex(
           candidate < filtered.length ? candidate : filtered.length - 1
@@ -766,8 +781,9 @@ export function ItemPickerButton({
           setHighlightedIndex(0);
           setOpen(true);
         }}
-        title={selectedItem || `Item Slot ${(slotIndex ?? 0) + 1}`}
-        className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-black hover:border-white/50 transition"
+        title={selectedItem || `Item slot ${(slotIndex ?? 0) + 1}`}
+        aria-label={selectedItem || `Select item for slot ${(slotIndex ?? 0) + 1}`}
+        className="relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
       >
         {selectedObj ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -777,7 +793,7 @@ export function ItemPickerButton({
             className="h-full w-full object-cover"
           />
         ) : (
-          <span className="text-sm font-semibold text-neutral-500">
+          <span className="text-[13px] font-medium tabular-nums text-[#94A3B8]">
             {slotIndex !== undefined ? slotIndex + 1 : "+"}
           </span>
         )}
@@ -788,7 +804,7 @@ export function ItemPickerButton({
         createPortal(
           <div
             data-picker-modal="true"
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B0D11]/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(false);
@@ -797,14 +813,17 @@ export function ItemPickerButton({
             <div
               role="dialog"
               aria-modal="true"
-              aria-label="Select Item"
+              aria-label="Select item"
               onKeyDown={handleKeyDown}
-              className="flex h-[580px] max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-white/20 bg-[#0A0A0A] shadow-2xl"
+              className="flex h-[580px] max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-400/25 bg-[#12161F] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/15 px-5 py-4">
-                <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-                  Select Item ({filtered.length})
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/15 px-5 py-3.5">
+                <h3 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
+                  Select item{" "}
+                  <span className="font-sans text-sm font-medium tabular-nums text-[#94A3B8]">
+                    ({filtered.length})
+                  </span>
                 </h3>
                 <div className="flex items-center gap-2">
                   {selectedItem && (
@@ -814,9 +833,9 @@ export function ItemPickerButton({
                         e.stopPropagation();
                         handleSelectItem("");
                       }}
-                      className="min-h-[38px] cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3.5 py-1.5 text-base font-medium text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444]"
+                      className="h-9 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                     >
-                      Clear Slot
+                      Clear slot
                     </button>
                   )}
                   <button
@@ -826,16 +845,16 @@ export function ItemPickerButton({
                       e.stopPropagation();
                       setOpen(false);
                     }}
-                    className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-2 text-[#A1A1AA] hover:bg-white/10 hover:text-white"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
               </div>
 
-              <div className="shrink-0 border-b border-white/15 p-4">
+              <div className="shrink-0 border-b border-slate-400/15 p-3.5">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     ref={searchInputRef}
                     type="text"
@@ -846,8 +865,22 @@ export function ItemPickerButton({
                       setHighlightedIndex(0);
                     }}
                     placeholder="Search item..."
-                    className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black py-2.5 pl-10 pr-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => {
+                        setQuery("");
+                        setHighlightedIndex(0);
+                        searchInputRef.current?.focus();
+                      }}
+                      className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -855,10 +888,10 @@ export function ItemPickerButton({
                 ref={gridRef}
                 role="listbox"
                 aria-label="Item list"
-                className="grid min-h-0 flex-1 content-start grid-cols-3 gap-2.5 overflow-y-auto p-4 sm:grid-cols-5 md:grid-cols-6"
+                className="grid min-h-0 flex-1 content-start grid-cols-3 gap-2 overflow-y-auto p-4 sm:grid-cols-5 md:grid-cols-6"
               >
                 {filtered.length === 0 ? (
-                  <div className="col-span-full py-10 text-center text-base text-[#A1A1AA]">
+                  <div className="col-span-full py-10 text-center text-sm text-[#94A3B8]">
                     No items found for &ldquo;{query.trim()}&rdquo;
                   </div>
                 ) : (
@@ -876,15 +909,15 @@ export function ItemPickerButton({
                         aria-selected={isHighlighted}
                         onMouseEnter={() => setHighlightedIndex(idx)}
                         onClick={() => handleSelectItem(item.name)}
-                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition ${
+                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                           isHighlighted
-                            ? "border-white bg-white text-black ring-2 ring-white/60"
+                            ? "border-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
                             : isSelected
-                              ? "border-white/40 bg-[#141414] text-white"
-                              : "border-white/15 bg-black hover:border-white/40 hover:bg-[#111111]"
+                              ? "border-[#38BDF8]/50 bg-[#191F2B] text-[#F1F5F9]"
+                              : "border-slate-400/15 bg-[#0B0D11]/60 text-[#CBD5E1] hover:border-slate-400/35 hover:bg-[#191F2B]"
                         }`}
                       >
-                        <div className="h-12 w-12 overflow-hidden rounded bg-[#111111]">
+                        <div className="h-12 w-12 overflow-hidden rounded bg-[#12161F]">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={item.img}
@@ -894,12 +927,10 @@ export function ItemPickerButton({
                           />
                         </div>
                         <span
-                          className={`mt-1.5 line-clamp-2 w-full text-center text-sm leading-snug ${
-                            isHighlighted
-                              ? "text-black font-bold"
-                              : isSelected
-                                ? "text-white font-semibold"
-                                : "text-[#E4E4E7]"
+                          className={`mt-1.5 line-clamp-2 w-full text-center text-[13px] leading-snug ${
+                            isHighlighted || isSelected
+                              ? "font-semibold text-[#F1F5F9]"
+                              : "text-[#CBD5E1]"
                           }`}
                         >
                           {item.name}
@@ -910,9 +941,9 @@ export function ItemPickerButton({
                 )}
               </div>
 
-              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/15 bg-[#080808] px-4 py-2.5">
-                <span className="text-sm text-[#A1A1AA]">
-                  ↑↓←→ Navigate • Enter Select • Esc Close
+              <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-400/15 bg-[#0B0D11]/60 px-4 py-2.5">
+                <span className="text-[13px] text-[#94A3B8]">
+                  Arrow keys to navigate, Enter to select, Esc to close
                 </span>
                 {selectedItem && (
                   <button
@@ -921,7 +952,7 @@ export function ItemPickerButton({
                       e.stopPropagation();
                       handleSelectItem("");
                     }}
-                    className="cursor-pointer rounded-md border border-white/15 bg-[#111111] px-2.5 py-1 text-sm font-semibold uppercase tracking-wider text-[#E4E4E7] transition hover:border-[#EF4444]/60 hover:text-[#EF4444]"
+                    className="cursor-pointer rounded-md border border-slate-400/25 bg-[#191F2B] px-2.5 py-1 text-[13px] font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-[#EF4444]/50 hover:text-[#FCA5A5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   >
                     Clear
                   </button>
@@ -963,8 +994,8 @@ export function LaneSelect({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value as LaneRole)}
-      className={`w-full cursor-pointer rounded-lg border border-white/15 bg-black font-medium text-white focus:border-white/50 focus:outline-none ${
-        compact ? "h-10 px-2.5 text-base" : "min-h-[40px] px-3 py-2 text-base"
+      className={`w-full cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+        compact ? "h-10 px-2.5 text-sm" : "h-10 px-3 text-sm"
       } ${className}`}
     >
       {LANE_OPTIONS.map((opt) => {
@@ -974,7 +1005,7 @@ export function LaneSelect({
           Boolean(disabledLanes?.includes(opt.value));
         return (
           <option key={opt.value} value={opt.value} disabled={isDisabled}>
-            {isDisabled ? `${opt.label} (Taken)` : opt.label}
+            {isDisabled ? `${opt.label} (taken)` : opt.label}
           </option>
         );
       })}
@@ -1001,6 +1032,9 @@ export function PlayerPhotoPicker({
   const [query, setQuery] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const hasValidImage = Boolean(value && failedSrc !== value);
 
   const players = useMemo(() => {
     const list = assets?.players ?? [];
@@ -1012,14 +1046,28 @@ export function PlayerPhotoPicker({
     );
   }, [assets?.players, query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setUploadError(null);
     try {
       const res = await uploadAssetFile(file, "player");
       onChange(res.url);
       onUploaded?.();
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed");
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -1040,21 +1088,22 @@ export function PlayerPhotoPicker({
           type="button"
           data-picker-trigger="photo"
           onClick={() => setOpen(true)}
-          title={value ? `Player photo (${value})` : "Select or upload player photo"}
-          className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-white/15 bg-[#111111] transition hover:border-white/50"
+          aria-label={value ? "Change player photo" : "Select or upload player photo"}
+          title={
+            value ? `Player photo (${value})` : "Select or upload player photo"
+          }
+          className="group relative flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B] transition-colors duration-150 ease-out hover:border-slate-400/45 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
         >
-          {value ? (
+          {hasValidImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={value}
               alt="Player photo"
               className="h-full w-full object-cover object-top"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.opacity = "0.2";
-              }}
+              onError={() => setFailedSrc(value)}
             />
           ) : (
-            <ImageIcon className="h-4 w-4 text-[#A1A1AA] group-hover:text-white" />
+            <ImageIcon className="h-4 w-4 text-[#94A3B8] group-hover:text-[#F1F5F9]" />
           )}
         </button>
       ) : (
@@ -1063,19 +1112,19 @@ export function PlayerPhotoPicker({
             type="button"
             data-picker-trigger="photo"
             onClick={() => setOpen(true)}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base font-medium text-white hover:border-white/40 hover:bg-white/10"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
           >
-            <ImageIcon className="h-4 w-4 text-[#A1A1AA]" />
-            Gallery
+            <ImageIcon className="h-4 w-4 text-[#94A3B8]" />
+            <span>Gallery</span>
           </button>
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base font-medium text-white hover:border-white/40 hover:bg-white/10 disabled:opacity-50"
+            className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
           >
-            <Upload className="h-4 w-4" />
-            {uploading ? "..." : "Upload"}
+            <Upload className="h-4 w-4 text-[#94A3B8]" />
+            <span>{uploading ? "Uploading..." : "Upload"}</span>
           </button>
         </div>
       )}
@@ -1085,19 +1134,22 @@ export function PlayerPhotoPicker({
         createPortal(
           <div
             data-picker-modal="true"
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0B0D11]/80 px-4 pt-[10vh] pb-4 backdrop-blur-sm"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(false);
             }}
           >
             <div
-              className="flex h-[580px] max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-white/20 bg-[#0A0A0A] shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Select player cutout photo"
+              className="flex h-[580px] max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-400/25 bg-[#12161F] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-white/15 px-5 py-4">
-                <h3 className="text-lg font-bold uppercase tracking-wider text-white">
-                  Select Player Cutout Photo
+              <div className="flex shrink-0 items-center justify-between border-b border-slate-400/15 px-5 py-3.5">
+                <h3 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
+                  Select player cutout photo
                 </h3>
                 <div className="flex items-center gap-2">
                   <button
@@ -1107,86 +1159,105 @@ export function PlayerPhotoPicker({
                       fileRef.current?.click();
                     }}
                     disabled={uploading}
-                    className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-1.5 text-base font-semibold text-white hover:border-white/50 hover:bg-white/10 disabled:opacity-50"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   >
-                    <Upload className="h-4 w-4" />
-                    {uploading ? "Uploading..." : "Upload Photo"}
+                    <Upload className="h-4 w-4 text-[#94A3B8]" />
+                    <span>{uploading ? "Uploading..." : "Upload photo"}</span>
                   </button>
                   <button
                     type="button"
+                    aria-label="Close photo picker"
                     onClick={(e) => {
                       e.stopPropagation();
                       setOpen(false);
                     }}
-                    className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-lg p-2 text-[#A1A1AA] hover:bg-white/10 hover:text-white"
+                    className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   >
                     <X className="h-5 w-5" />
                   </button>
                 </div>
               </div>
-              <div className="shrink-0 space-y-2.5 border-b border-white/15 p-4">
+
+              <div className="shrink-0 space-y-2.5 border-b border-slate-400/15 p-4">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A1A1AA]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
                   <input
                     type="text"
                     autoFocus
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Filter by player or team folder..."
-                    className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black py-2 pl-10 pr-3.5 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                    className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] pl-9 pr-9 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                   />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear filter"
+                      onClick={() => setQuery("")}
+                      className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
                 <input
                   type="text"
+                  aria-label="Custom photo URL"
                   value={value}
                   onChange={(e) => onChange(e.target.value)}
                   placeholder="Or paste custom photo URL..."
-                  className="min-h-[42px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
                 />
+                {uploadError && (
+                  <p role="alert" className="text-[13px] text-[#FCA5A5]">
+                    {uploadError}
+                  </p>
+                )}
               </div>
+
               <div className="grid min-h-0 flex-1 content-start grid-cols-2 gap-2.5 overflow-y-auto p-4 sm:grid-cols-3 md:grid-cols-4">
-                {players.map((p) => {
-                  const isSelected = value === p.img;
-                  return (
-                    <button
-                      key={p.img}
-                      type="button"
-                      onClick={() => {
-                        onChange(p.img);
-                        setOpen(false);
-                      }}
-                      className={`flex cursor-pointer flex-col items-center rounded-lg border p-2.5 transition ${
-                        isSelected
-                          ? "border-white bg-white text-black"
-                          : "border-white/15 bg-black hover:border-white/40"
-                      }`}
-                    >
-                      <div className="h-24 w-full overflow-hidden rounded bg-[#111111] flex items-end justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={p.img}
-                          alt={p.name}
-                          loading="lazy"
-                          className="h-full w-full object-contain object-bottom"
-                        />
-                      </div>
-                      <span
-                        className={`mt-1.5 w-full truncate text-center text-base font-semibold ${
-                          isSelected ? "text-black" : "text-white"
+                {players.length === 0 ? (
+                  <div className="col-span-full py-10 text-center text-sm text-[#94A3B8]">
+                    {query.trim()
+                      ? `No player photos found for "${query.trim()}"`
+                      : "No player photos available yet. Upload a photo above."}
+                  </div>
+                ) : (
+                  players.map((p) => {
+                    const isSelected = value === p.img;
+                    return (
+                      <button
+                        key={p.img}
+                        type="button"
+                        onClick={() => {
+                          onChange(p.img);
+                          setOpen(false);
+                        }}
+                        className={`flex cursor-pointer flex-col items-center rounded-lg border p-2.5 transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
+                          isSelected
+                            ? "border-[#38BDF8] bg-[#222A3A]"
+                            : "border-slate-400/15 bg-[#0B0D11]/60 hover:border-slate-400/35 hover:bg-[#191F2B]"
                         }`}
                       >
-                        {p.name}
-                      </span>
-                      <span
-                        className={`w-full truncate text-center text-sm ${
-                          isSelected ? "text-black/70" : "text-[#A1A1AA]"
-                        }`}
-                      >
-                        {p.team}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <div className="flex h-24 w-full items-end justify-center overflow-hidden rounded bg-[#12161F]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={p.img}
+                            alt={p.name}
+                            loading="lazy"
+                            className="h-full w-full object-contain object-bottom"
+                          />
+                        </div>
+                        <span className="mt-1.5 w-full truncate text-center text-sm font-semibold text-[#F1F5F9]">
+                          {p.name}
+                        </span>
+                        <span className="w-full truncate text-center text-[13px] text-[#94A3B8]">
+                          {p.team}
+                        </span>
+                      </button>
+                    );
+                  })
+                )}
               </div>
             </div>
           </div>,

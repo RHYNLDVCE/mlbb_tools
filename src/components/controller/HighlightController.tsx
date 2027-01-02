@@ -3,6 +3,7 @@
 import React, { useRef, useState } from "react";
 import {
   Eye,
+  EyeOff,
   Film,
   ListPlus,
   Pause,
@@ -39,6 +40,12 @@ interface HighlightControllerProps {
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+const INPUT_CLASS =
+  "min-h-[38px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
 
 export function HighlightController({
   highlight,
@@ -213,13 +220,19 @@ export function HighlightController({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 font-sans">
       {/* Mode & Banner Settings */}
-      <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-4">
+          {/* Connected Mode Segmented Control */}
+          <div
+            role="group"
+            aria-label="Highlight mode"
+            className="inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-1"
+          >
             <button
               type="button"
+              aria-pressed={highlight.mode === "video"}
               onClick={() =>
                 void onUpdate({
                   ...highlight,
@@ -227,17 +240,18 @@ export function HighlightController({
                   timestamp: Date.now(),
                 })
               }
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 py-2 text-base font-semibold transition ${
+              className={`inline-flex min-h-[34px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 highlight.mode === "video"
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
+                  ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                  : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
               }`}
             >
               <Film className="h-4 w-4" />
-              Video Replay Mode
+              Video replay
             </button>
             <button
               type="button"
+              aria-pressed={highlight.mode === "spotlight"}
               onClick={() =>
                 void onUpdate({
                   ...highlight,
@@ -246,39 +260,68 @@ export function HighlightController({
                   timestamp: Date.now(),
                 })
               }
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-lg border px-4 py-2 text-base font-semibold transition ${
+              className={`inline-flex min-h-[34px] items-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                 highlight.mode === "spotlight"
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
+                  ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                  : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
               }`}
             >
               <Sparkles className="h-4 w-4" />
-              Spotlight Card Mode
+              Spotlight card
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() =>
-                void onUpdate({
-                  ...highlight,
-                  active: !highlight.active,
-                  timestamp: Date.now(),
-                })
-              }
-              className={`inline-flex min-h-[44px] items-center rounded-lg border px-4 py-2.5 text-[17px] font-semibold uppercase transition ${
-                highlight.active
-                  ? "border-white bg-white text-black"
-                  : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Connected Overlay Active Toggle */}
+            <div
+              role="group"
+              aria-label="Highlight overlay visibility"
+              className="inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-1"
             >
-              Overlay: {highlight.active ? "ACTIVE" : "HIDDEN"}
-            </button>
+              <button
+                type="button"
+                aria-pressed={highlight.active}
+                onClick={() =>
+                  void onUpdate({
+                    ...highlight,
+                    active: true,
+                    timestamp: Date.now(),
+                  })
+                }
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  highlight.active
+                    ? "border-emerald-500/35 bg-emerald-500/15 text-emerald-300"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                }`}
+              >
+                <Eye className="h-4 w-4" />
+                Overlay active
+              </button>
+              <button
+                type="button"
+                aria-pressed={!highlight.active}
+                onClick={() =>
+                  void onUpdate({
+                    ...highlight,
+                    active: false,
+                    timestamp: Date.now(),
+                  })
+                }
+                className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-md border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  !highlight.active
+                    ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                    : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                }`}
+              >
+                <EyeOff className="h-4 w-4" />
+                Hidden
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => void onReset()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+              className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
             >
               <RotateCcw className="h-4 w-4" />
               Reset
@@ -288,8 +331,8 @@ export function HighlightController({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="cursor-pointer" onClick={focusFieldControl}>
-            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Banner Text
+            <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+              Banner text
             </label>
             <input
               type="text"
@@ -297,12 +340,12 @@ export function HighlightController({
               onChange={(e) =>
                 void onUpdate({ ...highlight, bannerText: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-bold text-white"
+              className={`${INPUT_CLASS} font-semibold`}
             />
           </div>
           <div className="cursor-pointer" onClick={focusFieldControl}>
-            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Subtext (Match Info)
+            <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+              Subtext (match info)
             </label>
             <input
               type="text"
@@ -310,52 +353,55 @@ export function HighlightController({
               onChange={(e) =>
                 void onUpdate({ ...highlight, subText: e.target.value })
               }
-              className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-[#E4E4E7]"
+              className={`${INPUT_CLASS} text-[#CBD5E1]`}
             />
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Video Replay Controls */}
       {highlight.mode === "video" ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Transport & Playback */}
-          <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-5 space-y-4">
-            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-              Playback Transport
-            </h3>
+          <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-5 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+                Playback transport
+              </h3>
+              <span
+                className={`text-[13px] font-medium tabular-nums ${
+                  highlight.active && highlight.playing
+                    ? "text-emerald-400"
+                    : highlight.active
+                      ? "text-amber-300"
+                      : "text-[#94A3B8]"
+                }`}
+              >
+                {highlight.active
+                  ? highlight.playing
+                    ? `Playing (${highlight.speed}x)`
+                    : "Paused"
+                  : "Stopped"}
+              </span>
+            </div>
 
-            <div className="rounded-lg border border-white/15 bg-black p-4">
-              <div className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Now Playing
+            {/* Now Playing */}
+            <div className="border-t border-slate-400/15 pt-4 space-y-1">
+              <div className="text-[13px] font-medium text-[#94A3B8]">
+                Now playing
               </div>
-              <div className="mt-1 truncate text-xl font-bold text-white">
+              <div className="truncate text-sm font-semibold text-[#F1F5F9]">
                 {highlight.currentClip?.name || "No clip active"}
-              </div>
-              <div className="mt-1 text-sm text-[#A1A1AA]">
-                Status:{" "}
-                <span
-                  className={
-                    highlight.active && highlight.playing
-                      ? "text-emerald-400 font-semibold"
-                      : "text-[#A1A1AA]"
-                  }
-                >
-                  {highlight.active
-                    ? highlight.playing
-                      ? `Playing (${highlight.speed}x)`
-                      : "Paused"
-                    : "Stopped"}
-                </span>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            {/* Transport Buttons */}
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handlePauseResume}
                 disabled={!highlight.currentClip}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[17px] font-semibold text-black hover:bg-neutral-200 disabled:opacity-40 transition"
+                className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#F1F5F9] px-3.5 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white disabled:opacity-40 ${FOCUS_RING}`}
               >
                 {highlight.playing ? (
                   <>
@@ -371,41 +417,41 @@ export function HighlightController({
                 type="button"
                 onClick={handlePlayQueue}
                 disabled={highlight.queue.length === 0}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/25 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/50 disabled:opacity-40 transition"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] disabled:opacity-40 ${FOCUS_RING}`}
               >
-                <Play className="h-4 w-4" /> Play Queue
+                <Play className="h-4 w-4" /> Play queue
               </button>
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
               >
                 <SkipForward className="h-4 w-4" /> Next
               </button>
               <button
                 type="button"
                 onClick={handleStop}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
               >
                 <Square className="h-4 w-4" /> Stop
               </button>
             </div>
 
             {/* Speed & Mute */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  Playback Speed
+            <div className="space-y-2.5 border-t border-slate-400/15 pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-medium text-[#94A3B8]">
+                  Playback speed
                 </span>
                 <button
                   type="button"
                   onClick={() =>
                     void onUpdate({ ...highlight, muted: !highlight.muted })
                   }
-                  className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-base font-semibold transition ${
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
                     highlight.muted
-                      ? "border-[#EF4444]/50 bg-[#111111] text-[#EF4444]"
-                      : "border-white/15 bg-black text-white hover:border-white/40"
+                      ? "border-red-500/35 bg-red-500/10 text-red-300"
+                      : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
                   }`}
                 >
                   {highlight.muted ? (
@@ -414,93 +460,103 @@ export function HighlightController({
                     </>
                   ) : (
                     <>
-                      <Volume2 className="h-4 w-4" /> Audio ON
+                      <Volume2 className="h-4 w-4" /> Audio on
                     </>
                   )}
                 </button>
               </div>
-              <div className="grid grid-cols-6 gap-2">
-                {SPEEDS.map((spd) => (
-                  <button
-                    key={spd}
-                    type="button"
-                    onClick={() => void onUpdate({ ...highlight, speed: spd })}
-                    className={`min-h-[42px] rounded-lg border px-2 py-1.5 text-base font-bold transition ${
-                      highlight.speed === spd
-                        ? "border-white bg-white text-black"
-                        : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-                    }`}
-                  >
-                    {spd}x
-                  </button>
-                ))}
+              <div
+                role="group"
+                aria-label="Playback speed"
+                className="grid grid-cols-6 rounded-lg border border-slate-400/25 bg-[#191F2B] p-1"
+              >
+                {SPEEDS.map((spd) => {
+                  const isSelected = highlight.speed === spd;
+                  return (
+                    <button
+                      key={spd}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => void onUpdate({ ...highlight, speed: spd })}
+                      className={`min-h-[32px] rounded-md border px-1.5 py-1 text-sm font-medium tabular-nums transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                        isSelected
+                          ? "border-slate-400/25 bg-[#222A3A] text-[#F1F5F9]"
+                          : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                      }`}
+                    >
+                      {spd}x
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Local Clip Preview Player */}
-            <div className="space-y-2 border-t border-white/15 pt-4">
+            <div className="space-y-2 border-t border-slate-400/15 pt-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  Clip Preview (Controller Only)
+                <span className="text-[13px] font-medium text-[#94A3B8]">
+                  Clip preview (controller only)
                 </span>
                 {activePreviewClip && (
-                  <span className="truncate max-w-[220px] text-xs font-mono text-white/75">
+                  <span className="max-w-[200px] truncate text-[13px] text-[#CBD5E1]">
                     {activePreviewClip.name}
                   </span>
                 )}
               </div>
               {activePreviewUrl ? (
-                <div className="overflow-hidden rounded-lg border border-white/15 bg-black">
+                <div className="overflow-hidden rounded-lg border border-slate-400/15 bg-[#0B0D11]">
                   <video
                     key={activePreviewUrl}
                     src={activePreviewUrl}
                     controls
                     playsInline
                     preload="metadata"
-                    className="aspect-video w-full bg-black object-contain"
+                    className="aspect-video w-full bg-[#0B0D11] object-contain"
                   />
                 </div>
               ) : (
-                <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-white/15 bg-black text-sm text-[#A1A1AA]">
+                <div className="flex aspect-video w-full items-center justify-center rounded-lg border border-dashed border-slate-400/25 bg-[#0B0D11] px-4 text-center text-sm text-[#94A3B8]">
                   Select a clip to preview before playing live
                 </div>
               )}
             </div>
 
             {/* Queue */}
-            <div className="space-y-2.5 border-t border-white/15 pt-4">
+            <div className="space-y-2.5 border-t border-slate-400/15 pt-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                  Playback Queue ({highlight.queue.length})
+                <span className="text-[13px] font-medium tabular-nums text-[#94A3B8]">
+                  Playback queue ({highlight.queue.length})
                 </span>
                 {highlight.queue.length > 0 && (
                   <button
                     type="button"
                     onClick={() => void onUpdate({ ...highlight, queue: [] })}
-                    className="min-h-[42px] px-2 text-sm font-semibold text-[#EF4444] hover:underline"
+                    className={`rounded-md px-2 py-1 text-[13px] font-medium text-red-300 transition-colors duration-150 ease-out hover:bg-red-500/10 ${FOCUS_RING}`}
                   >
-                    Clear Queue
+                    Clear queue
                   </button>
                 )}
               </div>
               {highlight.queue.length === 0 ? (
-                <p className="text-base text-[#A1A1AA]">
+                <p className="text-sm text-[#94A3B8]">
                   Queue is empty. Add clips from the library.
                 </p>
               ) : (
-                <div className="space-y-2 max-h-52 overflow-y-auto">
+                <div className="max-h-52 divide-y divide-slate-400/15 overflow-y-auto border-t border-slate-400/15">
                   {highlight.queue.map((clip, idx) => (
                     <div
                       key={`${clip.id}-${idx}`}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base"
+                      className="flex items-center justify-between gap-2 py-2 text-sm"
                     >
-                      <span className="truncate text-white">
-                        {idx + 1}. {clip.name}
+                      <span className="truncate tabular-nums text-[#F1F5F9]">
+                        <span className="mr-1.5 text-[#94A3B8]">{idx + 1}.</span>
+                        {clip.name}
                       </span>
                       <button
                         type="button"
+                        aria-label={`Remove ${clip.name} from queue`}
                         onClick={() => removeFromQueue(idx)}
-                        className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-md text-[#A1A1AA] hover:bg-white/5 hover:text-[#EF4444] transition"
+                        className={`flex min-h-[34px] min-w-[34px] items-center justify-center rounded-md text-[#94A3B8] transition-colors duration-150 ease-out hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -509,23 +565,23 @@ export function HighlightController({
                 </div>
               )}
             </div>
-          </div>
+          </section>
 
           {/* Clip Library & Upload */}
-          <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-                Highlight Clips Library ({clips.length})
+          <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-4">
+              <h3 className="font-display text-lg font-semibold tracking-tight tabular-nums text-[#F1F5F9]">
+                Highlight clips library ({clips.length})
               </h3>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={onReloadAssets}
                   title="Scan highlights folder for newly saved OBS clips"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/20 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/50 hover:bg-white/10 transition"
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-1.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Refresh Clips
+                  Refresh clips
                 </button>
                 <input
                   ref={fileRef}
@@ -538,118 +594,139 @@ export function HighlightController({
                   type="button"
                   disabled={uploading}
                   onClick={() => fileRef.current?.click()}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[17px] font-semibold text-black hover:bg-neutral-200 disabled:opacity-50 transition"
+                  className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#F1F5F9] px-3.5 py-2 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-white disabled:opacity-50 ${FOCUS_RING}`}
                 >
                   <Upload className="h-4 w-4" />
-                  {uploading ? "Uploading..." : "Upload MP4 / WebM Clip"}
+                  {uploading ? "Uploading..." : "Upload MP4 / WebM clip"}
                 </button>
               </div>
             </div>
 
-            {uploadErr && <p className="text-base text-[#EF4444]">{uploadErr}</p>}
+            {uploadErr && (
+              <p role="alert" className="text-sm font-medium text-red-400">
+                {uploadErr}
+              </p>
+            )}
 
             {clips.length === 0 ? (
-              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-white/15 bg-black py-12 text-center">
-                <Film className="h-9 w-9 text-[#A1A1AA]" />
-                <p className="mt-3 text-base font-medium text-[#E4E4E7]">
+              <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-400/25 bg-[#0B0D11]/60 py-12 px-4 text-center">
+                <Film className="h-8 w-8 text-[#94A3B8]" />
+                <p className="mt-3 text-sm font-medium text-[#CBD5E1]">
                   No replay clips found in public/assets/highlights/
                 </p>
-                <p className="mt-1 text-sm text-[#A1A1AA]">
+                <p className="mt-1 text-[13px] text-[#94A3B8]">
                   Upload an MP4 or WebM clip above to start playing highlights.
                 </p>
               </div>
             ) : (
-              <div className="space-y-2.5 max-h-[440px] overflow-y-auto">
-                {clips.map((clip) => (
-                  <div
-                    key={clip.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/15 bg-black px-4 py-3"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-base font-bold text-white">
-                        {clip.name}
-                      </div>
-                      <div className="text-sm text-[#A1A1AA]">
-                        {clip.filename}
-                        {clip.size
-                          ? ` • ${(clip.size / (1024 * 1024)).toFixed(1)} MB`
-                          : ""}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewClip(clip)}
-                        title="Preview this clip in the controller before playing live"
-                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-2 text-base font-semibold transition ${
-                          activePreviewClip?.id === clip.id
-                            ? "border-white bg-white/15 text-white"
-                            : "border-white/15 bg-[#111111] text-[#E4E4E7] hover:border-white/40 hover:text-white"
-                        }`}
-                      >
-                        <Eye className="h-4 w-4" /> Preview
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setPreviewClip(clip);
-                          playClipNow(clip);
-                        }}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-base font-semibold text-black hover:bg-neutral-200 transition"
-                      >
-                        <Play className="h-4 w-4" /> Play
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => addToQueue(clip)}
-                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/40 transition"
-                      >
-                        <ListPlus className="h-4 w-4" /> Queue
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingId === clip.id}
-                        onClick={() => void handleDeleteClip(clip)}
-                        onBlur={() => {
-                          if (confirmDeleteId === clip.id) {
-                            setConfirmDeleteId(null);
-                          }
-                        }}
-                        title={
-                          confirmDeleteId === clip.id
-                            ? "Click again to permanently delete this clip"
-                            : "Delete clip from server"
-                        }
-                        className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border px-3 py-2 text-base font-semibold disabled:opacity-50 transition ${
-                          confirmDeleteId === clip.id
-                            ? "border-[#EF4444] bg-[#EF4444] text-white hover:bg-[#DC2626]"
-                            : "border-white/15 bg-[#111111] text-[#A1A1AA] hover:border-[#EF4444]/60 hover:text-[#EF4444]"
-                        }`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        {deletingId === clip.id
-                          ? "Deleting..."
-                          : confirmDeleteId === clip.id
-                            ? "Confirm?"
+              <div className="max-h-[540px] divide-y divide-slate-400/15 overflow-y-auto">
+                {clips.map((clip) => {
+                  const isPreviewing = activePreviewClip?.id === clip.id;
+                  const isPlayingNow =
+                    highlight.currentClip?.filename === clip.filename &&
+                    highlight.currentClip?.source === clip.source &&
+                    highlight.active;
+                  return (
+                    <div
+                      key={clip.id}
+                      className={`flex flex-wrap items-center justify-between gap-3 py-3 px-2 transition-colors duration-150 ease-out ${
+                        isPlayingNow
+                          ? "bg-emerald-500/[0.06]"
+                          : "hover:bg-[#191F2B]/50"
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-semibold text-[#F1F5F9]">
+                          {clip.name}
+                        </div>
+                        <div className="truncate text-[13px] tabular-nums text-[#94A3B8]">
+                          {clip.filename}
+                          {clip.size
+                            ? ` · ${(clip.size / (1024 * 1024)).toFixed(1)} MB`
                             : ""}
-                      </button>
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewClip(clip)}
+                          title="Preview this clip in the controller before playing live"
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                            isPreviewing
+                              ? "border-sky-400/40 bg-sky-400/10 text-sky-300"
+                              : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                          }`}
+                        >
+                          <Eye className="h-4 w-4" /> Preview
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPreviewClip(clip);
+                            playClipNow(clip);
+                          }}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-sm font-semibold text-emerald-300 transition-colors duration-150 ease-out hover:bg-emerald-500/25 ${FOCUS_RING}`}
+                        >
+                          <Play className="h-4 w-4" /> Play
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => addToQueue(clip)}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-1.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+                        >
+                          <ListPlus className="h-4 w-4" /> Queue
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === clip.id}
+                          onClick={() => void handleDeleteClip(clip)}
+                          onBlur={() => {
+                            if (confirmDeleteId === clip.id) {
+                              setConfirmDeleteId(null);
+                            }
+                          }}
+                          aria-label={
+                            confirmDeleteId === clip.id
+                              ? `Confirm delete ${clip.name}`
+                              : `Delete ${clip.name}`
+                          }
+                          title={
+                            confirmDeleteId === clip.id
+                              ? "Click again to permanently delete this clip"
+                              : "Delete clip from server"
+                          }
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-medium disabled:opacity-50 transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                            confirmDeleteId === clip.id
+                              ? "border-red-500 bg-red-500 text-white hover:bg-red-600"
+                              : "border-slate-400/25 bg-[#191F2B] text-[#94A3B8] hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+                          }`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          {deletingId === clip.id
+                            ? "Deleting..."
+                            : confirmDeleteId === clip.id
+                              ? "Confirm?"
+                              : ""}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
-          </div>
+          </section>
         </div>
       ) : (
         /* Spotlight Mode Editor */
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 space-y-4">
-          <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-            Spotlight Highlight Card
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5 space-y-5">
+          <h3 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+            Spotlight highlight card
           </h3>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Player Name
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Player name
               </label>
               <input
                 type="text"
@@ -663,12 +740,12 @@ export function HighlightController({
                     },
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Team Name
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Team name
               </label>
               <input
                 type="text"
@@ -682,11 +759,11 @@ export function HighlightController({
                     },
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Hero
               </label>
               <HeroPickerButton
@@ -707,8 +784,8 @@ export function HighlightController({
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Stat Label
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Stat label
               </label>
               <input
                 type="text"
@@ -722,12 +799,12 @@ export function HighlightController({
                     },
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
+                className={INPUT_CLASS}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Stat Value
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Stat value
               </label>
               <input
                 type="text"
@@ -741,12 +818,12 @@ export function HighlightController({
                     },
                   })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-bold text-white"
+                className={`${INPUT_CLASS} tabular-nums font-semibold`}
               />
             </div>
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Player Photo
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Player photo
               </label>
               <PlayerPhotoPicker
                 assets={assets}
@@ -762,39 +839,41 @@ export function HighlightController({
             </div>
           </div>
 
-          <ImageUploadInput
-            label="Custom Media / Screenshot URL (Optional)"
-            value={highlight.spotlight.mediaUrl}
-            onChange={(url) =>
-              void onUpdate({
-                ...highlight,
-                spotlight: { ...highlight.spotlight, mediaUrl: url },
-              })
-            }
-            category="highlight"
-            onUploaded={onReloadAssets}
-          />
-
-          <div className="cursor-pointer" onClick={focusFieldControl}>
-            <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Caption
-            </label>
-            <textarea
-              rows={3}
-              value={highlight.spotlight.caption}
-              onChange={(e) =>
+          <div className="border-t border-slate-400/15 pt-4 space-y-4">
+            <ImageUploadInput
+              label="Custom media / screenshot URL (optional)"
+              value={highlight.spotlight.mediaUrl}
+              onChange={(url) =>
                 void onUpdate({
                   ...highlight,
-                  spotlight: {
-                    ...highlight.spotlight,
-                    caption: e.target.value,
-                  },
+                  spotlight: { ...highlight.spotlight, mediaUrl: url },
                 })
               }
-              className="w-full rounded-lg border border-white/15 bg-black px-3.5 py-2.5 text-base text-[#E4E4E7]"
+              category="highlight"
+              onUploaded={onReloadAssets}
             />
+
+            <div className="cursor-pointer" onClick={focusFieldControl}>
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Caption
+              </label>
+              <textarea
+                rows={3}
+                value={highlight.spotlight.caption}
+                onChange={(e) =>
+                  void onUpdate({
+                    ...highlight,
+                    spotlight: {
+                      ...highlight.spotlight,
+                      caption: e.target.value,
+                    },
+                  })
+                }
+                className="w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+              />
+            </div>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

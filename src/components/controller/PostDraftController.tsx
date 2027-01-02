@@ -25,6 +25,9 @@ interface PostDraftControllerProps {
   onReloadAssets: () => void;
 }
 
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
 export function PostDraftController({
   postdraft,
   draft,
@@ -51,14 +54,14 @@ export function PostDraftController({
   };
 
   return (
-    <div className="space-y-5">
-      {/* Header Controls */}
-      <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5">
+    <div className="space-y-5 font-sans text-[#F1F5F9]">
+      {/* Showcase Header & Display Settings */}
+      <section className="rounded-xl border border-slate-400/15 bg-[#12161F] p-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Showcase Title
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                Showcase title
               </label>
               <input
                 type="text"
@@ -66,11 +69,12 @@ export function PostDraftController({
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, title: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
+
             <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
+              <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
                 Subtitle
               </label>
               <input
@@ -79,21 +83,24 @@ export function PostDraftController({
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, subtitle: e.target.value })
                 }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white focus:border-white/50 focus:outline-none"
+                className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
               />
             </div>
-            <label className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-[#E4E4E7] cursor-pointer">
+
+            <label className="flex h-10 cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A]">
+              <span>Show lane icons</span>
               <input
                 type="checkbox"
                 checked={postdraft.showLanes}
                 onChange={(e) =>
                   void onUpdate({ ...postdraft, showLanes: e.target.checked })
                 }
-                className="h-4 w-4 accent-white"
+                className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
               />
-              Show Lane Icons
             </label>
-            <label className="flex min-h-[44px] items-center gap-2.5 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-[#E4E4E7] cursor-pointer">
+
+            <label className="flex h-10 cursor-pointer items-center justify-between gap-3 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A]">
+              <span>Show player cutouts</span>
               <input
                 type="checkbox"
                 checked={postdraft.showPlayerPhotos}
@@ -103,9 +110,8 @@ export function PostDraftController({
                     showPlayerPhotos: e.target.checked,
                   })
                 }
-                className="h-4 w-4 accent-white"
+                className="h-4 w-4 cursor-pointer accent-[#38BDF8]"
               />
-              Show Player Cutouts
             </label>
           </div>
 
@@ -113,29 +119,30 @@ export function PostDraftController({
             <button
               type="button"
               onClick={() => void handleSyncFromDraft()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-4 py-2 text-[17px] font-bold text-black hover:bg-neutral-200 transition"
+              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#38BDF8] px-4 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-sky-300 ${FOCUS_RING}`}
             >
               <RefreshCw className="h-4 w-4" />
-              Sync from Draft
+              Sync from draft
             </button>
             <button
               type="button"
               onClick={() => void onReset()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-4 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
+              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-400/15 bg-transparent px-3.5 text-sm font-medium text-[#94A3B8] transition-colors duration-150 ease-out hover:border-red-500/45 hover:bg-red-500/10 hover:text-red-300 ${FOCUS_RING}`}
             >
               <RotateCcw className="h-4 w-4" />
               Reset
             </button>
           </div>
         </div>
+
         {syncedNotice && (
-          <p className="mt-3 text-base font-medium text-emerald-400">
-            Synced team names, logos, heroes, lanes, and photos from Draft!
+          <p className="mt-3 text-sm font-medium text-emerald-400">
+            Synced team names, logos, heroes, lanes, and photos from Draft.
           </p>
         )}
-      </div>
+      </section>
 
-      {/* Blue & Red Showcase Grids */}
+      {/* Blue & Red Team Showcases */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {(["blue", "red"] as const).map((side) => {
           const isBlue = side === "blue";
@@ -165,35 +172,47 @@ export function PostDraftController({
           };
 
           return (
-            <div
+            <section
               key={side}
-              className={`rounded-xl border border-white/15 border-t-2 ${
-                isBlue ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
-              } bg-[#0A0A0A] p-5 space-y-4`}
+              className={`overflow-hidden rounded-xl border border-slate-400/15 border-l-[3px] bg-[#12161F] ${
+                isBlue ? "border-l-[#3B82F6]" : "border-l-[#EF4444]"
+              }`}
             >
-              <div className="flex items-center justify-between border-b border-white/15 pb-3">
-                <h3 className="text-xl font-bold uppercase tracking-wider text-white">
-                  {isBlue ? "Blue Team Showcase" : "Red Team Showcase"}
+              {/* Team Header */}
+              <div
+                className={`flex items-center justify-between border-b px-5 py-3.5 ${
+                  isBlue
+                    ? "border-blue-500/20 bg-blue-500/10"
+                    : "border-red-500/20 bg-red-500/10"
+                }`}
+              >
+                <h3
+                  className={`font-display text-lg font-semibold ${
+                    isBlue ? "text-blue-300" : "text-red-300"
+                  }`}
+                >
+                  {isBlue ? "Blue team showcase" : "Red team showcase"}
                 </h3>
-                <span className="text-lg font-mono font-bold text-[#A1A1AA]">
+                <span className="font-display text-sm font-semibold tabular-nums text-[#CBD5E1]">
                   Score: {team.score}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* Team Name & Logo */}
+              <div className="grid grid-cols-1 gap-4 border-b border-slate-400/15 px-5 py-4 sm:grid-cols-2">
                 <div className="cursor-pointer" onClick={focusFieldControl}>
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Team Name
+                  <label className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]">
+                    Team name
                   </label>
                   <input
                     type="text"
                     value={team.name}
                     onChange={(e) => updateTeam({ name: e.target.value })}
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-semibold text-white focus:border-white/50 focus:outline-none"
+                    className={`h-10 w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
                   />
                 </div>
                 <ImageUploadInput
-                  label="Team Logo"
+                  label="Team logo"
                   value={team.logo}
                   onChange={(url) => updateTeam({ logo: url })}
                   category="logo"
@@ -201,7 +220,8 @@ export function PostDraftController({
                 />
               </div>
 
-              <div className="space-y-3">
+              {/* 5 Player Showcase Rows (Flat Divider-Separated) */}
+              <div className="divide-y divide-slate-400/15">
                 {picks.map((pick, idx) => {
                   const takenLanes = picks
                     .filter((_, i) => i !== idx)
@@ -209,97 +229,109 @@ export function PostDraftController({
                     .filter((l): l is LaneRole => Boolean(l) && l !== "none");
 
                   return (
-                  <div
-                    key={idx}
-                    className="flex flex-wrap items-center gap-3.5 rounded-lg border border-white/15 bg-black p-3"
-                  >
-                    {/* Cutout preview */}
-                    <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-md border border-white/15 bg-[#111111]">
-                      {pick.heroImg && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={pick.heroImg}
-                          alt={pick.hero}
-                          className="absolute inset-0 h-full w-full object-cover object-top opacity-45"
-                        />
-                      )}
-                      {pick.photo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={pick.photo}
-                          alt={pick.name}
-                          className="relative z-10 h-full w-full object-contain object-bottom"
-                        />
-                      )}
-                    </div>
+                    <div
+                      key={idx}
+                      className="flex flex-wrap items-center gap-3.5 px-5 py-3.5 transition-colors duration-150 ease-out hover:bg-[#191F2B]/40"
+                    >
+                      {/* Cutout preview */}
+                      <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-lg border border-slate-400/20 bg-[#0B0D11]">
+                        {pick.heroImg && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={pick.heroImg}
+                            alt={pick.hero}
+                            className="absolute inset-0 h-full w-full object-cover object-top opacity-45"
+                          />
+                        )}
+                        {pick.photo && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={pick.photo}
+                            alt={pick.name}
+                            className="relative z-10 h-full w-full object-contain object-bottom"
+                          />
+                        )}
+                      </div>
 
-                    <div className="min-w-0 flex-1 space-y-2.5">
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
-                        <input
-                          type="text"
-                          value={pick.name}
-                          onChange={(e) =>
-                            updatePick(idx, { name: e.target.value })
-                          }
-                          placeholder={`Player ${idx + 1}`}
-                          className="min-h-[44px] rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base font-medium text-white focus:border-white/50 focus:outline-none"
-                        />
-                        <HeroPickerButton
-                          heroes={heroes}
-                          selectedHero={pick.hero}
-                          selectedImg={pick.heroImg}
-                          onSelect={(h) =>
-                            updatePick(idx, { hero: h.name, heroImg: h.img })
-                          }
-                          size="sm"
-                          accent={side}
-                        />
-                        <LaneSelect
-                          value={pick.lane}
-                          disabledLanes={takenLanes}
-                          onChange={(lane: LaneRole) =>
-                            updatePick(idx, { lane })
-                          }
-                        />
-                        <select
-                          value={pick.spell ?? ""}
-                          onChange={(e) =>
-                            updatePick(idx, { spell: e.target.value })
-                          }
-                          aria-label={`${isBlue ? "Blue" : "Red"} Player ${idx + 1} Battle Spell`}
-                          className="min-h-[44px] cursor-pointer rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-sm font-medium text-white focus:border-white/50 focus:outline-none"
-                        >
-                          <option value="">No Spell</option>
-                          {spells.map((s) => (
-                            <option key={s.name} value={s.name}>
-                              {s.name}
+                      <div className="min-w-0 flex-1 space-y-2.5">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                          <input
+                            type="text"
+                            value={pick.name}
+                            onChange={(e) =>
+                              updatePick(idx, { name: e.target.value })
+                            }
+                            placeholder={`Player ${idx + 1}`}
+                            aria-label={`${isBlue ? "Blue" : "Red"} player ${idx + 1} name`}
+                            className={`h-10 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                          />
+                          <HeroPickerButton
+                            heroes={heroes}
+                            selectedHero={pick.hero}
+                            selectedImg={pick.heroImg}
+                            onSelect={(h) =>
+                              updatePick(idx, { hero: h.name, heroImg: h.img })
+                            }
+                            size="sm"
+                            accent={side}
+                          />
+                          <LaneSelect
+                            value={pick.lane}
+                            disabledLanes={takenLanes}
+                            onChange={(lane: LaneRole) =>
+                              updatePick(idx, { lane })
+                            }
+                          />
+                          <select
+                            value={pick.spell ?? ""}
+                            onChange={(e) =>
+                              updatePick(idx, { spell: e.target.value })
+                            }
+                            aria-label={`${isBlue ? "Blue" : "Red"} Player ${idx + 1} Battle Spell`}
+                            className={`h-10 cursor-pointer rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                          >
+                            <option
+                              value=""
+                              className="bg-[#12161F] text-[#94A3B8]"
+                            >
+                              No spell
                             </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <input
-                          type="text"
-                          value={pick.photo}
-                          onChange={(e) =>
-                            updatePick(idx, { photo: e.target.value })
-                          }
-                          placeholder="/assets/player/..."
-                          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-white/15 bg-[#111111] px-3 py-2 text-base text-[#E4E4E7] focus:border-white/50 focus:outline-none"
-                        />
-                        <PlayerPhotoPicker
-                          assets={assets}
-                          value={pick.photo}
-                          onChange={(url) => updatePick(idx, { photo: url })}
-                          onUploaded={onReloadAssets}
-                        />
+                            {spells.map((s) => (
+                              <option
+                                key={s.name}
+                                value={s.name}
+                                className="bg-[#12161F] text-[#F1F5F9]"
+                              >
+                                {s.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <input
+                            type="text"
+                            value={pick.photo}
+                            onChange={(e) =>
+                              updatePick(idx, { photo: e.target.value })
+                            }
+                            placeholder="/assets/player/..."
+                            aria-label={`${isBlue ? "Blue" : "Red"} player ${idx + 1} photo path`}
+                            className={`h-10 min-w-0 flex-1 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm text-[#CBD5E1] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus:border-sky-400/80 focus:outline-none ${FOCUS_RING}`}
+                          />
+                          <PlayerPhotoPicker
+                            assets={assets}
+                            value={pick.photo}
+                            onChange={(url) => updatePick(idx, { photo: url })}
+                            onUploaded={onReloadAssets}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
                   );
                 })}
               </div>
-            </div>
+            </section>
           );
         })}
       </div>

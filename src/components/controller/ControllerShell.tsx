@@ -33,6 +33,61 @@ function isValidTab(val: string | null): val is "roster" | PhaseType {
   return val === "roster" || (PHASE_TYPES as readonly string[]).includes(val);
 }
 
+interface LivePreviewFrameProps {
+  src: string;
+}
+
+function LivePreviewFrame({ src }: LivePreviewFrameProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState<number>(0.35);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateScale = () => {
+      const width = el.getBoundingClientRect().width;
+      if (width > 0) {
+        setScale(width / 1920);
+      }
+    };
+
+    updateScale();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateScale);
+      return () => window.removeEventListener("resize", updateScale);
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      const width = entry?.contentRect.width ?? el.getBoundingClientRect().width;
+      if (width > 0) {
+        setScale(width / 1920);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full max-w-[720px] aspect-video overflow-hidden rounded-lg border border-slate-400/15 bg-[#0B0D11]"
+    >
+      <iframe
+        key={src}
+        src={src}
+        title="Broadcast overlay preview"
+        className="pointer-events-none absolute left-0 top-0 h-[1080px] w-[1920px] origin-top-left border-0"
+        style={{
+          transform: `scale(${scale})`,
+        }}
+      />
+    </div>
+  );
+}
+
 export function ControllerShell() {
   const {
     state,
@@ -139,11 +194,11 @@ export function ControllerShell() {
 
   if (!state) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black text-[#E4E4E7]">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0D11] text-[#CBD5E1]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" />
-          <p className="text-base font-semibold uppercase tracking-widest text-[#A1A1AA]">
-            Connecting to MLBB Broadcast Engine...
+          <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#38BDF8] border-t-transparent" />
+          <p className="text-sm font-medium text-[#94A3B8]">
+            Connecting to MLBB broadcast engine...
           </p>
         </div>
       </div>
@@ -159,94 +214,101 @@ export function ControllerShell() {
       : activeMeta.overlayPath;
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-screen flex-col bg-[#0B0D11] text-[#F1F5F9] lg:h-screen lg:overflow-hidden">
       {/* Top Broadcast Control Header */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-white/15 bg-black/95 backdrop-blur">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-1.5">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-slate-400/15 bg-[#12161F]/95 backdrop-blur">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 lg:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-base font-semibold text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
             >
-              <Home className="h-4 w-4" />
-              Hub
+              <Home className="h-4 w-4 text-[#94A3B8]" />
+              <span>Hub</span>
             </Link>
-            <div className="flex items-baseline gap-2.5">
-              <h1 className="font-display text-xl font-bold uppercase tracking-[0.08em] text-white">
-                MLBB Broadcast Controller
-              </h1>
-              <span className="hidden text-sm text-[#949BA6] xl:inline">
-                Real-Time SQLite + SSE
-              </span>
-            </div>
+            <h1 className="font-display truncate text-lg font-bold tracking-tight text-[#F1F5F9]">
+              MLBB Broadcast Controller
+            </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* SSE Status Tag */}
+          <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
+            {/* Calm SSE Status Indicator */}
             <div
-              className={`inline-flex h-10 items-center rounded-md border border-l-2 bg-[#111111] px-3 text-sm font-bold uppercase tracking-wider ${
-                connected
-                  ? "border-white/15 border-l-emerald-500 text-white"
-                  : "border-[#EF4444]/40 border-l-[#EF4444] text-[#EF4444]"
-              }`}
+              role="status"
+              aria-live="polite"
+              title="Real-time SSE connection status"
+              className="inline-flex items-center gap-2 text-[13px] font-medium"
             >
-              {connected ? "SSE: Connected" : "SSE: Reconnecting"}
+              <span
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  connected ? "bg-[#10B981]" : "bg-[#EF4444]"
+                }`}
+              />
+              <span className={connected ? "text-[#CBD5E1]" : "text-[#EF4444]"}>
+                {connected ? "SSE connected" : "SSE reconnecting"}
+              </span>
             </div>
 
-            {/* Copy /overlay/live */}
-            <button
-              type="button"
-              onClick={() => void copyUrl("live", "/overlay/live")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/25 bg-[#111111] px-3 text-base font-semibold text-white hover:border-white/50 hover:bg-white/10 transition"
-            >
-              {copiedKey === "live" ? (
-                <Check className="h-4 w-4 text-emerald-400" />
-              ) : (
-                <Copy className="h-4 w-4" />
-              )}
-              {copiedKey === "live" ? "Copied!" : "Copy /overlay/live"}
-            </button>
-
-            {/* Copy current phase overlay */}
-            {activeMeta && (
+            {/* Consolidated Overlay URL Actions */}
+            <div className="inline-flex items-center divide-x divide-slate-400/15 overflow-hidden rounded-lg border border-slate-400/25 bg-[#191F2B]">
               <button
                 type="button"
-                onClick={() => void copyUrl("phase", activeMeta.overlayPath)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-base font-semibold text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
+                onClick={() => void copyUrl("live", "/overlay/live")}
+                title="Copy /overlay/live URL"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#F1F5F9] transition-colors duration-150 ease-out hover:bg-[#222A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80"
               >
-                {copiedKey === "phase" ? (
-                  <Check className="h-4 w-4 text-emerald-400" />
+                {copiedKey === "live" ? (
+                  <Check className="h-4 w-4 text-[#10B981]" />
                 ) : (
-                  <Copy className="h-4 w-4 text-[#A1A1AA]" />
+                  <Copy className="h-4 w-4 text-[#94A3B8]" />
                 )}
-                {copiedKey === "phase"
-                  ? "Copied!"
-                  : `Copy ${activeMeta.overlayPath}`}
+                <span>{copiedKey === "live" ? "Copied live" : "Copy live URL"}</span>
               </button>
-            )}
 
-            {/* Open Live Overlay */}
-            <Link
-              href="/overlay/live"
-              target="_blank"
-              className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-base font-semibold text-[#E4E4E7] hover:border-white/40 hover:text-white transition"
-            >
-              <ExternalLink className="h-4 w-4" />
-              Open Live
-            </Link>
+              {activeMeta && (
+                <button
+                  type="button"
+                  onClick={() => void copyUrl("phase", activeMeta.overlayPath)}
+                  title={`Copy ${activeMeta.overlayPath} URL`}
+                  className="hidden h-9 cursor-pointer items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80 sm:inline-flex"
+                >
+                  {copiedKey === "phase" ? (
+                    <Check className="h-4 w-4 text-[#10B981]" />
+                  ) : (
+                    <Copy className="h-4 w-4 text-[#94A3B8]" />
+                  )}
+                  <span>
+                    {copiedKey === "phase"
+                      ? "Copied"
+                      : `${activeMeta.shortLabel} URL`}
+                  </span>
+                </button>
+              )}
 
-            {/* Collapsible Live Preview Toggle */}
+              <Link
+                href="/overlay/live"
+                target="_blank"
+                title="Open /overlay/live in a new tab"
+                className="inline-flex h-9 items-center gap-1.5 px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-400/80"
+              >
+                <ExternalLink className="h-4 w-4 text-[#94A3B8]" />
+                <span>Open live</span>
+              </Link>
+            </div>
+
+            {/* Live Preview Toggle */}
             <button
               type="button"
+              aria-pressed={showPreview}
               onClick={() => setShowPreview((p) => !p)}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-base font-bold transition ${
+              className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                 showPreview
-                  ? "border-white bg-white text-black hover:bg-neutral-200"
-                  : "border-white/15 bg-[#111111] text-[#E4E4E7] hover:border-white/40 hover:text-white"
+                  ? "border-[#38BDF8]/50 bg-[#38BDF8]/15 text-[#38BDF8] hover:bg-[#38BDF8]/25"
+                  : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9]"
               }`}
             >
               <Monitor className="h-4 w-4" />
-              {showPreview ? "Hide Preview" : "Live Preview"}
+              <span>{showPreview ? "Hide preview" : "Preview"}</span>
             </button>
           </div>
         </div>
@@ -262,50 +324,55 @@ export function ControllerShell() {
       </header>
 
       {error && (
-        <div className="shrink-0 border-b border-[#EF4444]/40 bg-[#111111] px-5 py-2.5 text-base text-[#EF4444]">
-          Sync Warning: {error}
+        <div
+          role="alert"
+          className="shrink-0 border-b border-[#EF4444]/30 bg-[#EF4444]/10 px-4 py-2 text-sm text-[#FCA5A5]"
+        >
+          Sync warning: {error}
         </div>
       )}
 
       {/* Main Workspace */}
       <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {/* Left Sidebar: Setup + 8 Broadcast Phases */}
-        <aside className="flex w-full shrink-0 flex-col border-b border-white/15 bg-[#0A0A0A] p-2.5 lg:w-64 lg:overflow-hidden lg:border-b-0 lg:border-r">
-          <div className="mb-1 px-2 text-sm font-bold uppercase tracking-widest text-[#A1A1AA]">
-            SETUP
+        <aside className="flex w-full shrink-0 flex-col border-b border-slate-400/15 bg-[#12161F] p-3 lg:w-60 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+          <div className="mb-1.5 px-2 text-[13px] font-medium text-[#94A3B8]">
+            Setup
           </div>
-          <nav className="mb-2.5">
+          <nav aria-label="Setup navigation" className="mb-4">
             <button
               type="button"
               onClick={() => setActiveTab("roster")}
-              className={`flex min-h-[38px] w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-base font-semibold transition ${
+              aria-current={activeTab === "roster" ? "page" : undefined}
+              className={`flex min-h-[38px] w-full cursor-pointer items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                 activeTab === "roster"
-                  ? "border-white bg-white text-black"
-                  : "border-transparent bg-[#111111] text-[#A1A1AA] hover:border-white/20 hover:text-white"
+                  ? "border-l-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
+                  : "border-l-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
               }`}
             >
               <span className="flex min-w-0 items-center gap-2">
-                <Users className="h-4 w-4 shrink-0" />
-                <span className="truncate">Team Import</span>
+                <Users
+                  className={`h-4 w-4 shrink-0 ${
+                    activeTab === "roster" ? "text-[#38BDF8]" : "text-[#94A3B8]"
+                  }`}
+                />
+                <span className="truncate">Team import</span>
               </span>
               {importedTeamsCount > 0 && (
-                <span
-                  className={`inline-flex shrink-0 items-center justify-center rounded-sm px-1.5 py-0.5 text-sm font-black ${
-                    activeTab === "roster"
-                      ? "bg-black text-white"
-                      : "border border-white/15 bg-black text-white"
-                  }`}
-                >
+                <span className="shrink-0 text-[13px] font-medium tabular-nums text-[#94A3B8]">
                   {importedTeamsCount}
                 </span>
               )}
             </button>
           </nav>
 
-          <div className="mb-1 px-2 text-sm font-bold uppercase tracking-widest text-[#A1A1AA]">
-            BROADCAST PHASES
+          <div className="mb-1.5 flex items-center justify-between px-2 text-[13px] font-medium text-[#94A3B8]">
+            <span>Broadcast phases</span>
           </div>
-          <nav className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-1">
+          <nav
+            aria-label="Broadcast phases"
+            className="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-1"
+          >
             {PHASE_META_LIST.map((meta) => {
               const isSelected = activeTab === meta.phase;
               const isLive = livePhase === meta.phase;
@@ -314,22 +381,18 @@ export function ControllerShell() {
                   key={meta.phase}
                   type="button"
                   onClick={() => setActiveTab(meta.phase)}
-                  className={`flex min-h-[38px] items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-left text-base font-semibold transition ${
+                  aria-current={isSelected ? "page" : undefined}
+                  className={`flex min-h-[38px] cursor-pointer items-center justify-between gap-2 rounded-lg border-l-2 px-2.5 py-1.5 text-left text-sm font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                     isSelected
-                      ? "border-white bg-white text-black"
-                      : "border-transparent bg-[#111111] text-[#A1A1AA] hover:border-white/20 hover:text-white"
+                      ? "border-l-[#38BDF8] bg-[#222A3A] text-[#F1F5F9]"
+                      : "border-l-transparent text-[#CBD5E1] hover:bg-[#191F2B] hover:text-[#F1F5F9]"
                   }`}
                 >
                   <span className="truncate">{meta.label}</span>
                   {isLive && (
-                    <span
-                      className={`inline-flex shrink-0 items-center rounded-sm px-1.5 py-0.5 text-sm font-black uppercase tracking-wider leading-none ${
-                        isSelected
-                          ? "bg-black text-white"
-                          : "border border-white/25 bg-black text-white"
-                      }`}
-                    >
-                      LIVE
+                    <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#10B981]">
+                      <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+                      <span>On air</span>
                     </span>
                   )}
                 </button>
@@ -339,95 +402,109 @@ export function ControllerShell() {
 
           {/* Push viewed phase live shortcut if viewing a non-live phase */}
           {activeTab !== "roster" && activeTab !== livePhase && activeMeta && (
-            <div className="mt-2.5 rounded-lg border border-white/20 bg-[#111111] p-2.5 space-y-2">
-              <p className="text-sm leading-snug text-[#E4E4E7]">
-                Editing <strong className="text-white">{activeMeta.shortLabel}</strong> while{" "}
-                <strong className="text-white">{PHASE_META_MAP[livePhase].shortLabel}</strong> is LIVE.
+            <div className="mt-4 space-y-2.5 border-t border-slate-400/15 pt-3.5">
+              <p className="text-[13px] leading-snug text-[#94A3B8]">
+                Viewing{" "}
+                <span className="font-semibold text-[#F1F5F9]">
+                  {activeMeta.shortLabel}
+                </span>{" "}
+                while{" "}
+                <span className="font-semibold text-[#10B981]">
+                  {PHASE_META_MAP[livePhase].shortLabel}
+                </span>{" "}
+                is on air.
               </p>
               <button
                 type="button"
                 onClick={() => void sequenceGoto({ phase: activeTab })}
-                className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-white px-2.5 text-base font-bold text-black hover:bg-neutral-200 transition"
+                className="inline-flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-3 text-sm font-semibold text-[#0B0D11] transition-colors duration-150 ease-out hover:bg-[#10B981]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               >
                 <Radio className="h-4 w-4" />
-                Push {activeMeta.shortLabel} Live
+                <span>Switch {activeMeta.shortLabel} on air</span>
               </button>
             </div>
           )}
         </aside>
 
         {/* Active Phase Controller Content */}
-        <main className="min-w-0 flex-1 bg-black px-4 py-2.5 space-y-2.5 lg:min-h-0 lg:overflow-y-auto">
+        <main className="min-w-0 flex-1 space-y-4 bg-[#0B0D11] px-5 py-4 lg:min-h-0 lg:overflow-y-auto">
           {/* Collapsible 16:9 Live Preview */}
           {showPreview && (
-            <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="font-display text-lg font-bold uppercase tracking-wider text-white">
-                    Broadcast Monitor ({previewSrc})
+            <section
+              aria-label="Broadcast monitor preview"
+              className="space-y-3 border-b border-slate-400/15 pb-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2.5">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-[#F1F5F9]">
+                    Broadcast monitor
+                  </h2>
+                  <span className="text-[13px] text-[#94A3B8]">
+                    {previewSrc}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
+
+                {/* Segmented Preview Source Toggle */}
+                <div
+                  role="tablist"
+                  aria-label="Preview source"
+                  className="inline-flex items-center rounded-lg border border-slate-400/25 bg-[#12161F] p-0.5"
+                >
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={previewTarget === "live"}
                     onClick={() => setPreviewTarget("live")}
-                    className={`min-h-[38px] rounded-md px-3 py-1.5 text-sm font-bold transition ${
+                    className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                       previewTarget === "live"
-                        ? "bg-white text-black"
-                        : "border border-white/15 bg-[#111111] text-[#A1A1AA] hover:text-white"
+                        ? "bg-[#222A3A] text-[#F1F5F9]"
+                        : "text-[#94A3B8] hover:text-[#F1F5F9]"
                     }`}
                   >
-                    /overlay/live
+                    On air (/overlay/live)
                   </button>
                   {activeMeta && (
                     <button
                       type="button"
+                      role="tab"
+                      aria-selected={previewTarget === "tab"}
                       onClick={() => setPreviewTarget("tab")}
-                      className={`min-h-[38px] rounded-md px-3 py-1.5 text-sm font-bold transition ${
+                      className={`h-8 cursor-pointer rounded-md px-3 text-[13px] font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 ${
                         previewTarget === "tab"
-                          ? "bg-white text-black"
-                          : "border border-white/15 bg-[#111111] text-[#A1A1AA] hover:text-white"
+                          ? "bg-[#222A3A] text-[#F1F5F9]"
+                          : "text-[#94A3B8] hover:text-[#F1F5F9]"
                       }`}
                     >
-                      {activeMeta.overlayPath}
+                      Viewing ({activeMeta.overlayPath})
                     </button>
                   )}
                 </div>
               </div>
-              <div className="relative w-full overflow-hidden rounded-lg border border-white/15 bg-black aspect-video max-h-[380px]">
-                <iframe
-                  key={previewSrc}
-                  src={previewSrc}
-                  title="Broadcast Overlay Preview"
-                  className="pointer-events-none h-[1080px] w-[1920px] origin-top-left border-0"
-                  style={{
-                    transform: "scale(0.35)",
-                  }}
-                />
-              </div>
-            </div>
+
+              <LivePreviewFrame src={previewSrc} />
+            </section>
           )}
 
           {/* Active Phase Title Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 pb-3">
             <div className="flex min-w-0 items-baseline gap-3">
-              <h2 className="font-display shrink-0 text-xl font-bold uppercase tracking-[0.08em] text-white">
-                {activeMeta ? activeMeta.label : "Team & Roster Import"}
+              <h2 className="font-display shrink-0 text-lg font-bold tracking-tight text-[#F1F5F9]">
+                {activeMeta ? activeMeta.label : "Team & roster import"}
               </h2>
-              <p className="hidden truncate text-base text-[#949BA6] xl:block">
+              <p className="hidden truncate text-sm text-[#94A3B8] xl:block">
                 {activeMeta
                   ? activeMeta.description
-                  : "Import tournament teams, players, and logos from ZIP or CSV, then auto-fill all MLBB broadcast tools."}
+                  : "Import tournament teams, players, and logos from ZIP or CSV to fill broadcast tools."}
               </p>
             </div>
             {activeMeta && (
               <Link
                 href={activeMeta.overlayPath}
                 target="_blank"
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111111] px-3 text-base font-semibold text-white hover:border-white/40 transition"
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:border-slate-400/40 hover:bg-[#222A3A] hover:text-[#F1F5F9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               >
-                <ExternalLink className="h-4 w-4 text-[#A1A1AA]" />
-                Open {activeMeta.overlayPath}
+                <ExternalLink className="h-4 w-4 text-[#94A3B8]" />
+                <span>Open {activeMeta.overlayPath}</span>
               </Link>
             )}
           </div>

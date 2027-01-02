@@ -19,7 +19,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/schedule",
     description: "Daily match lineup cards with horizontal/vertical layout and auto-rotation.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-sky-300 border-sky-400/30 bg-sky-400/10",
   },
   {
     phase: "upcoming",
@@ -28,7 +28,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/upcoming",
     description: "Pre-match versus screen with team logos, series format, and countdown timer.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-indigo-300 border-indigo-400/30 bg-indigo-400/10",
   },
   {
     phase: "draft",
@@ -37,7 +37,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/draft",
     description: "18-phase MLBB 10-ban draft bar with hero pickers, timer, and voice lines.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-blue-300 border-blue-400/30 bg-blue-400/10",
   },
   {
     phase: "postdraft",
@@ -46,7 +46,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/postdraft",
     description: "10-player hero & cutout showcase strip with lane icons and team badges.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",
   },
   {
     phase: "scoreboard",
@@ -55,7 +55,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/scoreboard",
     description: "In-game top HUD with kills, gold, objectives, timer, and left-side banner.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-emerald-300 border-emerald-400/30 bg-emerald-400/10",
   },
   {
     phase: "postgame",
@@ -64,7 +64,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/postgame",
     description: "Full 10-player match summary, team stats, item builds, and 1-click MVP push.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-slate-200 border-slate-400/30 bg-slate-400/10",
   },
   {
     phase: "mvp",
@@ -73,7 +73,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/mvp",
     description: "Cyber HUD spotlight for the Match MVP with cutout photo, KDA, and build.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-amber-300 border-amber-400/30 bg-amber-400/10",
   },
   {
     phase: "highlight",
@@ -82,7 +82,7 @@ export const PHASE_META_LIST: readonly PhaseMeta[] = [
     overlayPath: "/overlay/highlight",
     description: "Full-screen MP4/WebM replay player with queue, slow-mo speed, and spotlight.",
     resolution: "1920×1080",
-    accentClass: "text-white border-white/20 bg-white/10",
+    accentClass: "text-rose-300 border-rose-400/30 bg-rose-400/10",
   },
 ] as const;
 

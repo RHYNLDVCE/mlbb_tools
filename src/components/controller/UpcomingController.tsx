@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Clock, Pause, Play, RotateCcw } from "lucide-react";
+import { Clock, Pause, Play, RotateCcw, X } from "lucide-react";
 import type { ImportedTeam, RosterState, UpcomingState } from "@/types/tournament";
 import { getServerNow } from "@/hooks/useRealtimeState";
 import {
@@ -19,7 +19,13 @@ interface UpcomingControllerProps {
   onReloadAssets: () => void;
 }
 
-const PRESET_FORMATS = ["BEST OF 1", "BEST OF 3", "BEST OF 5", "BEST OF 7"];
+const PRESET_FORMATS = [
+  { label: "Bo1", value: "BEST OF 1" },
+  { label: "Bo3", value: "BEST OF 3" },
+  { label: "Bo5", value: "BEST OF 5" },
+  { label: "Bo7", value: "BEST OF 7" },
+];
+
 const TIMER_PRESETS = [
   { label: "1m", sec: 60 },
   { label: "3m", sec: 180 },
@@ -27,6 +33,12 @@ const TIMER_PRESETS = [
   { label: "10m", sec: 600 },
   { label: "15m", sec: 900 },
 ];
+
+const INPUT_CLASS =
+  "min-h-[40px] w-full rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm text-[#F1F5F9] placeholder:text-[#94A3B8] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80";
 
 export function UpcomingController({
   upcoming,
@@ -36,6 +48,7 @@ export function UpcomingController({
   onReloadAssets,
 }: UpcomingControllerProps) {
   const [liveSec, setLiveSec] = useState(upcoming.timer.seconds);
+  const [confirmReset, setConfirmReset] = useState(false);
   const importedTeams = roster?.teams ?? [];
   const nameDisplay = roster?.nameDisplay ?? "ign";
 
@@ -53,6 +66,12 @@ export function UpcomingController({
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
   }, [upcoming.timer]);
+
+  useEffect(() => {
+    if (!confirmReset) return;
+    const id = setTimeout(() => setConfirmReset(false), 5000);
+    return () => clearTimeout(id);
+  }, [confirmReset]);
 
   const handleToggleTimer = () => {
     if (upcoming.timer.running) {
@@ -96,204 +115,282 @@ export function UpcomingController({
     });
   };
 
+  const handleSafeReset = () => {
+    if (!confirmReset) {
+      setConfirmReset(true);
+      return;
+    }
+    setConfirmReset(false);
+    void onReset();
+  };
+
   return (
-    <div className="space-y-5">
-      {/* Match & Countdown Bar */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-              Event &amp; Series Info
-            </h3>
-            <button
-              type="button"
-              onClick={() => void onReset()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-[#E4E4E7] hover:border-[#EF4444]/60 hover:text-[#EF4444] transition"
-            >
-              <RotateCcw className="h-4 w-4" /> Reset
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Tournament Name
-              </label>
-              <input
-                type="text"
-                value={upcoming.tournamentName}
-                onChange={(e) =>
-                  void onUpdate({ ...upcoming, tournamentName: e.target.value })
-                }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
-              />
-            </div>
-            <div className="cursor-pointer" onClick={focusFieldControl}>
-              <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                Broadcast Badge
-              </label>
-              <input
-                type="text"
-                value={upcoming.badgeText}
-                onChange={(e) =>
-                  void onUpdate({ ...upcoming, badgeText: e.target.value })
-                }
-                className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base text-white"
-              />
-            </div>
-          </div>
-
-          <ImageUploadInput
-            label="Tournament Logo"
-            value={upcoming.tournamentLogo}
-            onChange={(url) =>
-              void onUpdate({ ...upcoming, tournamentLogo: url })
-            }
-            category="logo"
-            onUploaded={onReloadAssets}
-          />
-
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Match Format
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                type="text"
-                value={upcoming.matchFormat}
-                onChange={(e) =>
-                  void onUpdate({ ...upcoming, matchFormat: e.target.value })
-                }
-                className="min-h-[44px] w-44 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-bold text-white"
-              />
-              {PRESET_FORMATS.map((fmt) => (
+    <div className="space-y-6">
+      {/* Event Info & Countdown Row */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Event & Series Info */}
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 px-5 py-4">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+              Event and series info
+            </h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSafeReset}
+                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  confirmReset
+                    ? "border-red-500 bg-red-600 text-white hover:bg-red-500"
+                    : "border-slate-400/25 bg-[#191F2B] text-[#CBD5E1] hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300"
+                }`}
+              >
+                <RotateCcw className="h-4 w-4" />
+                {confirmReset ? "Confirm reset" : "Reset"}
+              </button>
+              {confirmReset && (
                 <button
-                  key={fmt}
                   type="button"
-                  onClick={() =>
-                    void onUpdate({ ...upcoming, matchFormat: fmt })
-                  }
-                  className={`min-h-[42px] rounded-lg border px-3 py-1.5 text-base font-semibold transition ${
-                    upcoming.matchFormat === fmt
-                      ? "border-white bg-white text-black"
-                      : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
-                  }`}
+                  onClick={() => setConfirmReset(false)}
+                  aria-label="Cancel reset"
+                  className={`inline-flex min-h-[36px] items-center justify-center rounded-lg border border-slate-400/25 bg-[#191F2B] px-2.5 py-1.5 text-sm text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
                 >
-                  {fmt}
+                  <X className="h-4 w-4" />
                 </button>
-              ))}
+              )}
             </div>
           </div>
-        </div>
+
+          <div className="space-y-4 p-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="cursor-pointer" onClick={focusFieldControl}>
+                <label
+                  htmlFor="upcoming-tournament-name"
+                  className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]"
+                >
+                  Tournament name
+                </label>
+                <input
+                  id="upcoming-tournament-name"
+                  type="text"
+                  value={upcoming.tournamentName}
+                  onChange={(e) =>
+                    void onUpdate({
+                      ...upcoming,
+                      tournamentName: e.target.value,
+                    })
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+              <div className="cursor-pointer" onClick={focusFieldControl}>
+                <label
+                  htmlFor="upcoming-badge-text"
+                  className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]"
+                >
+                  Broadcast label
+                </label>
+                <input
+                  id="upcoming-badge-text"
+                  type="text"
+                  value={upcoming.badgeText}
+                  onChange={(e) =>
+                    void onUpdate({ ...upcoming, badgeText: e.target.value })
+                  }
+                  className={INPUT_CLASS}
+                />
+              </div>
+            </div>
+
+            <ImageUploadInput
+              label="Tournament logo"
+              value={upcoming.tournamentLogo}
+              onChange={(url) =>
+                void onUpdate({ ...upcoming, tournamentLogo: url })
+              }
+              category="logo"
+              onUploaded={onReloadAssets}
+            />
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="upcoming-match-format"
+                className="block text-[13px] font-medium text-[#94A3B8]"
+              >
+                Match format
+              </label>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  id="upcoming-match-format"
+                  type="text"
+                  value={upcoming.matchFormat}
+                  onChange={(e) =>
+                    void onUpdate({ ...upcoming, matchFormat: e.target.value })
+                  }
+                  className="min-h-[40px] w-40 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                />
+                <div
+                  role="group"
+                  aria-label="Match format presets"
+                  className="inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-0.5"
+                >
+                  {PRESET_FORMATS.map((fmt) => {
+                    const active = upcoming.matchFormat === fmt.value;
+                    return (
+                      <button
+                        key={fmt.value}
+                        type="button"
+                        onClick={() =>
+                          void onUpdate({ ...upcoming, matchFormat: fmt.value })
+                        }
+                        className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                          active
+                            ? "bg-[#38BDF8] text-[#0B0D11]"
+                            : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                        }`}
+                      >
+                        {fmt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Countdown Controls */}
-        <div className="rounded-xl border border-white/15 bg-[#0A0A0A] p-5 lg:col-span-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-5 w-5 text-white" />
-              <h3 className="text-lg font-semibold uppercase tracking-wider text-white">
-                Countdown Timer
-              </h3>
+        <section className="rounded-xl border border-slate-400/15 bg-[#12161F] lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-400/15 px-5 py-4">
+            <div className="flex items-center gap-2">
+              <Clock className="h-4 w-4 text-[#38BDF8]" />
+              <h2 className="font-display text-lg font-semibold tracking-tight text-[#F1F5F9]">
+                Countdown timer
+              </h2>
             </div>
             <div
-              className={`rounded-lg border px-4 py-1.5 font-mono text-2xl font-bold ${
+              aria-live="polite"
+              className={`rounded-lg border px-3.5 py-1 font-display text-lg font-bold tabular-nums transition-colors duration-150 ease-out ${
                 upcoming.timer.running
-                  ? "border-white bg-white text-black"
-                  : "border-white/20 bg-black text-white"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  : "border-slate-400/25 bg-[#191F2B] text-[#F1F5F9]"
               }`}
             >
               {upcoming.timerFormat === "min"
-                ? `${Math.ceil(liveSec / 60)} MIN`
+                ? `${Math.ceil(liveSec / 60)} min`
                 : formatSecondsMMSS(liveSec)}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleToggleTimer}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2.5 text-[17px] font-semibold transition ${
-                upcoming.timer.running
-                  ? "border border-white/25 bg-[#111111] text-white hover:border-white/50"
-                  : "bg-white text-black hover:bg-neutral-200"
-              }`}
-            >
-              {upcoming.timer.running ? (
-                <>
-                  <Pause className="h-4 w-4" /> Pause
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4" /> Start
-                </>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => handleResetTimer()}
-              className="min-h-[42px] rounded-lg border border-white/15 bg-[#111111] px-3.5 py-2 text-base font-semibold text-white hover:border-white/40 transition"
-            >
-              Reset
-            </button>
-
-            <div className="ml-auto flex items-center gap-1 rounded-lg border border-white/15 bg-black p-1">
-              {(["mmss", "min"] as const).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  onClick={() =>
-                    void onUpdate({ ...upcoming, timerFormat: fmt })
-                  }
-                  className={`min-h-[42px] rounded-md px-3 py-1.5 text-base font-bold uppercase transition ${
-                    upcoming.timerFormat === fmt
-                      ? "bg-white text-black"
-                      : "text-[#A1A1AA] hover:text-white"
-                  }`}
-                >
-                  {fmt === "mmss" ? "MM:SS" : "MIN"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-              Presets:
-            </span>
-            {TIMER_PRESETS.map((p) => (
+          <div className="space-y-5 p-5">
+            {/* Primary playback row */}
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
-                key={p.sec}
                 type="button"
-                onClick={() => handleResetTimer(p.sec)}
-                className={`min-h-[42px] rounded-lg border px-3 py-1.5 text-base font-semibold transition ${
-                  upcoming.timer.duration === p.sec
-                    ? "border-white bg-white text-black"
-                    : "border-white/15 bg-black text-[#A1A1AA] hover:border-white/40 hover:text-white"
+                onClick={handleToggleTimer}
+                className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                  upcoming.timer.running
+                    ? "border border-slate-400/25 bg-[#191F2B] text-[#F1F5F9] hover:bg-[#222A3A]"
+                    : "bg-[#38BDF8] text-[#0B0D11] hover:bg-sky-300"
                 }`}
               >
-                {p.label}
+                {upcoming.timer.running ? (
+                  <>
+                    <Pause className="h-4 w-4" /> Pause timer
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4" /> Start timer
+                  </>
+                )}
               </button>
-            ))}
-            <div
-              className="ml-auto flex cursor-pointer items-center gap-2"
-              onClick={focusFieldControl}
-            >
-              <span className="text-sm font-semibold text-[#A1A1AA]">
-                Custom (s):
-              </span>
-              <NumberInput
-                min={0}
-                value={upcoming.timer.duration}
-                onValueChange={(duration) => handleResetTimer(duration)}
-                className="min-h-[44px] w-24 rounded-lg border border-white/15 bg-black px-3 py-2 font-mono text-base text-white"
-              />
+
+              <button
+                type="button"
+                onClick={() => handleResetTimer()}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3.5 py-2 text-sm font-medium text-[#CBD5E1] transition-colors duration-150 ease-out hover:bg-[#222A3A] hover:text-[#F1F5F9] ${FOCUS_RING}`}
+              >
+                <RotateCcw className="h-4 w-4" /> Reset timer
+              </button>
+
+              <div
+                role="group"
+                aria-label="Timer display format"
+                className="ml-auto inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-0.5"
+              >
+                {(["mmss", "min"] as const).map((fmt) => (
+                  <button
+                    key={fmt}
+                    type="button"
+                    onClick={() =>
+                      void onUpdate({ ...upcoming, timerFormat: fmt })
+                    }
+                    className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                      upcoming.timerFormat === fmt
+                        ? "bg-[#38BDF8] text-[#0B0D11]"
+                        : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                    }`}
+                  >
+                    {fmt === "mmss" ? "MM:SS" : "Minutes"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Presets + Custom duration */}
+            <div className="space-y-3 border-t border-slate-400/15 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1.5">
+                  <span className="block text-[13px] font-medium text-[#94A3B8]">
+                    Duration presets
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Countdown duration presets"
+                    className="inline-flex rounded-lg border border-slate-400/25 bg-[#191F2B] p-0.5"
+                  >
+                    {TIMER_PRESETS.map((p) => (
+                      <button
+                        key={p.sec}
+                        type="button"
+                        onClick={() => handleResetTimer(p.sec)}
+                        className={`min-h-[36px] rounded-md px-3 py-1.5 text-sm font-medium tabular-nums transition-colors duration-150 ease-out ${FOCUS_RING} ${
+                          upcoming.timer.duration === p.sec
+                            ? "bg-[#38BDF8] text-[#0B0D11]"
+                            : "text-[#CBD5E1] hover:bg-[#222A3A] hover:text-[#F1F5F9]"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div
+                  className="cursor-pointer space-y-1.5"
+                  onClick={focusFieldControl}
+                >
+                  <label
+                    htmlFor="upcoming-custom-seconds"
+                    className="block cursor-pointer text-[13px] font-medium text-[#94A3B8]"
+                  >
+                    Custom seconds
+                  </label>
+                  <NumberInput
+                    id="upcoming-custom-seconds"
+                    min={0}
+                    value={upcoming.timer.duration}
+                    onValueChange={(duration) => handleResetTimer(duration)}
+                    className="min-h-[40px] w-28 rounded-lg border border-slate-400/25 bg-[#191F2B] px-3 py-2 text-sm font-semibold tabular-nums text-[#F1F5F9] transition-colors duration-150 ease-out hover:border-slate-400/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+                  />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      {/* Team 1 & Team 2 Cards */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {/* Team 1 (Blue) & Team 2 (Red) Panels */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {(["team1", "team2"] as const).map((key) => {
           const isT1 = key === "team1";
           const team = upcoming[key];
@@ -305,97 +402,126 @@ export function UpcomingController({
           };
 
           return (
-            <div
+            <section
               key={key}
-              className={`rounded-xl border border-white/15 border-t-2 ${
-                isT1 ? "border-t-[#3B82F6]" : "border-t-[#EF4444]"
-              } bg-[#0A0A0A] p-5 space-y-4`}
+              className="overflow-hidden rounded-xl border border-slate-400/15 bg-[#12161F]"
             >
-              <h3 className="text-xl font-bold uppercase tracking-wider text-white">
-                {isT1 ? "Team 1 (Left / Blue)" : "Team 2 (Right / Red)"}
-              </h3>
-
-              {importedTeams.length > 0 && (
-                <div>
-                  <label className="mb-1.5 block text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Select from Imported Teams (ZIP/CSV)
-                  </label>
-                  <select
-                    value={
-                      importedTeams.find(
-                        (t) =>
-                          t.name.trim().toLowerCase() ===
-                          team.name.trim().toLowerCase()
-                      )?.id ?? ""
-                    }
-                    onChange={(e) => {
-                      const selected = importedTeams.find(
-                        (t) => t.id === e.target.value
-                      );
-                      if (!selected) return;
-                      const lineup = selected.players
-                        .slice(0, 5)
-                        .map((p) =>
-                          nameDisplay === "fullName"
-                            ? p.fullName || p.ign
-                            : p.ign || p.fullName
-                        );
-                      updateTeam({
-                        name: selected.name,
-                        shortName: getTeamTag(selected),
-                        logo: selected.logoUrl || "",
-                        ...(lineup.length > 0 ? { roster: lineup } : {}),
-                      });
-                    }}
-                    className="min-h-[44px] w-full cursor-pointer rounded-lg border border-white/25 bg-black px-3.5 py-2 text-base font-semibold text-white focus:border-white/60 focus:outline-none"
-                  >
-                    <option value="">-- Choose Imported Team --</option>
-                    {importedTeams.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                        {t.tag ? ` [${t.tag}]` : ""}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div className="grid grid-cols-3 gap-3">
-                <div
-                  className="col-span-2 cursor-pointer"
-                  onClick={focusFieldControl}
+              <div
+                className={`flex items-center justify-between border-b px-5 py-3.5 ${
+                  isT1
+                    ? "border-blue-500/30 bg-blue-500/10"
+                    : "border-red-500/30 bg-red-500/10"
+                }`}
+              >
+                <h2
+                  className={`font-display text-lg font-semibold tracking-tight ${
+                    isT1 ? "text-blue-300" : "text-red-300"
+                  }`}
                 >
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Team Name
-                  </label>
-                  <input
-                    type="text"
-                    value={team.name}
-                    onChange={(e) => updateTeam({ name: e.target.value })}
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base font-bold text-white"
-                  />
-                </div>
-                <div className="cursor-pointer" onClick={focusFieldControl}>
-                  <label className="mb-1.5 block cursor-pointer text-sm font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    Tag
-                  </label>
-                  <input
-                    type="text"
-                    value={team.shortName}
-                    onChange={(e) => updateTeam({ shortName: e.target.value })}
-                    className="min-h-[44px] w-full rounded-lg border border-white/15 bg-black px-3.5 py-2 text-base uppercase text-white"
-                  />
-                </div>
+                  {isT1 ? "Team 1 (Blue side)" : "Team 2 (Red side)"}
+                </h2>
+                <span className="text-[13px] font-medium text-[#CBD5E1]">
+                  {isT1 ? "Left slot" : "Right slot"}
+                </span>
               </div>
 
-              <ImageUploadInput
-                label="Team Logo"
-                value={team.logo}
-                onChange={(url) => updateTeam({ logo: url })}
-                category="logo"
-                onUploaded={onReloadAssets}
-              />
-            </div>
+              <div className="space-y-4 p-5">
+                {importedTeams.length > 0 && (
+                  <div>
+                    <label
+                      htmlFor={`upcoming-${key}-imported`}
+                      className="mb-1.5 block text-[13px] font-medium text-[#94A3B8]"
+                    >
+                      Fill from imported teams
+                    </label>
+                    <select
+                      id={`upcoming-${key}-imported`}
+                      value={
+                        importedTeams.find(
+                          (t) =>
+                            t.name.trim().toLowerCase() ===
+                            team.name.trim().toLowerCase()
+                        )?.id ?? ""
+                      }
+                      onChange={(e) => {
+                        const selected = importedTeams.find(
+                          (t) => t.id === e.target.value
+                        );
+                        if (!selected) return;
+                        const lineup = selected.players
+                          .slice(0, 5)
+                          .map((p) =>
+                            nameDisplay === "fullName"
+                              ? p.fullName || p.ign
+                              : p.ign || p.fullName
+                          );
+                        updateTeam({
+                          name: selected.name,
+                          shortName: getTeamTag(selected),
+                          logo: selected.logoUrl || "",
+                          ...(lineup.length > 0 ? { roster: lineup } : {}),
+                        });
+                      }}
+                      className={`${INPUT_CLASS} cursor-pointer font-medium`}
+                    >
+                      <option value="">Choose imported team</option>
+                      {importedTeams.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                          {t.tag ? ` (${t.tag})` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div
+                    className="cursor-pointer sm:col-span-2"
+                    onClick={focusFieldControl}
+                  >
+                    <label
+                      htmlFor={`upcoming-${key}-name`}
+                      className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]"
+                    >
+                      Team name
+                    </label>
+                    <input
+                      id={`upcoming-${key}-name`}
+                      type="text"
+                      value={team.name}
+                      onChange={(e) => updateTeam({ name: e.target.value })}
+                      className={`${INPUT_CLASS} font-semibold`}
+                    />
+                  </div>
+                  <div className="cursor-pointer" onClick={focusFieldControl}>
+                    <label
+                      htmlFor={`upcoming-${key}-tag`}
+                      className="mb-1.5 block cursor-pointer text-[13px] font-medium text-[#94A3B8]"
+                    >
+                      Tag
+                    </label>
+                    <input
+                      id={`upcoming-${key}-tag`}
+                      type="text"
+                      value={team.shortName}
+                      onChange={(e) =>
+                        updateTeam({ shortName: e.target.value })
+                      }
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <ImageUploadInput
+                  label="Team logo"
+                  value={team.logo}
+                  onChange={(url) => updateTeam({ logo: url })}
+                  category="logo"
+                  onUploaded={onReloadAssets}
+                />
+              </div>
+            </section>
           );
         })}
       </div>
